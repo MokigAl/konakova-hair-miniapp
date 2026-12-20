@@ -235,7 +235,11 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const when=scheduledAt.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});await sendClientTelegram(request.telegram_id,`🖤 Ваша запись подтверждена!\\nГород: ${city}\\nДата и время: ${when} (МСК).\\n\\nБудем ждать вас!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});res.json({ok:true,scheduled_at:scheduledAt.toISOString()});
 });
 app.post("/api/internal/reminders",async(req,res)=>{
- const secret=process.env.REMINDER_CRON_SECRET;if(!secret||req.get("x-reminder-secret")!==secret)return res.sendStatus(401);if(!db)return res.status(503).json({error:"База не настроена"});
+ const secret=process.env.REMINDER_CRON_SECRET,stamp=String(req.get("x-reminder-timestamp")||""),signature=String(req.get("x-reminder-signature")||"");
+ if(!secret||!/^\\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
+ const expected=crypto.createHmac("sha256",secret).update(stamp+"."+JSON.stringify(req.body||{})).digest("hex");
+ if(!/^[a-f0-9]{64}$/i.test(signature)||!crypto.timingSafeEqual(Buffer.from(expected,"hex"),Buffer.from(signature,"hex")))return res.sendStatus(401);
+ if(!db)return res.status(503).json({error:"База не настроена"});
  const now=new Date(),twoHours=new Date(now.getTime()+7200000),twentyFour=new Date(now.getTime()+86400000);const {data:due,error}=await db.from("booking_requests").select("id,telegram_id,city,scheduled_at,reminder_24h_sent,reminder_2h_sent").eq("status","accepted").not("scheduled_at","is",null).gt("scheduled_at",now.toISOString()).lte("scheduled_at",twentyFour.toISOString()).limit(200);if(error)return res.status(500).json({error:error.message});let sent24=0,sent2=0;
  for(const item of due||[]){const at=new Date(item.scheduled_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});
   if(!item.reminder_24h_sent&&new Date(item.scheduled_at)>twoHours){const {data:claimed}=await db.from("booking_requests").update({reminder_24h_sent:true}).eq("id",item.id).eq("reminder_24h_sent",false).select("id").maybeSingle();if(claimed){const ok=await sendClientTelegram(item.telegram_id,`Напоминаем: ваша запись в ближайшие 24 часа.\\n${item.city} · ${at} (МСК).\\n\\nДо встречи!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});if(ok)sent24++;else await db.from("booking_requests").update({reminder_24h_sent:false}).eq("id",item.id);}}
