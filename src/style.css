@@ -160,3 +160,31 @@ nav{justify-content:flex-start;gap:3px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;white-space:nowrap;font-size:8px;padding:8px 7px}
 @media(min-width:600px){nav{justify-content:center;gap:18px}nav button{font-size:9px}}
+
+
+/* Bottom navigation · monochrome floating dock */
+.app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+nav.bottom-dock{
+ position:fixed;z-index:20;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));
+ transform:translateX(-50%);width:min(540px,calc(100% - 28px));
+ min-height:70px;padding:8px 10px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+ align-items:center;justify-content:initial;gap:4px;overflow:visible;
+ background:rgba(250,250,248,.96);border:1px solid #deded9;border-radius:13px;
+ box-shadow:0 8px 30px rgba(0,0,0,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+nav.bottom-dock .dock-item{
+ position:relative;min-width:0;min-height:54px;flex:initial;white-space:normal;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ padding:6px 3px;border:0;border-radius:8px;background:transparent;color:#92928d;
+ font:600 8px Manrope,sans-serif;letter-spacing:.25px;transition:background .18s ease,color .18s ease,transform .18s ease
+}
+nav.bottom-dock .dock-icon{width:21px;height:21px;display:grid;place-items:center}
+nav.bottom-dock .dock-icon svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s ease}
+nav.bottom-dock .dock-label{font-size:8px;line-height:1.1;letter-spacing:.15px;white-space:nowrap}
+nav.bottom-dock .dock-item.active{color:#111;background:#eeefec;font-weight:800}
+nav.bottom-dock .dock-item.active .dock-icon svg{stroke-width:1.9;transform:translateY(-1px)}
+nav.bottom-dock .dock-item.active:after{content:"";position:absolute;bottom:3px;left:50%;width:13px;height:2px;transform:translateX(-50%);border-radius:3px;background:#111}
+nav.bottom-dock .dock-item:active{transform:scale(.96)}
+@media(max-width:360px){nav.bottom-dock{width:calc(100% - 20px);padding:7px 6px;gap:2px}nav.bottom-dock .dock-item{min-height:52px}nav.bottom-dock .dock-label{font-size:7px}}
+@media(min-width:600px){nav.bottom-dock{bottom:18px}}
+@media(prefers-reduced-motion:reduce){nav.bottom-dock .dock-item,nav.bottom-dock .dock-icon svg{transition:none}}
