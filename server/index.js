@@ -320,14 +320,36 @@ app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>
  const action_label=String(req.body.action_label||"").trim().slice(0,40),action_url=String(req.body.action_url||"").trim().slice(0,500);
  if(action_url&&!/^https:\/\//i.test(action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});
  if(Boolean(action_label)!==Boolean(action_url))return res.status(400).json({error:"Для кнопки укажи и название, и ссылку"});
- const expiresInDays=[1,2,3,7].includes(Number(req.body.expires_in_days))?Number(req.body.expires_in_days):7;\n  const expiresAt=new Date(Date.now()+expiresInDays*24*60*60*1000).toISOString();\n  const path="stories/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const expiresInDays=[1,2,3,7].includes(Number(req.body.expires_in_days))?Number(req.body.expires_in_days):7;
+  const expiresAt=new Date(Date.now()+expiresInDays*24*60*60*1000).toISOString();
+  const path="stories/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
  if(up.error)return res.status(500).json({error:"Не удалось загрузить медиа"});
  const {error}=await db.from("stories").insert({title,body,action_label,action_url,media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true,expires_at:expiresAt});
  if(error){await db.storage.from("public-media").remove([path]);return res.status(500).json({error:error.message});}
  res.json({ok:true});
 });
-app.patch("/api/admin/stories/:id",auth,admin,async(req,res)=>{\n const allowed={};\n if(typeof req.body.title==="string")allowed.title=req.body.title.trim().slice(0,120);\n if(typeof req.body.body==="string")allowed.body=req.body.body.trim().slice(0,500);\n if(typeof req.body.action_label==="string")allowed.action_label=req.body.action_label.trim().slice(0,40);\n if(typeof req.body.action_url==="string")allowed.action_url=req.body.action_url.trim().slice(0,500);\n if(typeof req.body.folder==="string")allowed.folder=req.body.folder.trim().slice(0,60)||null;\n if(allowed.action_url&&!/^https:\\/\\//i.test(allowed.action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});\n if((allowed.action_label!==undefined||allowed.action_url!==undefined)){const {data:current}=await db.from("stories").select("action_label,action_url").eq("id",req.params.id).maybeSingle();if(!current)return res.status(404).json({error:"История не найдена"});const label=allowed.action_label??current.action_label??"",url=allowed.action_url??current.action_url??"";if(Boolean(label)!==Boolean(url))return res.status(400).json({error:"Для кнопки укажи и название, и ссылку"});}\n if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});\n const {data,error}=await db.from("stories").update(allowed).eq("id",req.params.id).select("id").maybeSingle();if(error)return res.status(500).json({error:error.message});if(!data)return res.status(404).json({error:"История не найдена"});res.json({ok:true});\n});\napp.delete("/api/admin/stories/:id",auth,admin,async(req,res)=>{
+app.patch("/api/admin/stories/:id",auth,admin,async(req,res)=>{
+ const allowed={};
+ if(typeof req.body.title==="string")allowed.title=req.body.title.trim().slice(0,120);
+ if(typeof req.body.body==="string")allowed.body=req.body.body.trim().slice(0,500);
+ if(typeof req.body.action_label==="string")allowed.action_label=req.body.action_label.trim().slice(0,40);
+ if(typeof req.body.action_url==="string")allowed.action_url=req.body.action_url.trim().slice(0,500);
+ if(typeof req.body.folder==="string")allowed.folder=req.body.folder.trim().slice(0,60)||null;
+ if(allowed.action_url&&!/^https:\/\//i.test(allowed.action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});
+ if(allowed.action_label!==undefined||allowed.action_url!==undefined){
+  const {data:current,error:readError}=await db.from("stories").select("action_label,action_url").eq("id",req.params.id).maybeSingle();
+  if(readError||!current)return res.status(404).json({error:"История не найдена"});
+  const label=allowed.action_label??current.action_label??"",url=allowed.action_url??current.action_url??"";
+  if(Boolean(label)!==Boolean(url))return res.status(400).json({error:"Для кнопки укажи и название, и ссылку"});
+ }
+ if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});
+ const {data,error}=await db.from("stories").update(allowed).eq("id",req.params.id).select("id").maybeSingle();
+ if(error)return res.status(500).json({error:error.message});
+ if(!data)return res.status(404).json({error:"История не найдена"});
+ res.json({ok:true});
+});
+app.delete("/api/admin/stories/:id",auth,admin,async(req,res)=>{
  const {data}=await db.from("stories").select("media_path").eq("id",req.params.id).maybeSingle();if(!data)return res.status(404).json({error:"История не найдена"});
  const {error}=await db.from("stories").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
  await db.storage.from("public-media").remove([data.media_path]);res.json({ok:true});
