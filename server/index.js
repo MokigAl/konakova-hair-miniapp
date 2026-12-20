@@ -182,7 +182,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    }
   }
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
-  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\\d{4}-\\d{2}-\\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");
+  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");
   const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
   if(error)throw new Error("Не удалось сохранить заявку");
@@ -214,20 +214,20 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 
 app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({busyDates:[]});const city=String(req.query.city||"");if(!["Москва","Саранск"].includes(city))return res.status(400).json({error:"Выбери город"});
- const from=String(req.query.from||moscowDate(new Date())),to=String(req.query.to||"");if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
+ const from=String(req.query.from||moscowDate(new Date())),to=String(req.query.to||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
  const {data,error}=await db.from("availability_blocks").select("start_at,end_at,all_day").eq("city",city).eq("all_day",true).lt("start_at",new Date(to+"T23:59:59+03:00").toISOString()).gt("end_at",new Date(from+"T00:00:00+03:00").toISOString());
  if(error)return res.status(500).json({error:"Не удалось загрузить календарь"});const busyDates=new Set();for(const block of data||[]){for(let d=new Date(block.start_at);d<new Date(block.end_at);d.setUTCDate(d.getUTCDate()+1)){const key=moscowDate(d);if(key>=from&&key<=to)busyDates.add(key);}}res.json({busyDates:[...busyDates]});
 });
 app.get("/api/admin/availability",auth,admin,async(req,res)=>{const {data,error}=await db.from("availability_blocks").select("*").order("start_at",{ascending:true}).limit(300);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/availability",auth,admin,async(req,res)=>{
- const {city,date,endDate,startTime,endTime,allDay,note}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!/^\\d{4}-\\d{2}-\\d{2}$/.test((endDate||date)||""))return res.status(400).json({error:"Укажи город и корректную дату"});
- let startAt,endAt;if(allDay){startAt=new Date(date+"T00:00:00+03:00");endAt=new Date((endDate||date)+"T00:00:00+03:00");endAt.setUTCDate(endAt.getUTCDate()+1);}else{if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(startTime||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(endTime||""))return res.status(400).json({error:"Укажи время начала и окончания"});startAt=new Date(date+"T"+startTime+":00+03:00");endAt=new Date(date+"T"+endTime+":00+03:00");}
+ const {city,date,endDate,startTime,endTime,allDay,note}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^\d{4}-\d{2}-\d{2}$/.test((endDate||date)||""))return res.status(400).json({error:"Укажи город и корректную дату"});
+ let startAt,endAt;if(allDay){startAt=new Date(date+"T00:00:00+03:00");endAt=new Date((endDate||date)+"T00:00:00+03:00");endAt.setUTCDate(endAt.getUTCDate()+1);}else{if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи время начала и окончания"});startAt=new Date(date+"T"+startTime+":00+03:00");endAt=new Date(date+"T"+endTime+":00+03:00");}
  if(!(endAt>startAt))return res.status(400).json({error:"Время окончания должно быть позже начала"});const {data,error}=await db.from("availability_blocks").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),all_day:!!allDay,note:String(note||"").slice(0,250),created_by:String(req.tgUser.id)}).select("*").single();if(error)return res.status(500).json({error:error.message});res.json(data);
 });
 app.delete("/api/admin/availability/:id",auth,admin,async(req,res)=>{const {error}=await db.from("availability_blocks").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});res.json({ok:true});});
 app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
- const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
- const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
+ const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
+ const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,reminder_24h_sent:false,reminder_2h_sent:false,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
  const when=scheduledAt.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});await sendClientTelegram(request.telegram_id,`🖤 Ваша запись подтверждена!\\nГород: ${city}\\nДата и время: ${when} (МСК).\\n\\nБудем ждать вас!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});res.json({ok:true,scheduled_at:scheduledAt.toISOString()});
@@ -269,6 +269,10 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
   const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",visits).order("visits_required",{ascending:false}).limit(1).maybeSingle();
   const {error:loyaltyError}=await db.from("loyalty_members").upsert({telegram_id:request.telegram_id,card_number:"PC-"+request.telegram_id,visits,tier_id:tier?.id||null,updated_at:new Date().toISOString()},{onConflict:"telegram_id"});
   if(loyaltyError)console.error("Loyalty visit update failed:",loyaltyError.message);
+ }
+ if(["accepted","rejected"].includes(req.body.status)&&request.status!==req.body.status){
+  const msg=req.body.status==="accepted"?`🖤 Заявка №${req.params.id} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`:`Заявка №${req.params.id} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`;
+  await sendClientTelegram(request.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
  }
  res.json({ok:true,visit_counted:countVisit});
 });
