@@ -121,10 +121,10 @@ app.get("/api/admin/requests",auth,admin,async(req,res)=>{
 app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_requests").select("photo_paths,reference_photo_paths").eq("id",req.params.id).maybeSingle();
  if(error||!data)return res.status(404).json({error:"Заявка не найдена"});
- const paths=Array.isArray(data.photo_paths)?data.photo_paths:[];
- const results=await Promise.all(paths.map(async path=>{
-  const {data:link,error}=await db.storage.from("client-hair-photos").createSignedUrl(path,300);
-  return error?null:{path,url:link.signedUrl,expires_in:300};
+ const paths=[...(Array.isArray(data.photo_paths)?data.photo_paths.map(path=>({path,kind:"hair"})):[]),...(Array.isArray(data.reference_photo_paths)?data.reference_photo_paths.map(path=>({path,kind:"reference"})):[])];
+ const results=await Promise.all(paths.map(async item=>{
+  const {data:link,error}=await db.storage.from("client-hair-photos").createSignedUrl(item.path,300);
+  return error?null:{path:item.path,kind:item.kind,url:link.signedUrl,expires_in:300};
  }));
  res.json(results.filter(Boolean));
 });
