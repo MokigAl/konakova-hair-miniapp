@@ -11,6 +11,7 @@ const required=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"];
 const configured=required.every(k=>process.env[k]);
 const db=configured?createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}):null;
 const admins=new Set((process.env.ADMIN_TELEGRAM_IDS||"").split(",").map(x=>x.trim()).filter(Boolean));
+const appUrl=(process.env.APP_URL||process.env.RENDER_EXTERNAL_URL||"https://konakova-hair-miniapp.onrender.com").replace(/\/+$/,"");
 // Lightweight in-memory limiter: no paid dependency or external service.
 const requestWindows=new Map();
 function bookingLimit(req,res,next){
@@ -96,7 +97,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  let replyMarkup;
  if(text.startsWith("/start")){
   reply=isAdmin?"Панель мастера готова. Открой её кнопкой ниже.":"Привет! Здесь можно записаться к колористу. Нажми кнопку ниже.";
-  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:"https://konakova-hair-miniapp.onrender.com"}}]]};
+  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:appUrl}}]]};
  }
  if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
  if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply,...(replyMarkup?{reply_markup:replyMarkup}:{})})}).catch(()=>{});
@@ -415,4 +416,23 @@ app.use((err,req,res,next)=>{
  console.error("API error",err?.message||err);res.status(500).json({error:"Внутренняя ошибка сервера"});
 });
 const port=Number(process.env.PORT||3001);
-app.listen(port,"0.0.0.0",()=>console.log(`API listening on 0.0.0.0:${port}`));
+app.listen(port,"0.0.0.0",async()=>{
+ console.log(`API listening on 0.0.0.0:${port}`);
+ const token=process.env.TELEGRAM_BOT_TOKEN,secret=process.env.TELEGRAM_WEBHOOK_SECRET;
+ if(!token){console.warn("Telegram bot disabled: TELEGRAM_BOT_TOKEN is missing.");return;}
+ if(!secret){console.warn("Telegram webhook not registered: TELEGRAM_WEBHOOK_SECRET is missing.");return;}
+ try{
+  const response=await fetch(`https://api.telegram.org/bot${token}/setWebhook`,{
+   method:"POST",headers:{"content-type":"application/json"},
+   body:JSON.stringify({
+    url:appUrl+"/api/telegram/webhook",
+    secret_token:secret,
+    allowed_updates:["message","callback_query"],
+    drop_pending_updates:false
+   })
+  });
+  const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+  if(!response.ok||!result.ok)console.error("Telegram webhook setup failed:",result.description||response.status);
+  else console.log("Telegram webhook registered:",appUrl+"/api/telegram/webhook");
+ }catch(error){console.error("Telegram webhook setup failed:",error.message);}
+});
