@@ -86,12 +86,12 @@ app.get("/api/my-requests",auth,async(req,res)=>{
  if(error)return res.status(500).json({error:"Не удалось загрузить историю"});
  res.json(data||[]);
 });
-app.post("/api/requests",auth,bookingLimit,upload.array("photos",5),async(req,res)=>{
+app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
  if(!p.name?.trim()||!p.phone?.trim()||!p.history?.trim()||!p.desired?.trim()||p.consent!==true)return res.status(400).json({error:"Заполни обязательные поля"});
  if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
- if((req.files||[]).some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
+ const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];\n if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/"))))return res.status(400).json({error:"Можно загружать только изображения"});
  const links=[];
  try{
   for(const f of req.files||[]){
@@ -100,13 +100,13 @@ app.post("/api/requests",auth,bookingLimit,upload.array("photos",5),async(req,re
    if(up.error)throw new Error("Не удалось сохранить фото");
    links.push(path);
   }
-  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,status:"new"};
+  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
   if(error)throw new Error("Не удалось сохранить заявку");
   await notify(`🖤 <b>Новая заявка #${data.id}</b>\n${p.name}\n${p.phone}\nУслуга: ${p.service||"Не выбрано — нужна консультация"}\nTelegram: @${req.tgUser.username||"—"}\n\nИстория: ${p.history}\nХна: ${p.henna}\nТонирующие: ${p.toners}\nПроцедуры: ${p.procedures}\nЖелаемый результат: ${p.desired}`);
   res.json({ok:true,id:data.id});
  }catch(error){
-  if(links.length)await db.storage.from("client-hair-photos").remove(links).catch(()=>{});
+  if(links.length||referenceLinks.length)await db.storage.from("client-hair-photos").remove([...links,...referenceLinks]).catch(()=>{});
   console.error("Booking save failed:",error.message);
   return res.status(500).json({error:error.message||"Не удалось сохранить заявку"});
  }
@@ -116,7 +116,7 @@ app.get("/api/admin/requests",auth,admin,async(req,res)=>{
  if(error)return res.status(500).json({error:error.message});res.json(data);
 });
 app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
- const {data,error}=await db.from("booking_requests").select("photo_paths").eq("id",req.params.id).maybeSingle();
+ const {data,error}=await db.from("booking_requests").select("photo_paths,reference_photo_paths").eq("id",req.params.id).maybeSingle();
  if(error||!data)return res.status(404).json({error:"Заявка не найдена"});
  const paths=Array.isArray(data.photo_paths)?data.photo_paths:[];
  const results=await Promise.all(paths.map(async path=>{
