@@ -499,3 +499,32 @@ button:disabled{opacity:.55;cursor:wait}
 .profile-admin-entry{margin-top:20px}
 .profile-menu-item:focus-visible,.profile-refresh:focus-visible,.profile-empty>button:focus-visible{outline:2px solid #171717;outline-offset:3px}
 @media(max-width:360px){.profile-identity{padding:15px}.profile-loyalty-summary{gap:5px}.profile-loyalty-summary small{font-size:6px}.profile-identity-copy h2{font-size:15px}.profile-menu-copy small{font-size:8px}}
+
+
+/* Final interface cleanup: remove browser-blue accents and decorative clutter */
+.service-card .line,
+.service-card .line:visited,
+.service-card .line:focus,
+.service-card .line:active,
+main .line,
+main .line:visited,
+main .line:focus,
+main .line:active{
+  color:#171717!important;
+  -webkit-appearance:none;
+  appearance:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.service-card .line svg,main .line svg{stroke:#171717!important}
+button,select,input{accent-color:#171717}
+button:focus-visible,.line:focus-visible{outline:2px solid #171717;outline-offset:3px}
+.page-title{padding-top:34px}
+.page-title h1{margin-top:0}
+.page-title small{display:none}
+.about-topline .about-index{display:none}
+.service-popularity{display:none!important}
+.profile-section-heading>small{font-size:10px;letter-spacing:.3px;color:#777}
+.profile-menu-section{margin-top:23px}
+.profile-identity{box-shadow:0 8px 24px rgba(0,0,0,.035)}
+.profile-menu-item{min-height:70px}
+.profile-menu-icon{background:#f5f5f2}
