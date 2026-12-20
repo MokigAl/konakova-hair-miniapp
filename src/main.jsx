@@ -19,13 +19,13 @@ function App(){
  const [tiers,setTiers]=useState([]),[adminPosts,setAdminPosts]=useState([]),[stories,setStories]=useState([]),[adminStories,setAdminStories]=useState([]),[members,setMembers]=useState([]);
  const [admin,setAdmin]=useState(false),[adminTab,setAdminTab]=useState("requests");
  const [busy,setBusy]=useState(false),[toast,setToast]=useState("");
- const [authDebug,setAuthDebug]=useState("Проверяем подключение Telegram…");
  const [photoLinks,setPhotoLinks]=useState({});
  const [draftService,setDraftService]=useState(emptyService),[draftPost,setDraftPost]=useState(emptyPost),[draftTier,setDraftTier]=useState(emptyTier),[storyTitle,setStoryTitle]=useState(""),[storyFile,setStoryFile]=useState(null),[storyBody,setStoryBody]=useState(""),[storyActionLabel,setStoryActionLabel]=useState(""),[storyActionUrl,setStoryActionUrl]=useState("");
  const [form,setForm]=useState({name:"",phone:"",service:"",history:"",henna:"Не помню",toners:"Нет",procedures:"",darkened:"Не помню",condition:"Нормальное",desired:"",contactTime:"",comment:"",consent:false});
  const [photos,setPhotos]=useState([]),[referencePhotos,setReferencePhotos]=useState([]);
  const [servicePhotoFiles,setServicePhotoFiles]=useState({});
- const [activeStoryIndex,setActiveStoryIndex]=useState(null),[storyProgress,setStoryProgress]=useState(0),[viewedStories,setViewedStories]=useState([]);\n const touchStart=useRef(null);
+ const [activeStoryIndex,setActiveStoryIndex]=useState(null),[storyProgress,setStoryProgress]=useState(0),[viewedStories,setViewedStories]=useState([]);
+ const touchStart=useRef(null);
  const user=tg?.initDataUnsafe?.user;
  const headers={"x-telegram-init-data":tg?.initData||""};
  const flash=(s)=>{setToast(s);setTimeout(()=>setToast(""),3000)};
@@ -112,7 +112,6 @@ function App(){
  const nav=[["home","Главная"],["services","Услуги"],["booking","Запись"],["loyalty","Карта"],["profile","Профиль"]];
  return <div className="app">
   <header><div className="brand">KONAKOVA<br/>HAIR</div><div className="topline">COLOR STUDIO</div></header>
-  {authDebug&&<div className="empty" style={{margin:"12px 20px",padding:"12px",fontSize:"11px",lineHeight:1.5}}>{authDebug}</div>}
   {tab==="home"&&<main><section className="home-stories"><div className="section-head"><span>ИСТОРИИ</span><span>{stories.length?String(stories.length).padStart(2,"0"):""}</span></div>{stories.length?<div className="stories-row">{stories.map((st,i)=><button className={"story-bubble "+(viewedStories.includes(st.id)?"seen":"unseen")} key={st.id} onClick={()=>openStory(i)}><span>{st.media_type==="video"?<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5 18 12l-9 5.5z"/></svg>:<img src={st.media_url} alt=""/>}</span><small>{st.title||"KONAKOVA HAIR"}</small></button>)}</div>:<div className="empty stories-empty">НОВЫЕ ИСТОРИИ СКОРО ПОЯВЯТСЯ ЗДЕСЬ</div>}</section><div className="hero"><div className="eyebrow">KONAKOVA HAIR / COLOR EXPERT</div><h1>ЦВЕТ —<br/><em>ЭТО ИСКУССТВО.</em></h1><p>Персональная работа с цветом и качеством волос. Каждая история начинается с консультации.</p><button className="black" onClick={()=>setTab("booking")}>ОСТАВИТЬ ЗАЯВКУ <span aria-hidden="true">↗</span></button><div className="hero-num">COLOR EXPERT</div></div>
    <section><div className="section-head"><span>АКТУАЛЬНОЕ</span><span>NEWS & EVENTS</span></div>{posts.length?posts.map(p=><article className="post" key={p.id}><small>{p.kind||"НОВОСТИ"}</small><h2>{p.title}</h2><p>{p.body}</p></article>):<div className="empty">НОВОСТИ И СПЕЦИАЛЬНЫЕ ПРЕДЛОЖЕНИЯ<br/>СКОРО ПОЯВЯТСЯ ЗДЕСЬ</div>}</section>
    <section><div className="section-head"><span>02 / SERVICES</span><span>ИЗБРАННОЕ</span></div>{services.length?<><div className="service-list">{services.slice(0,3).map((s,i)=><div className="service-row" key={s.id}><b>0{i+1}</b><div><strong>{s.title}</strong><small>{s.duration||s.duration_label}</small></div><span>{s.price||s.price_label}</span></div>)}</div><button className="line" onClick={()=>setTab("services")}>ВСЕ УСЛУГИ ↗</button></>:<div className="empty">МАСТЕР ПОКА НЕ ДОБАВИЛ УСЛУГИ<br/>МОЖНО ОСТАВИТЬ ЗАЯВКУ НА КОНСУЛЬТАЦИЮ</div>}</section>
