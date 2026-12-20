@@ -147,6 +147,8 @@ app.patch("/api/my-requests/:id",auth,async(req,res)=>{
  const p=req.body||{};
  const patch={};
  const fields={name:"name",phone:"phone",telegramUsername:"telegram_username",service:"service",history:"history",henna:"henna",toners:"toners",procedures:"procedures",darkened:"darkened",condition:"hair_condition",desired:"desired_result",contactTime:"contact_time",comment:"comment"};
+ if(["Москва","Саранск"].includes(p.city))patch.city=p.city;
+ if(typeof p.preferredDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.preferredDate))patch.preferred_date=p.preferredDate;
  for(const [input,column] of Object.entries(fields))if(typeof p[input]==="string")patch[column]=input==="telegramUsername"?p[input].trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32):p[input].trim();
  if(!patch.name||!patch.phone||!patch.history||!patch.desired_result)return res.status(400).json({error:"Заполни имя, телефон, историю волос и желаемый результат"});
  if(Object.values(patch).some(v=>v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
