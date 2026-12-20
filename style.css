@@ -864,36 +864,31 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
 
 
-/* Free-time story — solid light card, slots above the title */
-.story-frame.availability-story .story-shade{
-  display:none!important;opacity:0!important;background:none!important
+
+
+
+/* Home stories — compact editorial availability panel */
+.home-stories .section-head{color:#171717;border-color:#deded9}
+.availability-panel{
+  margin:14px 0 5px;padding:17px 16px 13px;
+  background:#fff;border:1px solid #e2e2de;border-radius:8px;
 }
-.story-frame.availability-story .story-copy{
-  position:absolute;left:12px!important;right:12px!important;
-  bottom:calc(14px + var(--story-bottom))!important;
-  z-index:7!important;display:flex;flex-direction:column-reverse;gap:12px;
-  box-sizing:border-box;width:auto;max-width:none;height:auto;
-  max-height:calc(100% - var(--story-top) - var(--story-bottom) - 84px);
-  overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  padding:16px!important;margin:0;border:1px solid #e3e3df;border-radius:8px;
-  background:#f7f7f5!important;color:#171717!important;
-  opacity:1!important;text-shadow:none!important;pointer-events:auto
+.availability-panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid #ededeb;
+  color:#171717;font-size:9px;font-weight:800;letter-spacing:1.05px;
 }
-.story-frame.availability-story .story-copy h2{
-  flex:0 0 auto;margin:0!important;color:#171717!important;
-  font-size:clamp(19px,5.2vw,25px);line-height:1.2;font-weight:800;
-  text-shadow:none!important
-}
-.story-frame.availability-story .story-copy p{
-  flex:0 0 auto;margin:0!important;max-width:none;color:#171717!important;
-  font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;
-  text-shadow:none!important
-}
-.story-frame.availability-story.has-action .story-copy{
-  bottom:calc(82px + var(--story-bottom))!important;
-  max-height:calc(100% - var(--story-top) - var(--story-bottom) - 152px)
-}
+.availability-panel-mark{width:30px;height:30px;display:grid;place-items:center;border:1px solid #e7e7e3;border-radius:50%;color:#555}
+.availability-panel-mark svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.availability-entries{display:grid;gap:0}
+.availability-entry{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:start;gap:9px;padding:12px 0;border-bottom:1px solid #f0f0ee}
+.availability-entry:last-child{border-bottom:0;padding-bottom:2px}
+.availability-entry>span{padding-top:2px;color:#a1a19b;font-size:8px;font-weight:700;letter-spacing:.5px}
+.availability-entry p{margin:0;color:#242421;font-size:12px;line-height:1.55;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.availability-empty{margin:12px 0 2px;color:#777;font-size:11px;line-height:1.5}
+.home-stories .stories-row{padding-top:13px}
 @media(max-width:390px){
-  .story-frame.availability-story .story-copy{left:10px!important;right:10px!important;padding:13px!important}
-  .story-frame.availability-story .story-copy p{font-size:13px;line-height:1.5}
+ .availability-panel{padding:15px 13px 11px}
+ .availability-entry{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:10px 0}
+ .availability-entry p{font-size:11px}
 }
