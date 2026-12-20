@@ -231,6 +231,14 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
  const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
+ const conflictEnd=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);
+ const {data:blocks,error:blockError}=await db.from("availability_blocks").select("id").eq("city",city).lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString()).limit(1);
+ if(blockError)return res.status(500).json({error:blockError.message});
+ if(blocks?.length)return res.status(409).json({error:"Это время отмечено как занятое в календаре. Выбери другое время."});
+ const {data:appointments,error:appointmentError}=await db.from("booking_requests").select("id,scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).neq("id",req.params.id).lt("scheduled_at",conflictEnd.toISOString()).limit(100);
+ if(appointmentError)return res.status(500).json({error:appointmentError.message});
+ const overlap=(appointments||[]).some(x=>new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>scheduledAt);
+ if(overlap)return res.status(409).json({error:"На это время уже назначена другая запись."});
  const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,reminder_24h_sent:false,reminder_2h_sent:false,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
  const when=scheduledAt.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});await sendClientTelegram(request.telegram_id,`🖤 Ваша запись подтверждена!\nГород: ${city}\nДата и время: ${when} (МСК).\n\nБудем ждать вас!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});res.json({ok:true,scheduled_at:scheduledAt.toISOString()});
 });
