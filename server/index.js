@@ -192,7 +192,7 @@ app.get("/api/admin/loyalty-members",auth,admin,async(req,res)=>{
  res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||("PC-"+x.telegram_id),visits:x.visits,name:byId.get(x.telegram_id)?.name||byId.get(x.telegram_id)?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
 });
 app.patch("/api/admin/loyalty-members/:telegramId",auth,admin,async(req,res)=>{
- const patch={};if(Number.isInteger(Number(req.body.visits))&&Number(req.body.visits)>=0)patch.visits=Number(req.body.visits);
+ const patch={};if(Number.isInteger(Number(req.body.visits))&&Number(req.body.visits)>=0){patch.visits=Number(req.body.visits);const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",patch.visits).order("visits_required",{ascending:false}).limit(1).maybeSingle();patch.tier_id=tier?.id||null;}
  if(req.body.tier_id===null||typeof req.body.tier_id==="string")patch.tier_id=req.body.tier_id;
  patch.updated_at=new Date().toISOString();if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("loyalty_members").update(patch).eq("telegram_id",req.params.telegramId);if(error)return res.status(500).json({error:error.message});res.json({ok:true});
