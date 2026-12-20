@@ -185,7 +185,7 @@ function App(){
   e.preventDefault();
   if(!editingRequestId&&!form.consent){flash("Нужно согласие на обработку данных");return}
   if(!form.name.trim()||!form.phone.trim()||!(form.telegramUsername||user?.username||"").trim()){flash("Заполни имя, телефон и Telegram username");return}if(!form.city||!form.preferredDate){flash("Выбери город и желаемую дату");return}if(!form.service||!form.history.trim()||!form.henna||!form.toners||!form.procedures.trim()||!form.darkened||!form.condition||!form.desired.trim()||!form.contactTime.trim()){flash("Ответь на все обязательные вопросы анкеты");return}
-  if([...photos,...referencePhotos].some(f=>f.size>8*1024*1024)){flash("Каждое фото должно быть до 8 МБ");return}
+  if(!editingRequestId&&photos.length===0){flash("Прикрепи хотя бы одно фото текущих волос");return}if([...photos,...referencePhotos].some(f=>f.size>8*1024*1024)){flash("Каждое фото должно быть до 8 МБ");return}
   setBusy(true);
   try{
    const payload={...form,telegramUsername:form.telegramUsername||user?.username||"",service:form.service||"Не выбрано — нужна консультация"};
@@ -229,7 +229,7 @@ function App(){
    <label>БЛОНД ЗАТЕМНЯЛИ ИЛИ ПЕРЕКРАШИВАЛИ? *<select required value={form.darkened} onChange={e=>setForm({...form,darkened:e.target.value})}><option value="">Выбери ответ</option><option>Не помню</option><option>Нет</option><option>Да</option><option>Частично</option></select></label>
    <label>СОСТОЯНИЕ ВОЛОС *<select required value={form.condition} onChange={e=>setForm({...form,condition:e.target.value})}><option value="">Выбери состояние</option>{["Хорошее","Сухие","Пористые","Повреждённые / ломкие","Путаются","Не могу оценить"].map(x=><option key={x}>{x}</option>)}</select></label>
    <div className="booking-section-title"><span>03</span><div><b>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b><small>Опиши цель и приложи фотографии, если есть</small></div></div><label>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ *<div className="desired-field-row"><textarea required value={form.desired} onChange={e=>setForm({...form,desired:e.target.value})} placeholder="Опиши результат или оттенок"/><label className="reference-picker">ДОБАВИТЬ РЕФЕРЕНС<input type="file" accept="image/*" multiple onChange={e=>setReferencePhotos(Array.from(e.target.files||[]).slice(0,5))}/></label></div><small className="hint">Можно прикрепить до 5 фото-референсов.</small></label>
-   <label>ФОТО ТЕКУЩИХ ВОЛОС<input type="file" accept="image/*" multiple onChange={e=>setPhotos(Array.from(e.target.files||[]).slice(0,5))}/><small className="hint">До 5 фото, максимум 8 МБ каждое.</small></label>
+   <label>ФОТО ТЕКУЩИХ ВОЛОС *<input type="file" accept="image/*" multiple required onChange={e=>setPhotos(Array.from(e.target.files||[]).slice(0,5))}/><small className="hint">Обязательно: прикрепи от 1 до 5 фото текущего состояния волос. Максимум 8 МБ каждое.</small></label>
    {photos.length>0&&<div className="file-note">Фото текущих волос: {photos.length}</div>}
    {referencePhotos.length>0&&<div className="file-note">Фото-референсы: {referencePhotos.length}</div>}
    <label>УДОБНОЕ ВРЕМЯ ДЛЯ СВЯЗИ *<input required value={form.contactTime} onChange={e=>setForm({...form,contactTime:e.target.value})} placeholder="Например, после 18:00"/></label>
