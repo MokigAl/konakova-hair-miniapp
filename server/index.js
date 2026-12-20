@@ -407,7 +407,7 @@ import {fileURLToPath} from "node:url";
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const distPath=path.resolve(__dirname,"../dist");
 app.use((req,res,next)=>{if(req.path==="/"||req.path.endsWith(".html"))res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");next();});
-app.use(express.static(distPath,{setHeaders(res,filePath){if(filePath.endsWith(".html"))res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");}}}));
+app.use(express.static(distPath,{setHeaders(res,filePath){if(filePath.endsWith(".html"))res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");}}));
 app.get("*",(req,res,next)=>{
  if(req.path.startsWith("/api/"))return next();
  res.sendFile(path.join(distPath,"index.html"),err=>{if(err)next();});
