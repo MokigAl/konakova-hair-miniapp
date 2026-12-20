@@ -294,6 +294,19 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  res.json({ok:true,visit_counted:countVisit});
 });
 
+
+app.post("/api/admin/requests/:id/cancel",auth,admin,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status").eq("id",req.params.id).maybeSingle();
+ if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
+ if(request.status!=="accepted")return res.status(409).json({error:"Отменить можно только принятую запись."});
+ const {data,error}=await db.from("booking_requests").update({status:"cancelled",scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false}).eq("id",req.params.id).eq("status","accepted").select("id").maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось отменить запись"});
+ if(!data)return res.status(409).json({error:"Статус записи уже изменился. Обнови список заявок."});
+ await sendClientTelegram(request.telegram_id,`Запись №${req.params.id} отменена мастером. Пожалуйста, свяжитесь с мастером в Telegram, чтобы обсудить новую дату.`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
+ res.json({ok:true});
+});
+
 app.get("/api/admin/services",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("services").select("*").order("sort_order");
  if(error)return res.status(500).json({error:error.message});
