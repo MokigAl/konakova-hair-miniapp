@@ -433,6 +433,15 @@ app.listen(port,"0.0.0.0",async()=>{
   });
   const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
   if(!response.ok||!result.ok)console.error("Telegram webhook setup failed:",result.description||response.status);
-  else console.log("Telegram webhook registered:",appUrl+"/api/telegram/webhook");
+  else {
+   console.log("Telegram webhook registered:",appUrl+"/api/telegram/webhook");
+   const menuResponse=await fetch(`https://api.telegram.org/bot${token}/setChatMenuButton`,{
+    method:"POST",headers:{"content-type":"application/json"},
+    body:JSON.stringify({menu_button:{type:"web_app",text:"Открыть запись",web_app:{url:appUrl}}})
+   });
+   const menuResult=await menuResponse.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+   if(!menuResponse.ok||!menuResult.ok)console.error("Telegram menu button setup failed:",menuResult.description||menuResponse.status);
+   else console.log("Telegram Mini App menu button configured.");
+  }
  }catch(error){console.error("Telegram webhook setup failed:",error.message);}
 });
