@@ -33,13 +33,14 @@ function verifyTelegram(raw){
 }
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
-async function notify(message){
+function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+async function notify(message,replyMarkup){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
  if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
  await Promise.all(chats.map(async chat=>{
   try{
-   const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML"})});
+   const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML",...(replyMarkup?{reply_markup:replyMarkup}:{})})});
    if(!response.ok)console.error("Telegram notification failed for one admin:",response.status);
   }catch(e){console.error("Telegram notification failed",e.message)}
  }));
@@ -51,6 +52,24 @@ app.get("/api/health",(req,res)=>res.json({
 app.post("/api/telegram/webhook",async(req,res)=>{
  const secret=process.env.TELEGRAM_WEBHOOK_SECRET;
  if(!secret||req.get("x-telegram-bot-api-secret-token")!==secret)return res.sendStatus(401);
+ const callback=req.body?.callback_query;
+ if(callback){
+  const actorId=String(callback.from?.id||"");
+  const token=process.env.TELEGRAM_BOT_TOKEN;
+  const [prefix,action,requestId]=String(callback.data||"").split(":");
+  let answer="Не удалось выполнить действие.";
+  if(prefix==="req"&&admins.has(actorId)&&["accept","reject"].includes(action)&&requestId&&db){
+   const status=action==="accept"?"accepted":"rejected";
+   const {error}=await db.from("booking_requests").update({status}).eq("id",requestId);
+   answer=error?"Ошибка обновления заявки":(action==="accept"?"Заявка принята":"Заявка отклонена");
+   if(error)console.error("Telegram request action failed:",error.message);
+   if(!error&&callback.message?.chat?.id){
+    await fetch(`https://api.telegram.org/bot${token}/editMessageReplyMarkup`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:callback.message.chat.id,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})}).catch(()=>{});
+   }
+  }else if(!admins.has(actorId)){answer="Нет доступа.";}
+  if(token&&callback.id)await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({callback_query_id:callback.id,text:answer,show_alert:false})}).catch(()=>{});
+  return res.sendStatus(200);
+ }
  const message=req.body?.message;
  const chatId=message?.chat?.id;
  const text=String(message?.text||"").trim();
@@ -70,14 +89,16 @@ app.post("/api/telegram/webhook",async(req,res)=>{
 });
 app.get("/api/public",async(req,res)=>{
  if(!db)return res.json({services:[],posts:[],stories:[]});
- const [s,p,st]=await Promise.all([
+ const [s,p,st,br]=await Promise.all([
   db.from("services").select("id,title,description,price_label,duration_label,photo_paths").eq("active",true).order("sort_order"),
   db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
-  db.from("stories").select("id,title,body,action_label,action_url,media_path,media_type,created_at").eq("published",true).order("created_at",{ascending:false})
+  db.from("stories").select("id,title,body,action_label,action_url,media_path,media_type,created_at").eq("published",true).order("created_at",{ascending:false}),
+  db.from("booking_requests").select("service")
  ]);
- if(s.error||p.error||st.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
+ if(s.error||p.error||st.error||br.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
+ const counts={};for(const row of br.data||[]){const key=String(row.service||"");counts[key]=(counts[key]||0)+1;}
  const stories=(st.data||[]).map(x=>({...x,media_url:db.storage.from("public-media").getPublicUrl(x.media_path).data.publicUrl}));
- res.json({services:(s.data||[]).map(x=>({...x,price:x.price_label,duration:x.duration_label,photo_urls:(x.photo_paths||[]).map(path=>db.storage.from("public-media").getPublicUrl(path).data.publicUrl)})),posts:p.data||[],stories});
+ res.json({services:(s.data||[]).map(x=>({...x,booking_count:counts[x.title]||0,price:x.price_label,duration:x.duration_label,photo_urls:(x.photo_paths||[]).map(path=>db.storage.from("public-media").getPublicUrl(path).data.publicUrl)})),posts:p.data||[],stories});
 });
 app.get("/api/me",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
@@ -118,10 +139,25 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
     target.push(path);
    }
   }
-  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,status:"new"};
+  const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
+  const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
   if(error)throw new Error("Не удалось сохранить заявку");
-  await notify(`🖤 <b>Новая заявка #${data.id}</b>\n${p.name}\n${p.phone}\nУслуга: ${p.service||"Не выбрано — нужна консультация"}\nTelegram: @${req.tgUser.username||"—"}\n\nИстория: ${p.history}\nХна: ${p.henna}\nТонирующие: ${p.toners}\nПроцедуры: ${p.procedures}\nЖелаемый результат: ${p.desired}`);
+  const photoItems=[...links.map((path,i)=>({path,label:`Фото волос ${i+1}`})),...referenceLinks.map((path,i)=>({path,label:`Референс ${i+1}`}))];
+  const photoLines=[];
+  for(const item of photoItems){
+   const {data:signed,error:signedError}=await db.storage.from("client-hair-photos").createSignedUrl(item.path,604800);
+   if(!signedError&&signed?.signedUrl)photoLines.push(`${item.label}: <a href="${escapeHtml(signed.signedUrl)}">Открыть фото</a>`);
+  }
+  const contact=clientUsername?`<a href="https://t.me/${encodeURIComponent(clientUsername)}">@${escapeHtml(clientUsername)}</a>`:`<a href="tg://user?id=${encodeURIComponent(String(req.tgUser.id))}">Открыть профиль Telegram</a>`;
+  const message=`🖤 <b>Новая заявка #${data.id}</b>\n<b>${escapeHtml(p.name)}</b>\nТелефон: ${escapeHtml(p.phone)}\nУслуга: ${escapeHtml(p.service||"Не выбрано — нужна консультация")}\nTelegram: ${contact}\nTelegram ID: ${escapeHtml(req.tgUser.id)}\n\nИстория: ${escapeHtml(p.history)}\nХна: ${escapeHtml(p.henna)}\nТонирующие: ${escapeHtml(p.toners)}\nПроцедуры: ${escapeHtml(p.procedures)}\nСостояние: ${escapeHtml(p.condition)}\nЖелаемый результат: ${escapeHtml(p.desired)}\nУдобное время: ${escapeHtml(p.contactTime||"не указано")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\nФото не прикреплены."}`;
+  const writeUrl=clientUsername?`https://t.me/${encodeURIComponent(clientUsername)}`:`tg://user?id=${encodeURIComponent(String(req.tgUser.id))}`;
+  const keyboard={inline_keyboard:[[
+   {text:"ОТКЛОНИТЬ",callback_data:`req:reject:${data.id}`},
+   {text:"ПРИНЯТЬ",callback_data:`req:accept:${data.id}`},
+   {text:"НАПИСАТЬ",url:writeUrl}
+  ]]};
+  await notify(message,keyboard);
   res.json({ok:true,id:data.id});
  }catch(error){
   if(links.length||referenceLinks.length)await db.storage.from("client-hair-photos").remove([...links,...referenceLinks]).catch(()=>{});
