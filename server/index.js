@@ -12,6 +12,7 @@ const configured=required.every(k=>process.env[k]);
 const db=configured?createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}):null;
 const admins=new Set((process.env.ADMIN_TELEGRAM_IDS||"").split(",").map(x=>x.trim()).filter(Boolean));
 const appUrl=(process.env.APP_URL||process.env.RENDER_EXTERNAL_URL||"https://konakova-hair-miniapp.onrender.com").replace(/\/+$/,"");
+const miniAppUrl=appUrl+"?v=20261221-1";
 // Lightweight in-memory limiter: no paid dependency or external service.
 const requestWindows=new Map();
 function bookingLimit(req,res,next){
@@ -97,7 +98,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  let replyMarkup;
  if(text.startsWith("/start")){
   reply=isAdmin?"Панель мастера готова. Открой её кнопкой ниже.":"Привет! Здесь можно записаться к колористу. Нажми кнопку ниже.";
-  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:appUrl}}]]};
+  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:miniAppUrl}}]]};
  }
  if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
  if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply,...(replyMarkup?{reply_markup:replyMarkup}:{})})}).catch(()=>{});
@@ -405,7 +406,8 @@ import path from "node:path";
 import {fileURLToPath} from "node:url";
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const distPath=path.resolve(__dirname,"../dist");
-app.use(express.static(distPath));
+app.use((req,res,next)=>{if(req.path==="/"||req.path.endsWith(".html"))res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");next();});
+app.use(express.static(distPath,{setHeaders(res,filePath){if(filePath.endsWith(".html"))res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");}}}));
 app.get("*",(req,res,next)=>{
  if(req.path.startsWith("/api/"))return next();
  res.sendFile(path.join(distPath,"index.html"),err=>{if(err)next();});
