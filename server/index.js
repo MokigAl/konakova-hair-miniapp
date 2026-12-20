@@ -91,14 +91,17 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
  if(!p.name?.trim()||!p.phone?.trim()||!p.history?.trim()||!p.desired?.trim()||p.consent!==true)return res.status(400).json({error:"Заполни обязательные поля"});
  if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
- const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];\n if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/"))))return res.status(400).json({error:"Можно загружать только изображения"});
- const links=[];
+ const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
+ if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
+ const links=[],referenceLinks=[];
  try{
-  for(const f of req.files||[]){
-   const path=`${req.tgUser.id}/${crypto.randomUUID()}-${f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
-   const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
-   if(up.error)throw new Error("Не удалось сохранить фото");
-   links.push(path);
+  for(const [files,target] of [[currentFiles,links],[referenceFiles,referenceLinks]]){
+   for(const f of files){
+    const path=`${req.tgUser.id}/${crypto.randomUUID()}-${f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+    const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
+    if(up.error)throw new Error("Не удалось сохранить фото");
+    target.push(path);
+   }
   }
   const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
