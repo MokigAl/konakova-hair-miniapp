@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
-const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:8*1024*1024,files:5}});
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:20*1024*1024,files:10}});
 const required=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"];
 const configured=required.every(k=>process.env[k]);
 const db=configured?createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}):null;
@@ -89,7 +89,7 @@ app.get("/api/my-requests",auth,async(req,res)=>{
 app.post("/api/requests",auth,bookingLimit,upload.array("photos",5),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
- if(!p.name?.trim()||!p.phone?.trim()||!p.service?.trim()||!p.history?.trim()||!p.desired?.trim()||p.consent!==true)return res.status(400).json({error:"Заполни обязательные поля"});
+ if(!p.name?.trim()||!p.phone?.trim()||!p.history?.trim()||!p.desired?.trim()||p.consent!==true)return res.status(400).json({error:"Заполни обязательные поля"});
  if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  if((req.files||[]).some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
  const links=[];
@@ -100,10 +100,10 @@ app.post("/api/requests",auth,bookingLimit,upload.array("photos",5),async(req,re
    if(up.error)throw new Error("Не удалось сохранить фото");
    links.push(path);
   }
-  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service,history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,status:"new"};
+  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
   if(error)throw new Error("Не удалось сохранить заявку");
-  await notify(`🖤 <b>Новая заявка #${data.id}</b>\n${p.name}\n${p.phone}\nУслуга: ${p.service}\nTelegram: @${req.tgUser.username||"—"}\n\nИстория: ${p.history}\nХна: ${p.henna}\nТонирующие: ${p.toners}\nПроцедуры: ${p.procedures}\nЖелаемый результат: ${p.desired}`);
+  await notify(`🖤 <b>Новая заявка #${data.id}</b>\n${p.name}\n${p.phone}\nУслуга: ${p.service||"Не выбрано — нужна консультация"}\nTelegram: @${req.tgUser.username||"—"}\n\nИстория: ${p.history}\nХна: ${p.henna}\nТонирующие: ${p.toners}\nПроцедуры: ${p.procedures}\nЖелаемый результат: ${p.desired}`);
   res.json({ok:true,id:data.id});
  }catch(error){
   if(links.length)await db.storage.from("client-hair-photos").remove(links).catch(()=>{});
@@ -138,7 +138,7 @@ app.get("/api/admin/services",auth,admin,async(req,res)=>{
 app.post("/api/admin/services",auth,admin,async(req,res)=>{
  const {title,description="",price_label="По запросу",duration_label=""}=req.body||{};
  if(!title?.trim())return res.status(400).json({error:"Укажи название"});
- const {error}=await db.from("services").insert({title,description,price_label,duration_label,active:true});
+ const {error}=await db.from("services").insert({title,description,price_label,duration_label,active:true,photo_paths:[]});
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
 app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
@@ -148,6 +148,41 @@ app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
  if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("services").update(allowed).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.get("/api/admin/stories",auth,admin,async(req,res)=>{const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false});if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
+app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>{
+ const f=req.file;if(!f)return res.status(400).json({error:"Выбери фото или видео"});
+ if(!(f.mimetype.startsWith("image/")||f.mimetype.startsWith("video/")))return res.status(400).json({error:"Можно загружать только фото и видео"});
+ const path="stories/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
+ if(up.error)return res.status(500).json({error:"Не удалось загрузить медиа"});
+ const {error}=await db.from("stories").insert({title:String(req.body.title||"").slice(0,120),media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true});
+ if(error){await db.storage.from("public-media").remove([path]);return res.status(500).json({error:error.message});}
+ res.json({ok:true});
+});
+app.delete("/api/admin/stories/:id",auth,admin,async(req,res)=>{
+ const {data}=await db.from("stories").select("media_path").eq("id",req.params.id).maybeSingle();if(!data)return res.status(404).json({error:"История не найдена"});
+ const {error}=await db.from("stories").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
+ await db.storage.from("public-media").remove([data.media_path]);res.json({ok:true});
+});
+app.post("/api/admin/services/:id/photos",auth,admin,upload.array("photos",10),async(req,res)=>{
+ const {data:service,error:readError}=await db.from("services").select("photo_paths").eq("id",req.params.id).maybeSingle();if(readError||!service)return res.status(404).json({error:"Услуга не найдена"});
+ const files=req.files||[];if(!files.length)return res.status(400).json({error:"Выбери фотографии"});
+ if(files.some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Для услуг можно загружать только фото"});
+ const paths=[];try{for(const f of files){const path="services/"+req.params.id+"/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить одно из фото");paths.push(path);}
+ const {error}=await db.from("services").update({photo_paths:[...(service.photo_paths||[]),...paths]}).eq("id",req.params.id);if(error)throw error;res.json({ok:true,added:paths.length});
+ }catch(e){if(paths.length)await db.storage.from("public-media").remove(paths);res.status(500).json({error:e.message||"Ошибка сохранения фото"});}
+});
+app.get("/api/admin/loyalty-members",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("loyalty_members").select("telegram_id,card_number,visits,profiles(name,telegram_username),loyalty_tiers(name,discount_percent)").order("telegram_id");
+ if(error)return res.status(500).json({error:error.message});
+ res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||("PC-"+x.telegram_id),visits:x.visits,name:x.profiles?.name||x.profiles?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
+});
+app.patch("/api/admin/loyalty-members/:telegramId",auth,admin,async(req,res)=>{
+ const patch={};if(Number.isInteger(Number(req.body.visits))&&Number(req.body.visits)>=0)patch.visits=Number(req.body.visits);
+ if(req.body.tier_id===null||typeof req.body.tier_id==="string")patch.tier_id=req.body.tier_id;
+ patch.updated_at=new Date().toISOString();if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
+ const {error}=await db.from("loyalty_members").update(patch).eq("telegram_id",req.params.telegramId);if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
 app.post("/api/admin/posts",auth,admin,async(req,res)=>{
  const {kind="NEWS",title,body,published=false}=req.body||{};
