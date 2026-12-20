@@ -34,8 +34,15 @@ function verifyTelegram(raw){
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
 async function notify(message){
- const token=process.env.TELEGRAM_BOT_TOKEN,chat=process.env.ADMIN_CHAT_ID||[...admins][0];if(!token||!chat){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
- try{await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML"})})}catch(e){console.error("Telegram notification failed",e.message)}
+ const token=process.env.TELEGRAM_BOT_TOKEN;
+ const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
+ await Promise.all(chats.map(async chat=>{
+  try{
+   const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML"})});
+   if(!response.ok)console.error("Telegram notification failed for one admin:",response.status);
+  }catch(e){console.error("Telegram notification failed",e.message)}
+ }));
 }
 app.get("/api/health",(req,res)=>res.json({
  ok:true,databaseConfigured:configured,telegramConfigured:!!process.env.TELEGRAM_BOT_TOKEN,
