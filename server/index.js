@@ -52,9 +52,13 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  const isAdmin=admins.has(String(message.from?.id));
  let reply="Привет! Это бот записи к колористу. Открой Mini App через кнопку меню, чтобы оставить заявку.";
  if(text.startsWith("/id"))reply=`Ваш Telegram ID: ${message.from?.id||"неизвестен"}\\nChat ID: ${chatId}`;
- if(text.startsWith("/start")&&isAdmin)reply=`Панель мастера готова. Chat ID: ${chatId}\\nДобавь это число в ADMIN_CHAT_ID на сервере и перезапусти его.`;
+ let replyMarkup;
+ if(text.startsWith("/start")){
+  reply=isAdmin?"Панель мастера готова. Открой её кнопкой ниже.":"Привет! Здесь можно записаться к колористу. Нажми кнопку ниже.";
+  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:"https://konakova-hair-miniapp.onrender.com"}}]]};
+ }
  if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
- if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply})}).catch(()=>{});
+ if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply,...(replyMarkup?{reply_markup:replyMarkup}:{})})}).catch(()=>{});
  res.sendStatus(200);
 });
 app.get("/api/public",async(req,res)=>{
