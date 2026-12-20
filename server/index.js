@@ -25,7 +25,7 @@ function verifyTelegram(raw){
  if(!raw||!process.env.TELEGRAM_BOT_TOKEN)return null;
  const p=new URLSearchParams(raw),hash=p.get("hash");if(!hash)return null;p.delete("hash");
  const data=[...p.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${k}=${v}`).join("\n");
- const secret=crypto.createHmac("sha256",process.env.TELEGRAM_BOT_TOKEN).update("WebAppData").digest();
+ const secret=crypto.createHmac("sha256","WebAppData").update(process.env.TELEGRAM_BOT_TOKEN).digest();
  const check=crypto.createHmac("sha256",secret).update(data).digest("hex");
  if(!/^[a-f0-9]{64}$/i.test(hash)||!crypto.timingSafeEqual(Buffer.from(check,"hex"),Buffer.from(hash,"hex")))return null;
  const authDate=Number(p.get("auth_date"));if(!authDate||Date.now()/1000-authDate>86400)return null;
