@@ -187,6 +187,17 @@ app.delete("/api/admin/loyalty-tiers/:id",auth,admin,async(req,res)=>{
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
 
+// Serve the Vite production build from the same web service.
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+const __dirname=path.dirname(fileURLToPath(import.meta.url));
+const distPath=path.resolve(__dirname,"../dist");
+app.use(express.static(distPath));
+app.get("*",(req,res,next)=>{
+ if(req.path.startsWith("/api/"))return next();
+ res.sendFile(path.join(distPath,"index.html"),err=>{if(err)next();});
+});
+
 app.use((err,req,res,next)=>{
  if(err instanceof multer.MulterError)return res.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Фото больше 8 МБ":"Слишком много фотографий"});
  console.error("API error",err?.message||err);res.status(500).json({error:"Внутренняя ошибка сервера"});
