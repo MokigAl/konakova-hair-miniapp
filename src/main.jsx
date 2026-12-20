@@ -54,9 +54,9 @@ function App(){
   try{
    const [r,s,t,p,st,mem]=await Promise.all([
     jsonFetch("/api/admin/requests"),jsonFetch("/api/admin/services"),
-    jsonFetch("/api/admin/loyalty-tiers"),jsonFetch("/api/admin/posts")
+    jsonFetch("/api/admin/loyalty-tiers"),jsonFetch("/api/admin/posts"),jsonFetch("/api/admin/stories"),jsonFetch("/api/admin/loyalty-members")
    ]);
-   setRequests(r);setServices(s);setTiers(t);setAdminPosts(p);
+   setRequests(r);setServices(s);setTiers(t);setAdminPosts(p);setAdminStories(st);setMembers(mem);
   }catch(e){flash(e.message)}
  }
  async function saveAdmin(path,method,payload){
