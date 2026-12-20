@@ -860,3 +860,22 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .app .bottom-dock .dock-item{width:auto;height:auto}
 .app .bottom-dock .dock-item svg{display:block}
 
+
+
+/* Free-time story: keep every slot readable on iPhone */
+.story-frame.availability-story .story-shade{display:none!important;background:none!important;opacity:0!important}
+.story-frame.availability-story .story-copy{
+  left:12px!important;right:12px!important;bottom:calc(14px + var(--story-bottom))!important;
+  width:auto;max-width:none;max-height:calc(100% - var(--story-top) - var(--story-bottom) - 92px);
+  height:auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:16px 15px!important;margin:0;border-radius:8px;
+  background:rgba(12,12,12,.82);color:#fff;z-index:7!important;
+  text-shadow:none;box-sizing:border-box
+}
+.story-frame.availability-story .story-copy h2{margin:0 0 12px;font-size:clamp(20px,5.5vw,27px);line-height:1.15}
+.story-frame.availability-story .story-copy p{max-width:none;margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.story-frame.availability-story.has-action .story-copy{bottom:calc(82px + var(--story-bottom))!important;max-height:calc(100% - var(--story-top) - var(--story-bottom) - 160px)}
+@media(max-width:390px){
+ .story-frame.availability-story .story-copy{left:10px!important;right:10px!important;padding:14px 12px!important}
+ .story-frame.availability-story .story-copy p{font-size:13px;line-height:1.5}
+}
