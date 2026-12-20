@@ -107,8 +107,10 @@ function App(){
    <label>БЛОНД ЗАТЕМНЯЛИ ИЛИ ПЕРЕКРАШИВАЛИ?<select value={form.darkened} onChange={e=>setForm({...form,darkened:e.target.value})}><option>Не помню</option><option>Нет</option><option>Да</option><option>Частично</option></select></label>
    <label>СОСТОЯНИЕ ВОЛОС<select value={form.condition} onChange={e=>setForm({...form,condition:e.target.value})}>{["Хорошее","Сухие","Пористые","Повреждённые / ломкие","Путаются","Не могу оценить"].map(x=><option key={x}>{x}</option>)}</select></label>
    <label>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ *<textarea required value={form.desired} onChange={e=>setForm({...form,desired:e.target.value})} placeholder="Опиши результат или оттенок"/></label>
-   <label>ФОТО ТЕКУЩИХ ВОЛОС И РЕФЕРЕНСЫ<input type="file" accept="image/*" multiple onChange={e=>setPhotos(Array.from(e.target.files||[]).slice(0,5))}/><small className="hint">До 5 фотографий, максимум 8 МБ каждая.</small></label>
-   {photos.length>0&&<div className="file-note">Выбрано фотографий: {photos.length}</div>}
+   <label>ФОТО ТЕКУЩИХ ВОЛОС<input type="file" accept="image/*" multiple onChange={e=>setPhotos(Array.from(e.target.files||[]).slice(0,5))}/><small className="hint">До 5 фото, максимум 8 МБ каждое.</small></label>
+   {photos.length>0&&<div className="file-note">Фото текущих волос: {photos.length}</div>}
+   <label>ФОТО-РЕФЕРЕНСЫ · КАКОЕ ОКРАШИВАНИЕ ХОЧЕШЬ<input type="file" accept="image/*" multiple onChange={e=>setReferencePhotos(Array.from(e.target.files||[]).slice(0,5))}/><small className="hint">Добавь примеры желаемого цвета и техники — до 5 фото.</small></label>
+   {referencePhotos.length>0&&<div className="file-note">Фото-референсы: {referencePhotos.length}</div>}
    <label>УДОБНОЕ ВРЕМЯ ДЛЯ СВЯЗИ<input value={form.contactTime} onChange={e=>setForm({...form,contactTime:e.target.value})} placeholder="Например, после 18:00"/></label>
    <label>ДОПОЛНИТЕЛЬНО<textarea value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})}/></label>
    <label className="consent"><input type="checkbox" checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/> Я согласен(на) на обработку персональных данных для рассмотрения заявки.</label>
