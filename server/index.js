@@ -174,6 +174,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
  if(!p.name?.trim()||!p.phone?.trim()||!(p.telegramUsername||req.tgUser.username||"").trim()||!p.service?.trim()||!p.history?.trim()||!p.henna||!p.toners||!p.procedures?.trim()||!p.darkened||!p.condition||!p.desired?.trim()||!p.contactTime?.trim()||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
  if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
+ if(currentFiles.length<1)return res.status(400).json({error:"Прикрепи хотя бы одно фото текущих волос"});
  if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
  const links=[],referenceLinks=[];
  try{
