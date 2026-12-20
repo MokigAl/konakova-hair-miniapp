@@ -35,6 +35,7 @@ function verifyTelegram(raw){
 }
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
+function formatRequestNumber(id){return String(id).padStart(6,"0");}
 function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function sendClientTelegram(chatId,message,replyMarkup){
  const token=process.env.TELEGRAM_BOT_TOKEN;if(!token||!chatId)return false;
@@ -78,7 +79,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
    const status=action==="accept"?"accepted":"rejected";
    const {data:changed,error}=await db.from("booking_requests").update({status}).eq("id",requestId).eq("status","new").select("id").maybeSingle();
    answer=error?"Ошибка обновления заявки":(!changed?"Заявка уже обработана или отменена":(action==="accept"?"Заявка принята":"Заявка отклонена"));
-   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("telegram_id").eq("id",requestId).maybeSingle();const msg=action==="accept"?`🖤 Заявка №${requestId} принята мастером! Теперь можно обсудить дату и время записи в Telegram. После согласования мастер пришлёт подтверждение.`:`Заявка №${requestId} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}
+   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("telegram_id").eq("id",requestId).maybeSingle();const msg=action==="accept"?`🖤 Заявка №${formatRequestNumber(requestId)} принята мастером! Теперь можно обсудить дату и время записи в Telegram. После согласования мастер пришлёт подтверждение.`:`Заявка №${formatRequestNumber(requestId)} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}
    if(error)console.error("Telegram request action failed:",error.message);
    if(!error&&callback.message?.chat?.id){
     await fetch(`https://api.telegram.org/bot${token}/editMessageReplyMarkup`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:callback.message.chat.id,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})}).catch(()=>{});
@@ -197,11 +198,11 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    const {data:signed,error:signedError}=await db.storage.from("client-hair-photos").createSignedUrl(item.path,604800);
    if(!signedError&&signed?.signedUrl){
     photoLines.push(`${item.label}: <a href="${escapeHtml(signed.signedUrl)}">Открыть фото</a>`);
-    photoAttachments.push({url:signed.signedUrl,label:item.label});
+    photoAttachments.push({url:signed.signedUrl,label:`ЗАЯВКА №${formatRequestNumber(data.id)} · ${item.label}`});
    }
   }
   const contact=clientUsername?`<a href="https://t.me/${encodeURIComponent(clientUsername)}">@${escapeHtml(clientUsername)}</a>`:`<a href="tg://user?id=${encodeURIComponent(String(req.tgUser.id))}">Открыть профиль Telegram</a>`;
-  const message=`🖤 <b>НОВАЯ ЗАЯВКА · №${data.id}</b>\nДата: ${new Date().toLocaleString("ru-RU")}\nГород: ${escapeHtml(city)}\nЖелаемая дата: ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU"))}\nСтатус: НОВАЯ\n\n<b>КЛИЕНТ</b>\nИмя: ${escapeHtml(p.name)}\nТелефон: ${escapeHtml(p.phone)}\nУслуга: ${escapeHtml(p.service||"Не выбрано — нужна консультация")}\nTelegram: ${contact}\nTelegram ID: ${escapeHtml(req.tgUser.id)}\n\n<b>ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\nХна: ${escapeHtml(p.henna)}\nТонирующие средства: ${escapeHtml(p.toners)}\nКератин / ботокс / процедуры: ${escapeHtml(p.procedures||"Не указано")}\nБлонд затемняли / перекрашивали: ${escapeHtml(p.darkened||"Не указано")}\nСостояние волос: ${escapeHtml(p.condition)}\n\n<b>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\nУдобное время для связи: ${escapeHtml(p.contactTime||"не указано")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\nФото не прикреплены."}`;
+  const message=`🖤 <b>НОВАЯ ЗАЯВКА · №${formatRequestNumber(data.id)}</b>\nДата: ${new Date().toLocaleString("ru-RU")}\nГород: ${escapeHtml(city)}\nЖелаемая дата: ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU"))}\nСтатус: НОВАЯ\n\n<b>КЛИЕНТ</b>\nИмя: ${escapeHtml(p.name)}\nТелефон: ${escapeHtml(p.phone)}\nУслуга: ${escapeHtml(p.service||"Не выбрано — нужна консультация")}\nTelegram: ${contact}\nTelegram ID: ${escapeHtml(req.tgUser.id)}\n\n<b>ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\nХна: ${escapeHtml(p.henna)}\nТонирующие средства: ${escapeHtml(p.toners)}\nКератин / ботокс / процедуры: ${escapeHtml(p.procedures||"Не указано")}\nБлонд затемняли / перекрашивали: ${escapeHtml(p.darkened||"Не указано")}\nСостояние волос: ${escapeHtml(p.condition)}\n\n<b>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\nУдобное время для связи: ${escapeHtml(p.contactTime||"не указано")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\nФото не прикреплены."}`;
   const writeUrl=clientUsername?`https://t.me/${encodeURIComponent(clientUsername)}`:`tg://user?id=${encodeURIComponent(String(req.tgUser.id))}`;
   const keyboard={inline_keyboard:[[
    {text:"ОТКЛОНИТЬ",callback_data:`req:reject:${data.id}`},
@@ -288,7 +289,7 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
   if(loyaltyError)console.error("Loyalty visit update failed:",loyaltyError.message);
  }
  if(["accepted","rejected"].includes(req.body.status)&&request.status!==req.body.status){
-  const msg=req.body.status==="accepted"?`🖤 Заявка №${req.params.id} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`:`Заявка №${req.params.id} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`;
+  const msg=req.body.status==="accepted"?`🖤 Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`:`Заявка №${req.params.id} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`;
   await sendClientTelegram(request.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
  }
  res.json({ok:true,visit_counted:countVisit});
