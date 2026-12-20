@@ -136,3 +136,5 @@ nav button.active{background:#ececea;border-bottom:0;font-weight:800}
 .admin-tabs button{min-height:38px;border-radius:2px;transition:background .15s,border-color .15s,color .15s}
 .admin-tabs button:active{transform:translateY(1px)}
 @media(max-width:420px){.booking-calendar{padding:11px}.calendar-grid{gap:3px}.calendar-grid button{font-size:10px}.schedule-box{padding:11px}.request-admin-actions button{font-size:7px;padding:8px 5px}}
+
+@media(min-width:600px){.booking-calendar,.booking-location{grid-column:1/-1}}
