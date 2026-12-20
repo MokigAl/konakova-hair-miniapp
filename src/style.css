@@ -275,3 +275,28 @@ nav.bottom-dock .dock-item:active{transform:scale(.96)}
 .home-shortcuts .shortcut-arrow{display:grid;place-items:center}
 .home-shortcuts .shortcut-arrow svg,.admin-tab-arrow svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .admin-tab-arrow{display:grid;place-items:start end}
+
+
+/* Telegram Mini App safe-area and visual polish */
+html{min-height:100%;background:#f7f7f5}
+body{min-height:100dvh;padding:0}
+.app{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+header{padding-top:env(safe-area-inset-top)}
+.home-stories{padding-top:10px;margin-top:0}
+.home-stories .section-head{padding-top:2px;padding-bottom:15px}
+.stories-row{gap:13px;padding-top:10px;padding-bottom:24px}
+.story-bubble,.folder-card{
+ width:calc((100% - 26px)/2.45);
+ min-width:128px;
+ max-width:174px;
+ aspect-ratio:118/164;
+}
+.story-bubble small,.folder-front small{font-size:10px;line-height:1.35}
+.about-master-heading h2 em{
+ font-family:Georgia,"Times New Roman",serif;
+ font-weight:400;
+ font-style:italic;
+ letter-spacing:-1.6px;
+}
+nav.bottom-dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(max-width:380px){.story-bubble,.folder-card{min-width:122px}.stories-row{gap:11px}}
