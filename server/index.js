@@ -42,10 +42,12 @@ async function notify(message,replyMarkup,photoAttachments=[]){
   try{
    for(const item of photoAttachments){
     let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
-    if(!photoResponse.ok){
+    let photoResult=await photoResponse.json().catch(()=>({ok:false}));
+    if(!photoResponse.ok||!photoResult.ok){
      photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendDocument`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,document:item.url,caption:item.label})});
+     photoResult=await photoResponse.json().catch(()=>({ok:false}));
     }
-    if(!photoResponse.ok)console.error("Telegram photo delivery failed:",photoResponse.status,item.label);
+    if(!photoResponse.ok||!photoResult.ok)console.error("Telegram photo delivery failed:",photoResponse.status,photoResult.description||item.label);
    }
    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML",...(replyMarkup?{reply_markup:replyMarkup}:{})})});
    if(!response.ok)console.error("Telegram notification failed for one admin:",response.status);
@@ -67,8 +69,8 @@ app.post("/api/telegram/webhook",async(req,res)=>{
   let answer="Не удалось выполнить действие.";
   if(prefix==="req"&&admins.has(actorId)&&["accept","reject"].includes(action)&&requestId&&db){
    const status=action==="accept"?"accepted":"rejected";
-   const {error}=await db.from("booking_requests").update({status}).eq("id",requestId);
-   answer=error?"Ошибка обновления заявки":(action==="accept"?"Заявка принята":"Заявка отклонена");
+   const {data:changed,error}=await db.from("booking_requests").update({status}).eq("id",requestId).eq("status","new").select("id").maybeSingle();
+   answer=error?"Ошибка обновления заявки":(!changed?"Заявка уже обработана или отменена":(action==="accept"?"Заявка принята":"Заявка отклонена"));
    if(error)console.error("Telegram request action failed:",error.message);
    if(!error&&callback.message?.chat?.id){
     await fetch(`https://api.telegram.org/bot${token}/editMessageReplyMarkup`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:callback.message.chat.id,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})}).catch(()=>{});
@@ -125,9 +127,34 @@ app.post("/api/stories/:id/view",auth,async(req,res)=>{
 });
 app.get("/api/my-requests",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
- const {data,error}=await db.from("booking_requests").select("id,service,status,created_at,desired_result").eq("telegram_id",String(req.tgUser.id)).order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await db.from("booking_requests").select("id,telegram_id,telegram_username,name,phone,service,status,created_at,history,henna,toners,procedures,darkened,hair_condition,desired_result,contact_time,comment,photo_paths,reference_photo_paths").eq("telegram_id",String(req.tgUser.id)).order("created_at",{ascending:false}).limit(30);
  if(error)return res.status(500).json({error:"Не удалось загрузить историю"});
- res.json(data||[]);
+ const rows=await Promise.all((data||[]).map(async row=>{
+  const paths=[...(row.photo_paths||[]).map((path,i)=>({path,kind:"hair",label:`Фото волос ${i+1}`})),...(row.reference_photo_paths||[]).map((path,i)=>({path,kind:"reference",label:`Референс ${i+1}`}))];
+  const photos=await Promise.all(paths.map(async item=>{const {data:link,error}=await db.storage.from("client-hair-photos").createSignedUrl(item.path,604800);return error?null:{...item,url:link.signedUrl};}));
+  return {...row,photos:photos.filter(Boolean)};
+ }));
+ res.json(rows);
+});
+app.patch("/api/my-requests/:id",auth,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const p=req.body||{};
+ const patch={};
+ const fields={name:"name",phone:"phone",service:"service",history:"history",henna:"henna",toners:"toners",procedures:"procedures",darkened:"darkened",condition:"hair_condition",desired:"desired_result",contactTime:"contact_time",comment:"comment"};
+ for(const [input,column] of Object.entries(fields))if(typeof p[input]==="string")patch[column]=p[input].trim();
+ if(!patch.name||!patch.phone||!patch.history||!patch.desired_result)return res.status(400).json({error:"Заполни имя, телефон, историю волос и желаемый результат"});
+ if(Object.values(patch).some(v=>v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
+ const {data,error}=await db.from("booking_requests").update(patch).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось изменить заявку"});
+ if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она отменена. Изменение недоступно."});
+ res.json({ok:true});
+});
+app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const {data,error}=await db.from("booking_requests").update({status:"cancelled"}).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось отменить заявку"});
+ if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она уже отменена. Самостоятельная отмена недоступна."});
+ res.json({ok:true});
 });
 app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
@@ -190,7 +217,7 @@ app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
  res.json(results.filter(Boolean));
 });
 app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
- const allowed=["new","reviewing","accepted","rejected","completed"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
+ const allowed=["new","reviewing","accepted","rejected","completed","cancelled"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status,loyalty_visit_counted").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
