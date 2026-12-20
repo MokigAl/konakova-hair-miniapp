@@ -24,6 +24,7 @@ function App(){
  const [tiers,setTiers]=useState([]),[adminPosts,setAdminPosts]=useState([]);
  const [admin,setAdmin]=useState(false),[adminTab,setAdminTab]=useState("requests");
  const [busy,setBusy]=useState(false),[toast,setToast]=useState("");
+ const [authDebug,setAuthDebug]=useState("Проверяем подключение Telegram…");
  const [photoLinks,setPhotoLinks]=useState({});
  const [draftService,setDraftService]=useState(emptyService),[draftPost,setDraftPost]=useState(emptyPost),[draftTier,setDraftTier]=useState(emptyTier);
  const [form,setForm]=useState({name:"",phone:"",service:"",history:"",henna:"Не помню",toners:"Нет",procedures:"",darkened:"Не помню",condition:"Нормальное",desired:"",contactTime:"",comment:"",consent:false});
@@ -41,12 +42,17 @@ function App(){
   try{
    const d=await jsonFetch("/api/public");
    setServices(d.services?.length?d.services:seedServices);setPosts(d.posts||[]);
-   if(user){
-    const m=await jsonFetch("/api/me");setProfile(m.profile);setLoyalty(m.loyalty||{name:"NEW",discount:0,visits:0});setAdmin(!!m.admin);
+   if(!tg){setAuthDebug("Telegram WebApp не обнаружен. Открой приложение кнопкой из бота.");return;}
+   if(!tg.initData){setAuthDebug("Telegram не передал данные авторизации. Закрой Mini App и открой заново через /start.");return;}
+   if(!user){setAuthDebug("Telegram передал initData, но профиль пользователя не найден.");return;}
+   try{
+    const m=await jsonFetch("/api/me");
+    setProfile(m.profile);setLoyalty(m.loyalty||{name:"NEW",discount:0,visits:0});setAdmin(!!m.admin);
+    setAuthDebug(m.admin?"Авторизация подтверждена · права администратора активны.":`Telegram ID: ${user.id} · авторизация есть, но этот ID не включён в ADMIN_TELEGRAM_IDS.`);
     if(m.admin){setTab("admin");await refreshAdmin();}
     const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);
-   }
-  }catch{/* demo mode */}
+   }catch(e){setAuthDebug(`Telegram ID: ${user.id} · ошибка /api/me: ${e.message}`);}
+  }catch(e){setAuthDebug("Ошибка загрузки сайта: "+e.message);}
  }
  useEffect(()=>{load()},[]);
  async function refreshAdmin(){
@@ -88,6 +94,7 @@ function App(){
  const nav=[["home","Главная"],["services","Услуги"],["booking","Запись"],["loyalty","Карта"],["profile","Профиль"]];
  return <div className="app">
   <header><div className="brand">PERSONAL<br/>COLORIST<span>®</span></div><div className="topline">PRIVATE HAIR STUDIO <i>•</i> RUSSIA</div></header>
+  {authDebug&&<div className="empty" style={{margin:"12px 20px",padding:"12px",fontSize:"11px",lineHeight:1.5}}>{authDebug}</div>}
   {tab==="home"&&<main><div className="hero"><div className="eyebrow">PERSONAL APPROACH / 01</div><h1>ЦВЕТ —<br/><em>ЭТО ИСКУССТВО.</em></h1><p>Персональная работа с цветом и качеством волос. Каждая история начинается с консультации.</p><button className="black" onClick={()=>setTab("booking")}>ОСТАВИТЬ ЗАЯВКУ ↗</button><div className="hero-num">EST. 2026&nbsp;&nbsp; / &nbsp;&nbsp;COLOR EXPERT</div></div>
    <section><div className="section-head"><span>01 / АКТУАЛЬНОЕ</span><span>NEWS & EVENTS</span></div>{posts.length?posts.map(p=><article className="post" key={p.id}><small>{p.kind||"НОВОСТИ"}</small><h2>{p.title}</h2><p>{p.body}</p></article>):<div className="empty">НОВОСТИ И СПЕЦИАЛЬНЫЕ ПРЕДЛОЖЕНИЯ<br/>СКОРО ПОЯВЯТСЯ ЗДЕСЬ</div>}</section>
    <section><div className="section-head"><span>02 / SERVICES</span><span>ИЗБРАННОЕ</span></div><div className="service-list">{services.slice(0,3).map((s,i)=><div className="service-row" key={s.id}><b>0{i+1}</b><div><strong>{s.title}</strong><small>{s.duration||s.duration_label}</small></div><span>{s.price||s.price_label}</span></div>)}</div><button className="line" onClick={()=>setTab("services")}>ВСЕ УСЛУГИ ↗</button></section>
