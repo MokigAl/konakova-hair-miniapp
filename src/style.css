@@ -138,3 +138,25 @@ nav button.active{background:#ececea;border-bottom:0;font-weight:800}
 @media(max-width:420px){.booking-calendar{padding:11px}.calendar-grid{gap:3px}.calendar-grid button{font-size:10px}.schedule-box{padding:11px}.request-admin-actions button{font-size:7px;padding:8px 5px}}
 
 @media(min-width:600px){.booking-calendar,.booking-location{grid-column:1/-1}}
+
+
+/* About master and personal bookings */
+.about-intro{padding:24px 0 34px;border-bottom:1px solid #d8d8d4}
+.about-kicker{font-size:9px;font-weight:800;letter-spacing:2px;color:#777}
+.about-intro h2{font-size:clamp(28px,7vw,42px);line-height:1.04;letter-spacing:-1.8px;max-width:440px;margin:18px 0}
+.about-intro p{font-size:12px;line-height:1.8;color:#666;max-width:490px}
+.about-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:22px}
+.about-values span{border:1px solid #d2d2ce;padding:9px 10px;font-size:8px;font-weight:800;letter-spacing:.7px}
+.about-portfolio,.about-social{padding:24px 0;border-bottom:1px solid #d8d8d4}
+.portfolio-note{padding:24px 18px;margin-top:15px;background:#ededeb;border:1px solid #dededb}
+.portfolio-note b{font-size:17px;letter-spacing:-.4px}
+.portfolio-note p{font-size:11px;line-height:1.7;color:#666}
+.portfolio-note a{display:inline-block;margin-top:12px;color:#111;font-size:9px;font-weight:800;letter-spacing:.8px;text-decoration:none;border-bottom:1px solid #111;padding-bottom:5px}
+.about-social>a{display:flex;justify-content:space-between;padding:17px 0;border-bottom:1px solid #e0e0dc;color:#111;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.7px}
+.about-social>a:last-child{border-bottom:0}
+.about-social>a span{color:#999}
+.history-card .request-actions button:last-child{background:#111;color:#fff;border-color:#111}
+nav{justify-content:flex-start;gap:3px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;white-space:nowrap;font-size:8px;padding:8px 7px}
+@media(min-width:600px){nav{justify-content:center;gap:18px}nav button{font-size:9px}}
