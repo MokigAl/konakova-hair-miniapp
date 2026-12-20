@@ -94,3 +94,45 @@ nav button.active{background:#ececea;border-bottom:0;font-weight:800}
 .file-note{padding:10px 12px;background:#efefec;border-radius:3px;line-height:1.5}
 .history-card>small{display:block;color:#888;margin-top:10px}
 @media(max-width:380px){.app{padding-left:16px;padding-right:16px}.admin-request,.history-card{padding:13px}.actions button{padding:8px 9px;font-size:7px}.request-photos a,.photo-preview{flex-basis:88px}.request-photos img,.photo-preview img{width:88px;height:104px}}
+
+
+/* Booking calendar */
+.booking-location{align-items:end}
+.calendar-selected{display:grid;gap:8px;align-content:center;border-bottom:1px solid #c9c9c5;padding:12px 0;min-height:54px}
+.calendar-selected small,.schedule-box>small{font-size:8px;color:#888;letter-spacing:1px}
+.calendar-selected strong{font-size:12px;font-weight:700}
+.booking-calendar{border:1px solid #dededb;padding:15px;background:#fbfbfa}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calendar-head strong{font-size:13px;text-transform:capitalize}
+.calendar-head button{width:34px;height:34px;border:1px solid #d5d5d1;background:transparent;font-size:21px;line-height:1;cursor:pointer}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-weekdays{margin-bottom:7px}
+.calendar-weekdays span{font-size:8px;color:#999;font-weight:700;padding:7px 0}
+.calendar-grid button{aspect-ratio:1;border:1px solid transparent;background:transparent;color:#171717;font:600 11px Manrope;cursor:pointer;border-radius:2px}
+.calendar-grid button:disabled{color:#c7c7c2;text-decoration:line-through;cursor:not-allowed;background:#f0f0ed}
+.calendar-grid button.selected{background:#111;color:#fff;border-color:#111}
+.booking-calendar>.hint{display:block;margin-top:12px;line-height:1.6}
+.admin-calendar{padding-bottom:30px}
+.admin-calendar .admin-form label{display:grid;gap:8px;font-size:9px;font-weight:700;letter-spacing:1px}
+.admin-calendar .admin-form input,.admin-calendar .admin-form select,.schedule-box input,.schedule-box select{min-width:0;width:100%;background:transparent;border:0;border-bottom:1px solid #c9c9c5;padding:11px 0;font:12px Manrope;color:#111}
+.availability-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #dededb;padding:13px;margin:9px 0}
+.availability-item b{font-size:11px}
+.availability-item p{font-size:10px;color:#666;margin:5px 0}
+.availability-item small{font-size:8px;color:#999}
+.availability-item button{border:1px solid #bbb;background:transparent;padding:9px 11px;font:700 8px Manrope;letter-spacing:.5px;white-space:nowrap}
+.schedule-box{display:grid;gap:12px;padding:14px;margin-top:14px;background:#f1f1ee;border:1px solid #dededb}
+.schedule-box .two{gap:12px}
+.schedule-box label{display:grid;gap:7px;font-size:8px;letter-spacing:.8px;font-weight:700}
+.request-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.request-admin-actions button,.schedule-box>button{min-height:40px;border:1px solid #c9c9c5;background:#fff;color:#222;padding:10px 8px;font:700 8px Manrope;letter-spacing:.65px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.request-admin-actions button:active,.schedule-box>button:active{transform:translateY(1px)}
+.request-admin-actions .request-action-primary,.schedule-box>button.request-action-primary{background:#111;color:#fff;border-color:#111}
+.request-admin-actions .request-action-danger{border-color:#b9a5a5;color:#754949;background:#faf7f7}
+.schedule-box>button{width:100%;margin-top:2px}
+.request-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.request-actions button{min-height:40px;background:transparent;border:1px solid #bdbdb8;padding:10px;font:700 8px Manrope;letter-spacing:.7px}
+.request-actions button:first-child{background:#111;color:#fff;border-color:#111}
+.request-actions button:last-child{color:#777}
+.admin-tabs button{min-height:38px;border-radius:2px;transition:background .15s,border-color .15s,color .15s}
+.admin-tabs button:active{transform:translateY(1px)}
+@media(max-width:420px){.booking-calendar{padding:11px}.calendar-grid{gap:3px}.calendar-grid button{font-size:10px}.schedule-box{padding:11px}.request-admin-actions button{font-size:7px;padding:8px 5px}}
