@@ -236,7 +236,7 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
 });
 app.post("/api/internal/reminders",async(req,res)=>{
  const secret=process.env.REMINDER_CRON_SECRET,stamp=String(req.get("x-reminder-timestamp")||""),signature=String(req.get("x-reminder-signature")||"");
- if(!secret||!/^\\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
+ if(!secret||!/^\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
  const expected=crypto.createHmac("sha256",secret).update(stamp+"."+JSON.stringify(req.body||{})).digest("hex");
  if(!/^[a-f0-9]{64}$/i.test(signature)||!crypto.timingSafeEqual(Buffer.from(expected,"hex"),Buffer.from(signature,"hex")))return res.sendStatus(401);
  if(!db)return res.status(503).json({error:"База не настроена"});
