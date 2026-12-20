@@ -379,3 +379,34 @@ nav.bottom-dock .dock-icon svg{stroke-width:1.65}
 .booking .full{min-height:50px}
 button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.admin-request-tools{grid-template-columns:1fr}.admin-result-count{grid-column:auto}.admin-tabs button{min-height:70px}}
+
+
+/* KONAKOVA HAIR · refined booking form */
+.booking{gap:17px;padding:0 0 28px}
+.booking-lead{padding:22px 18px 19px;background:#f0f0ed;border:1px solid #e2e2de;margin-bottom:2px}
+.booking-lead>span{font-size:8px;letter-spacing:1.8px;color:#777;font-weight:700}
+.booking-lead h2{font:500 25px/1.12 "Playfair Display",Georgia,serif;letter-spacing:-.5px;margin:12px 0 8px;color:#111}
+.booking-lead p{font-size:11px;line-height:1.65;color:#666;margin:0;max-width:440px}
+.booking-required-note{font-size:9px;letter-spacing:.5px;color:#777;margin-top:14px}
+.booking-required-note b{color:#111;font-size:13px;margin-right:4px}
+.booking-section-title{display:flex;align-items:center;gap:12px;padding:14px 0 2px;border-bottom:1px solid #d8d8d4}
+.booking-section-title>span{font:italic 20px "Playfair Display",Georgia,serif;color:#999;min-width:24px}
+.booking-section-title>div{display:grid;gap:4px}
+.booking-section-title b{font-size:9px;letter-spacing:1.4px;color:#171717}
+.booking-section-title small{font-size:9px;letter-spacing:0;color:#888;font-weight:400}
+.booking>label,.booking>.two{padding:0 2px}
+.booking label{gap:8px;line-height:1.5}
+.booking input:not([type=checkbox]),.booking textarea,.booking select{min-height:42px;padding:11px 2px;border-bottom-color:#c8c8c3;font-size:13px}
+.booking textarea{min-height:88px;padding-top:12px}
+.booking input:focus,.booking textarea:focus,.booking select:focus{border-bottom:1px solid #111}
+.booking select:invalid{color:#999}
+.booking .booking-calendar{margin:0 1px;background:#f7f7f5;border-color:#e0e0dc;padding:17px}
+.booking .hint{font-size:9px;line-height:1.55}
+.booking .reference-picker{border:1px solid #d2d2ce;padding:11px 12px;align-self:start;white-space:nowrap}
+.booking .reference-picker input{min-height:auto;padding:7px 0 0}
+.booking .consent{padding:14px;background:#f4f4f1;border:1px solid #e5e5e1}
+.booking .consent input{width:17px;height:17px;flex:0 0 auto;accent-color:#111}
+.booking-submit-note{font-size:9px;line-height:1.5;color:#888;padding:0 2px}
+.booking .full{min-height:52px;letter-spacing:1.1px}
+.booking input:invalid:not(:placeholder-shown),.booking textarea:invalid:not(:placeholder-shown){border-bottom-color:#b8b8b2}
+@media(max-width:420px){.booking .two{grid-template-columns:1fr;gap:14px}.booking-lead{padding:19px 15px}.booking-section-title{margin-top:3px}}
