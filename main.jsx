@@ -222,7 +222,7 @@ function App(){
   <header><div className="brand">KONAKOVA<br/>HAIR</div></header>
   {tab==="home"&&<main><section className="home-stories">
    <div className="section-head"><span>ИСТОРИИ</span><span>01</span></div>
-   {(()=>{const availabilityStory=stories.find(st=>String(st.title||"").toLocaleLowerCase("ru").includes("свободное время"));const availabilityLines=String(availabilityStory?.body||"").split(/\\r?\\n/).map(line=>line.trim()).filter(Boolean);const regularStories=stories.filter(st=>st!==availabilityStory);const grouped=groupStories(regularStories);return <>{availabilityStory&&<div className="availability-panel">
+   {(()=>{const availabilityStory=stories.find(st=>String(st.title||"").toLocaleLowerCase("ru").includes("свободное время"));const availabilityLines=String(availabilityStory?.body||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);const regularStories=stories.filter(st=>st!==availabilityStory);const grouped=groupStories(regularStories);return <>{availabilityStory&&<div className="availability-panel">
      <div className="availability-panel-head"><span>СВОБОДНОЕ ВРЕМЯ</span><span className="availability-panel-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3M14 13h2"/></svg></span></div>
      <div className="availability-entries">{availabilityLines.length?availabilityLines.map((line,i)=><div className="availability-entry" key={i}><span>{String(i+1).padStart(2,"0")}</span><p>{line}</p></div>):<p className="availability-empty">Информация о свободном времени пока не добавлена.</p>}</div>
     </div>}
