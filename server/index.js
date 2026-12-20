@@ -94,12 +94,12 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  if(!chatId||!text.startsWith("/"))return res.sendStatus(200);
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const isAdmin=admins.has(String(message.from?.id));
- let reply="Привет! Это бот записи к колористу. Открой Mini App через кнопку меню, чтобы оставить заявку.";
+ let reply="✦ KONAKOVA HAIR\\n\\nДобро пожаловать! Здесь можно оставить заявку на окрашивание, прикрепить фотографии волос и выбрать удобную дату.\\n\\nНажми кнопку ниже — всё займёт несколько минут.";
  if(text.startsWith("/id"))reply=`Ваш Telegram ID: ${message.from?.id||"неизвестен"}\nChat ID: ${chatId}`;
  let replyMarkup;
  if(text.startsWith("/start")){
-  reply=isAdmin?"Панель мастера готова. Открой её кнопкой ниже.":"Привет! Здесь можно записаться к колористу. Нажми кнопку ниже.";
-  replyMarkup={inline_keyboard:[[{text:isAdmin?"Открыть панель мастера":"Открыть запись",web_app:{url:miniAppUrl}}]]};
+  reply=isAdmin?"✦ KONAKOVA HAIR\\n\\nДобро пожаловать в рабочее пространство мастера.\\nЗдесь ты можешь управлять заявками, расписанием и клиентами.\\n\\nОткрой панель кнопкой ниже.":"✦ KONAKOVA HAIR\\n\\nДобро пожаловать!\\nЗаполни анкету, прикрепи фото волос и отправь заявку мастеру.\\n\\nНажми кнопку ниже, чтобы начать.";
+  replyMarkup={inline_keyboard:[[{text:isAdmin?"✦ Открыть панель мастера":"✦ Оставить заявку",web_app:{url:miniAppUrl}}]]};
  }
  if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
  if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply,...(replyMarkup?{reply_markup:replyMarkup}:{})})}).catch(()=>{});
@@ -190,7 +190,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
   const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");
   const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,status:"new"};
-  const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
+  const {data,error}=await db.from("booking_requests").insert(row).select("id,created_at").single();
   if(error)throw new Error("Не удалось сохранить заявку");
   const photoItems=[...links.map((path,i)=>({path,label:`Фото волос ${i+1}`})),...referenceLinks.map((path,i)=>({path,label:`Референс ${i+1}`}))];
   const photoLines=[],photoAttachments=[];
@@ -202,7 +202,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    }
   }
   const contact=clientUsername?`<a href="https://t.me/${encodeURIComponent(clientUsername)}">@${escapeHtml(clientUsername)}</a>`:`<a href="tg://user?id=${encodeURIComponent(String(req.tgUser.id))}">Открыть профиль Telegram</a>`;
-  const message=`🖤 <b>НОВАЯ ЗАЯВКА · №${formatRequestNumber(data.id)}</b>\nДата: ${new Date().toLocaleString("ru-RU")}\nГород: ${escapeHtml(city)}\nЖелаемая дата: ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU"))}\nСтатус: НОВАЯ\n\n<b>КЛИЕНТ</b>\nИмя: ${escapeHtml(p.name)}\nТелефон: ${escapeHtml(p.phone)}\nУслуга: ${escapeHtml(p.service||"Не выбрано — нужна консультация")}\nTelegram: ${contact}\nTelegram ID: ${escapeHtml(req.tgUser.id)}\n\n<b>ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\nХна: ${escapeHtml(p.henna)}\nТонирующие средства: ${escapeHtml(p.toners)}\nКератин / ботокс / процедуры: ${escapeHtml(p.procedures||"Не указано")}\nБлонд затемняли / перекрашивали: ${escapeHtml(p.darkened||"Не указано")}\nСостояние волос: ${escapeHtml(p.condition)}\n\n<b>ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\nУдобное время для связи: ${escapeHtml(p.contactTime||"не указано")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\nФото не прикреплены."}`;
+  const submittedAt=new Date(data.created_at||Date.now()).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});\n  const message=`✦ <b>KONAKOVA HAIR</b>\n━━━━━━━━━━━━━━━━━━\n🖤 <b>НОВАЯ ЗАЯВКА №${formatRequestNumber(data.id)}</b>\n<i>Получена ${escapeHtml(submittedAt)} · МСК</i>\n\n<b>01 / ЗАПИСЬ</b>\n📍 ${escapeHtml(city)}\n🗓 ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}))}\n✧ ${escapeHtml(p.service||"Нужна консультация")}\n\n<b>02 / КЛИЕНТ</b>\n👤 ${escapeHtml(p.name)}\n☎️ ${escapeHtml(p.phone)}\n✉️ ${contact}\n\n<b>03 / ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\n• Хна: ${escapeHtml(p.henna)}\n• Тонирующие средства: ${escapeHtml(p.toners)}\n• Процедуры: ${escapeHtml(p.procedures||"Не указано")}\n• Затемнение: ${escapeHtml(p.darkened||"Не указано")}\n• Состояние: ${escapeHtml(p.condition)}\n\n<b>04 / ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\n\n<b>ДОПОЛНИТЕЛЬНО</b>\nУдобное время связи: ${escapeHtml(p.contactTime||"—")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>📎 ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\n<i>Фото не прикреплены</i>"}\n\n━━━━━━━━━━━━━━━━━━\n<i>KONAKOVA HAIR · ЗАЯВКА №${formatRequestNumber(data.id)}</i>`;
   const writeUrl=clientUsername?`https://t.me/${encodeURIComponent(clientUsername)}`:`tg://user?id=${encodeURIComponent(String(req.tgUser.id))}`;
   const keyboard={inline_keyboard:[[
    {text:"ОТКЛОНИТЬ",callback_data:`req:reject:${data.id}`},
