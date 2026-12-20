@@ -414,4 +414,5 @@ app.use((err,req,res,next)=>{
  if(err instanceof multer.MulterError)return res.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Фото больше 8 МБ":"Слишком много фотографий"});
  console.error("API error",err?.message||err);res.status(500).json({error:"Внутренняя ошибка сервера"});
 });
-app.listen(Number(process.env.PORT||3001),()=>console.log("API listening"));
+const port=Number(process.env.PORT||3001);
+app.listen(port,"0.0.0.0",()=>console.log(`API listening on 0.0.0.0:${port}`));
