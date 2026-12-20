@@ -94,11 +94,11 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  if(!chatId||!text.startsWith("/"))return res.sendStatus(200);
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const isAdmin=admins.has(String(message.from?.id));
- let reply="✦ KONAKOVA HAIR\\n\\nДобро пожаловать! Здесь можно оставить заявку на окрашивание, прикрепить фотографии волос и выбрать удобную дату.\\n\\nНажми кнопку ниже — всё займёт несколько минут.";
+ let reply="✦ KONAKOVA HAIR\n\nДобро пожаловать! Здесь можно оставить заявку на окрашивание, прикрепить фотографии волос и выбрать удобную дату.\n\nНажми кнопку ниже — всё займёт несколько минут.";
  if(text.startsWith("/id"))reply=`Ваш Telegram ID: ${message.from?.id||"неизвестен"}\nChat ID: ${chatId}`;
  let replyMarkup;
  if(text.startsWith("/start")){
-  reply=isAdmin?"✦ KONAKOVA HAIR\\n\\nДобро пожаловать в рабочее пространство мастера.\\nЗдесь ты можешь управлять заявками, расписанием и клиентами.\\n\\nОткрой панель кнопкой ниже.":"✦ KONAKOVA HAIR\\n\\nДобро пожаловать!\\nЗаполни анкету, прикрепи фото волос и отправь заявку мастеру.\\n\\nНажми кнопку ниже, чтобы начать.";
+  reply=isAdmin?"✦ KONAKOVA HAIR\n\nДобро пожаловать в рабочее пространство мастера.\nЗдесь ты можешь управлять заявками, расписанием и клиентами.\n\nОткрой панель кнопкой ниже.":"✦ KONAKOVA HAIR\n\nДобро пожаловать!\nЗаполни анкету, прикрепи фото волос и отправь заявку мастеру.\n\nНажми кнопку ниже, чтобы начать.";
   replyMarkup={inline_keyboard:[[{text:isAdmin?"✦ Открыть панель мастера":"✦ Оставить заявку",web_app:{url:miniAppUrl}}]]};
  }
  if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
