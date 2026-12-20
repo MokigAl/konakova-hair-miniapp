@@ -438,3 +438,9 @@ button:disabled{opacity:.55;cursor:wait}
 .client-card-button .arrow-icon,.status-refresh-button .arrow-icon{stroke:#fff}
 .client-card-button:active,.status-refresh-button:active{background:#333!important;color:#fff!important}
 .request-status-pill.status-accepted,.request-status-pill.status-rejected,.request-status-pill.status-cancelled,.request-status-pill.status-completed{background:#f0f0ed;border-color:#d5d5d0;color:#171717}
+
+
+/* Transparent client action buttons */
+.client-card-button,.status-refresh-button{background:transparent!important;color:#171717!important;border-color:#171717!important}
+.client-card-button .arrow-icon,.status-refresh-button .arrow-icon{stroke:#171717!important}
+.client-card-button:active,.status-refresh-button:active{background:#f0f0ed!important;color:#171717!important}
