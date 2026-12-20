@@ -1,0 +1,194 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import multer from "multer";
+import crypto from "node:crypto";
+import {createClient} from "@supabase/supabase-js";
+
+const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:8*1024*1024,files:5}});
+const required=["SUPABASE_URL","SUPABASE_SERVICE_ROLE_KEY"];
+const configured=required.every(k=>process.env[k]);
+const db=configured?createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}}):null;
+const admins=new Set((process.env.ADMIN_TELEGRAM_IDS||"").split(",").map(x=>x.trim()).filter(Boolean));
+// Lightweight in-memory limiter: no paid dependency or external service.
+const requestWindows=new Map();
+function bookingLimit(req,res,next){
+ const id=String(req.tgUser?.id||req.ip||"unknown"),now=Date.now(),windowMs=60*60*1000;
+ const old=requestWindows.get(id)||[];const recent=old.filter(t=>now-t<windowMs);
+ if(recent.length>=3)return res.status(429).json({error:"Можно отправить не более 3 заявок за час. Попробуй позже."});
+ recent.push(now);requestWindows.set(id,recent);next();
+}
+app.disable("x-powered-by");
+app.use((req,res,next)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("X-Frame-Options","SAMEORIGIN");next();});
+function verifyTelegram(raw){
+ if(!raw||!process.env.TELEGRAM_BOT_TOKEN)return null;
+ const p=new URLSearchParams(raw),hash=p.get("hash");if(!hash)return null;p.delete("hash");
+ const data=[...p.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${k}=${v}`).join("\n");
+ const secret=crypto.createHmac("sha256","WebAppData").update(process.env.TELEGRAM_BOT_TOKEN).digest();
+ const check=crypto.createHmac("sha256",secret).update(data).digest("hex");
+ if(!/^[a-f0-9]{64}$/i.test(hash)||!crypto.timingSafeEqual(Buffer.from(check,"hex"),Buffer.from(hash,"hex")))return null;
+ const authDate=Number(p.get("auth_date"));if(!authDate||Date.now()/1000-authDate>86400)return null;
+ try{return JSON.parse(p.get("user")||"{}")}catch{return null}
+}
+const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
+const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
+async function notify(message){
+ const token=process.env.TELEGRAM_BOT_TOKEN,chat=process.env.ADMIN_CHAT_ID||[...admins][0];if(!token||!chat){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
+ try{await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML"})})}catch(e){console.error("Telegram notification failed",e.message)}
+}
+app.get("/api/health",(req,res)=>res.json({
+ ok:true,databaseConfigured:configured,telegramConfigured:!!process.env.TELEGRAM_BOT_TOKEN,
+ adminChatConfigured:!!process.env.ADMIN_CHAT_ID
+}));
+app.post("/api/telegram/webhook",async(req,res)=>{
+ const secret=process.env.TELEGRAM_WEBHOOK_SECRET;
+ if(!secret||req.get("x-telegram-bot-api-secret-token")!==secret)return res.sendStatus(401);
+ const message=req.body?.message;
+ const chatId=message?.chat?.id;
+ const text=String(message?.text||"").trim();
+ if(!chatId||!text.startsWith("/"))return res.sendStatus(200);
+ const token=process.env.TELEGRAM_BOT_TOKEN;
+ const isAdmin=admins.has(String(message.from?.id));
+ let reply="Привет! Это бот записи к колористу. Открой Mini App через кнопку меню, чтобы оставить заявку.";
+ if(text.startsWith("/id"))reply=`Ваш Telegram ID: ${message.from?.id||"неизвестен"}\\nChat ID: ${chatId}`;
+ if(text.startsWith("/start")&&isAdmin)reply=`Панель мастера готова. Chat ID: ${chatId}\\nДобавь это число в ADMIN_CHAT_ID на сервере и перезапусти его.`;
+ if(text.startsWith("/help"))reply="Команды: /start — запуск, /id — показать ID. Запись доступна в Mini App.";
+ if(token)await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:reply})}).catch(()=>{});
+ res.sendStatus(200);
+});
+app.get("/api/public",async(req,res)=>{
+ if(!db)return res.json({services:[],posts:[]});
+ const [s,p]=await Promise.all([db.from("services").select("id,title,description,price_label,duration_label").eq("active",true).order("sort_order"),db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false})]);
+ if(s.error||p.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
+ res.json({services:s.data.map(x=>({...x,price:x.price_label,duration:x.duration_label})),posts:p.data});
+});
+app.get("/api/me",auth,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const {data:profile}=await db.from("profiles").upsert({telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:req.tgUser.first_name||""},{onConflict:"telegram_id"}).select("*").single();
+ const {data:loyalty}=await db.from("loyalty_members").select("visits,loyalty_tiers(name,discount_percent)").eq("telegram_id",String(req.tgUser.id)).maybeSingle();
+ res.json({profile,loyalty:loyalty?{visits:loyalty.visits,name:loyalty.loyalty_tiers?.name,discount:loyalty.loyalty_tiers?.discount_percent}:null,admin:admins.has(String(req.tgUser.id))});
+});
+app.get("/api/my-requests",auth,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const {data,error}=await db.from("booking_requests").select("id,service,status,created_at,desired_result").eq("telegram_id",String(req.tgUser.id)).order("created_at",{ascending:false}).limit(30);
+ if(error)return res.status(500).json({error:"Не удалось загрузить историю"});
+ res.json(data||[]);
+});
+app.post("/api/requests",auth,bookingLimit,upload.array("photos",5),async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База пока не подключена"});
+ let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
+ if(!p.name?.trim()||!p.phone?.trim()||!p.service?.trim()||!p.history?.trim()||!p.desired?.trim()||p.consent!==true)return res.status(400).json({error:"Заполни обязательные поля"});
+ if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
+ if((req.files||[]).some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
+ const links=[];
+ try{
+  for(const f of req.files||[]){
+   const path=`${req.tgUser.id}/${crypto.randomUUID()}-${f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+   const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
+   if(up.error)throw new Error("Не удалось сохранить фото");
+   links.push(path);
+  }
+  const row={telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:p.name,phone:p.phone,service:p.service,history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,status:"new"};
+  const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
+  if(error)throw new Error("Не удалось сохранить заявку");
+  await notify(`🖤 <b>Новая заявка #${data.id}</b>\n${p.name}\n${p.phone}\nУслуга: ${p.service}\nTelegram: @${req.tgUser.username||"—"}\n\nИстория: ${p.history}\nХна: ${p.henna}\nТонирующие: ${p.toners}\nПроцедуры: ${p.procedures}\nЖелаемый результат: ${p.desired}`);
+  res.json({ok:true,id:data.id});
+ }catch(error){
+  if(links.length)await db.storage.from("client-hair-photos").remove(links).catch(()=>{});
+  console.error("Booking save failed:",error.message);
+  return res.status(500).json({error:error.message||"Не удалось сохранить заявку"});
+ }
+});
+app.get("/api/admin/requests",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("booking_requests").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error)return res.status(500).json({error:error.message});res.json(data);
+});
+app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("booking_requests").select("photo_paths").eq("id",req.params.id).maybeSingle();
+ if(error||!data)return res.status(404).json({error:"Заявка не найдена"});
+ const paths=Array.isArray(data.photo_paths)?data.photo_paths:[];
+ const results=await Promise.all(paths.map(async path=>{
+  const {data:link,error}=await db.storage.from("client-hair-photos").createSignedUrl(path,300);
+  return error?null:{path,url:link.signedUrl,expires_in:300};
+ }));
+ res.json(results.filter(Boolean));
+});
+app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
+ const allowed=["new","reviewing","accepted","rejected","completed"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
+ const {error}=await db.from("booking_requests").update({status:req.body.status}).eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+
+app.get("/api/admin/services",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("services").select("*").order("sort_order");
+ if(error)return res.status(500).json({error:error.message});res.json(data);
+});
+app.post("/api/admin/services",auth,admin,async(req,res)=>{
+ const {title,description="",price_label="По запросу",duration_label=""}=req.body||{};
+ if(!title?.trim())return res.status(400).json({error:"Укажи название"});
+ const {error}=await db.from("services").insert({title,description,price_label,duration_label,active:true});
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
+ const allowed={};
+ for(const k of ["title","description","price_label","duration_label"])if(typeof req.body[k]==="string")allowed[k]=req.body[k].trim();
+ if(typeof req.body.active==="boolean")allowed.active=req.body.active;
+ if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});
+ const {error}=await db.from("services").update(allowed).eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.post("/api/admin/posts",auth,admin,async(req,res)=>{
+ const {kind="NEWS",title,body,published=false}=req.body||{};
+ if(!title?.trim()||!body?.trim())return res.status(400).json({error:"Заполни заголовок и текст"});
+ const {error}=await db.from("posts").insert({kind,title,body,published,published_at:published?new Date().toISOString():null});
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.get("/api/admin/posts",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("posts").select("*").order("published_at",{ascending:false,nullsFirst:false});
+ if(error)return res.status(500).json({error:error.message});res.json(data||[]);
+});
+app.patch("/api/admin/posts/:id",auth,admin,async(req,res)=>{
+ const patch={};
+ for(const k of ["kind","title","body"])if(typeof req.body[k]==="string")patch[k]=req.body[k].trim();
+ if(typeof req.body.published==="boolean"){patch.published=req.body.published;patch.published_at=req.body.published?new Date().toISOString():null;}
+ if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
+ const {error}=await db.from("posts").update(patch).eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.delete("/api/admin/posts/:id",auth,admin,async(req,res)=>{
+ const {error}=await db.from("posts").delete().eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.get("/api/admin/loyalty-tiers",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("loyalty_tiers").select("*").order("sort_order");
+ if(error)return res.status(500).json({error:error.message});res.json(data);
+});
+app.post("/api/admin/loyalty-tiers",auth,admin,async(req,res)=>{
+ const {name,discount_percent=0,visits_required=0}=req.body||{};
+ if(!name?.trim())return res.status(400).json({error:"Укажи название уровня"});
+ const {error}=await db.from("loyalty_tiers").insert({name:name.trim(),discount_percent:Number(discount_percent),visits_required:Number(visits_required)});
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+
+
+
+app.patch("/api/admin/loyalty-tiers/:id",auth,admin,async(req,res)=>{
+ const patch={};
+ if(typeof req.body.name==="string"&&req.body.name.trim())patch.name=req.body.name.trim();
+ if(Number.isFinite(Number(req.body.discount_percent)))patch.discount_percent=Math.max(0,Math.min(100,Number(req.body.discount_percent)));
+ if(Number.isFinite(Number(req.body.visits_required)))patch.visits_required=Math.max(0,Number(req.body.visits_required));
+ if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
+ const {error}=await db.from("loyalty_tiers").update(patch).eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.delete("/api/admin/loyalty-tiers/:id",auth,admin,async(req,res)=>{
+ const {error}=await db.from("loyalty_tiers").delete().eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+
+app.use((err,req,res,next)=>{
+ if(err instanceof multer.MulterError)return res.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"Фото больше 8 МБ":"Слишком много фотографий"});
+ console.error("API error",err?.message||err);res.status(500).json({error:"Внутренняя ошибка сервера"});
+});
+app.listen(Number(process.env.PORT||3001),()=>console.log("API listening"));
