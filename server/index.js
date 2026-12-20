@@ -133,7 +133,8 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
 
 app.get("/api/admin/services",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("services").select("*").order("sort_order");
- if(error)return res.status(500).json({error:error.message});res.json(data);
+ if(error)return res.status(500).json({error:error.message});
+ res.json((data||[]).map(x=>({...x,photo_urls:(x.photo_paths||[]).map(p=>db.storage.from("public-media").getPublicUrl(p).data.publicUrl)})));
 });
 app.post("/api/admin/services",auth,admin,async(req,res)=>{
  const {title,description="",price_label="По запросу",duration_label=""}=req.body||{};
@@ -174,9 +175,10 @@ app.post("/api/admin/services/:id/photos",auth,admin,upload.array("photos",10),a
  }catch(e){if(paths.length)await db.storage.from("public-media").remove(paths);res.status(500).json({error:e.message||"Ошибка сохранения фото"});}
 });
 app.get("/api/admin/loyalty-members",auth,admin,async(req,res)=>{
- const {data,error}=await db.from("loyalty_members").select("telegram_id,card_number,visits,profiles(name,telegram_username),loyalty_tiers(name,discount_percent)").order("telegram_id");
+ const {data,error}=await db.from("loyalty_members").select("telegram_id,card_number,visits,loyalty_tiers(name,discount_percent)").order("telegram_id");
  if(error)return res.status(500).json({error:error.message});
- res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||("PC-"+x.telegram_id),visits:x.visits,name:x.profiles?.name||x.profiles?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
+ const ids=(data||[]).map(x=>x.telegram_id);const {data:profiles}=ids.length?await db.from("profiles").select("telegram_id,name,telegram_username").in("telegram_id",ids):{data:[]};const byId=new Map((profiles||[]).map(p=>[p.telegram_id,p]));
+ res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||("PC-"+x.telegram_id),visits:x.visits,name:byId.get(x.telegram_id)?.name||byId.get(x.telegram_id)?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
 });
 app.patch("/api/admin/loyalty-members/:telegramId",auth,admin,async(req,res)=>{
  const patch={};if(Number.isInteger(Number(req.body.visits))&&Number(req.body.visits)>=0)patch.visits=Number(req.body.visits);
