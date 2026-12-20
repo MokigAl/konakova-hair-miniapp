@@ -43,6 +43,7 @@ function App(){
    setServices(d.services?.length?d.services:seedServices);setPosts(d.posts||[]);
    if(user){
     const m=await jsonFetch("/api/me");setProfile(m.profile);setLoyalty(m.loyalty||{name:"NEW",discount:0,visits:0});setAdmin(!!m.admin);
+    if(m.admin){setTab("admin");await refreshAdmin();}
     const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);
    }
   }catch{/* demo mode */}
