@@ -41,7 +41,10 @@ async function notify(message,replyMarkup,photoAttachments=[]){
  await Promise.all(chats.map(async chat=>{
   try{
    for(const item of photoAttachments){
-    const photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
+    let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
+    if(!photoResponse.ok){
+     photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendDocument`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,document:item.url,caption:item.label})});
+    }
     if(!photoResponse.ok)console.error("Telegram photo delivery failed:",photoResponse.status,item.label);
    }
    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML",...(replyMarkup?{reply_markup:replyMarkup}:{})})});
