@@ -412,3 +412,28 @@ button:disabled{opacity:.55;cursor:wait}
 @media(max-width:420px){.booking .two{grid-template-columns:1fr;gap:14px}.booking-lead{padding:19px 15px}.booking-section-title{margin-top:3px}}
 
 .booking-lead,.booking-section-title,.booking-submit-note{grid-column:1/-1}.booking .booking-calendar{grid-column:1/-1}.booking .desired-field-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.booking .reference-picker{width:max-content;max-width:100%}@media(min-width:600px){.booking-lead,.booking-section-title,.booking-submit-note,.booking .booking-calendar{grid-column:1/-1}.booking .desired-field-row{grid-template-columns:minmax(0,1fr) auto}}
+
+/* FAQ and expanded client loyalty history */
+.faq-section{padding:30px 0 24px;border-top:1px solid #deded9;margin-top:30px}
+.faq-intro{font-size:11px;line-height:1.7;color:#777;margin:0 0 16px}
+.faq-list{border-top:1px solid #deded9}
+.faq-list details{border-bottom:1px solid #deded9;padding:0}
+.faq-list summary{position:relative;list-style:none;padding:17px 30px 17px 0;font-size:11px;line-height:1.5;font-weight:700;cursor:pointer}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:after{content:"+";position:absolute;right:3px;top:13px;font-size:20px;font-weight:400;color:#777}
+.faq-list details[open] summary:after{content:"−"}
+.faq-list details p{font-size:11px;line-height:1.75;color:#777;margin:0;padding:0 24px 17px 0}
+.client-history{margin-top:32px}
+.client-visit{padding:17px 0;border-bottom:1px solid #deded9}
+.client-visit-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.client-visit-top b{font-size:12px;line-height:1.5}
+.client-visit-top small{font-size:9px;color:#888;white-space:nowrap}
+.client-visit>p{font-size:10px;line-height:1.7;color:#666;margin:10px 0 0}
+.client-visit>p strong{color:#222}
+.client-visit-photos{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.client-visit-photos a{flex:0 0 76px}
+.client-visit-photos img{display:block;width:76px;height:88px;object-fit:cover;border:1px solid #ddd;border-radius:3px}
+.client-care-note{margin-top:22px;padding:18px;background:#efefec;border:1px solid #deded9}
+.client-care-note>b{font-size:9px;letter-spacing:1px}
+.client-care-note p{font-size:10px;line-height:1.7;color:#666}
+.client-care-note a{display:inline-block;margin-top:6px;color:#111;font-size:9px;font-weight:800;letter-spacing:.7px;text-decoration:none;border-bottom:1px solid #111;padding-bottom:5px}
