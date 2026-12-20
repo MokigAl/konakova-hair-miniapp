@@ -230,7 +230,7 @@ app.delete("/api/admin/availability/:id",auth,admin,async(req,res)=>{const {erro
 app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
  const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
- const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});if(request.status!=="accepted")return res.status(409).json({error:"Сначала прими заявку, затем назначай дату и время."});
  const conflictEnd=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);
  const {data:blocks,error:blockError}=await db.from("availability_blocks").select("id").eq("city",city).lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString()).limit(1);
  if(blockError)return res.status(500).json({error:blockError.message});
