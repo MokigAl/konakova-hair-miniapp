@@ -11,12 +11,12 @@ header{height:76px}
 .home-stories{padding-top:18px}
 .home-stories .section-head{padding-top:4px}
 .stories-row{gap:16px;padding:17px 0 20px}
-.story-bubble{min-width:76px;gap:8px;cursor:pointer}
-.story-bubble>span{width:70px;height:70px;padding:3px;border:1px solid #c9c9c5;transition:border-color .2s,transform .2s}
+.story-bubble{min-width:104px;gap:10px;cursor:pointer}
+.story-bubble>span{width:92px;height:92px;padding:4px;border:1px solid #c9c9c5;transition:border-color .2s,transform .2s}
 .story-bubble.unseen>span{border:2px solid #111;padding:3px}
 .story-bubble.seen>span{border:1px solid #d5d5d0;opacity:.72}
 .story-bubble>span svg{width:24px;height:24px;fill:#111}
-.story-bubble small{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.55px}
+.story-bubble small{max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.55px}
 .story-bubble:active>span{transform:scale(.95)}
 .stories-empty{padding:18px 10px}
 .story-viewer{position:fixed;inset:0;z-index:100;background:#080808;display:flex;align-items:center;justify-content:center;padding:0;overflow:hidden;animation:storyFadeIn .22s ease both;touch-action:none}
@@ -201,7 +201,7 @@ nav.bottom-dock .dock-item:active{transform:scale(.96)}
 .about-monogram{width:66px;height:76px;flex:0 0 66px;display:grid;place-items:center;border:1px solid #bdbdb7;color:#777;font:500 23px Georgia,serif;letter-spacing:-2px}
 .about-master-heading small{font-size:8px;letter-spacing:1.2px;color:#777}
 .about-master-heading h2{font-size:clamp(30px,8vw,42px);line-height:.98;letter-spacing:-1.8px;margin:8px 0 0}
-.about-master-heading h2 em{font-family:Georgia,serif;font-weight:400}
+.about-master-heading h2 em{font-family:'DM Sans',Manrope,sans-serif;font-weight:500;font-style:italic;letter-spacing:-2.2px}
 .about-intro .about-lead{font-size:15px;line-height:1.35;color:#171717;font-weight:700;margin:18px 0 10px}
 .about-intro>p:not(.about-lead){font-size:11px;line-height:1.8;color:#62625d;margin:9px 0;max-width:520px}
 .about-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:22px 0 18px}
