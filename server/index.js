@@ -140,8 +140,8 @@ app.patch("/api/my-requests/:id",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
  const p=req.body||{};
  const patch={};
- const fields={name:"name",phone:"phone",service:"service",history:"history",henna:"henna",toners:"toners",procedures:"procedures",darkened:"darkened",condition:"hair_condition",desired:"desired_result",contactTime:"contact_time",comment:"comment"};
- for(const [input,column] of Object.entries(fields))if(typeof p[input]==="string")patch[column]=p[input].trim();
+ const fields={name:"name",phone:"phone",telegramUsername:"telegram_username",service:"service",history:"history",henna:"henna",toners:"toners",procedures:"procedures",darkened:"darkened",condition:"hair_condition",desired:"desired_result",contactTime:"contact_time",comment:"comment"};
+ for(const [input,column] of Object.entries(fields))if(typeof p[input]==="string")patch[column]=input==="telegramUsername"?p[input].trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32):p[input].trim();
  if(!patch.name||!patch.phone||!patch.history||!patch.desired_result)return res.status(400).json({error:"Заполни имя, телефон, историю волос и желаемый результат"});
  if(Object.values(patch).some(v=>v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  const {data,error}=await db.from("booking_requests").update(patch).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
