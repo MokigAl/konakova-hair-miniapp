@@ -222,8 +222,15 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({busyDates:[]});const city=String(req.query.city||"");if(!["Москва","Саранск"].includes(city))return res.status(400).json({error:"Выбери город"});
  const from=String(req.query.from||moscowDate(new Date())),to=String(req.query.to||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
- const {data,error}=await db.from("availability_blocks").select("start_at,end_at,all_day").eq("city",city).eq("all_day",true).lt("start_at",new Date(to+"T23:59:59+03:00").toISOString()).gt("end_at",new Date(from+"T00:00:00+03:00").toISOString());
- if(error)return res.status(500).json({error:"Не удалось загрузить календарь"});const busyDates=new Set();for(const block of data||[]){for(let d=new Date(block.start_at);d<new Date(block.end_at);d.setUTCDate(d.getUTCDate()+1)){const key=moscowDate(d);if(key>=from&&key<=to)busyDates.add(key);}}res.json({busyDates:[...busyDates]});
+ const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
+ const [{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
+  db.from("availability_blocks").select("start_at,end_at,all_day").eq("city",city).lt("start_at",rangeEnd.toISOString()).gt("end_at",rangeStart.toISOString()),
+  db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",rangeEnd.toISOString()).gte("scheduled_at",rangeStart.toISOString())
+ ]);
+ if(blockError||appointmentError)return res.status(500).json({error:"Не удалось загрузить занятое время"});
+ const intervals=[...(blocks||[]),...(appointments||[]).map(x=>({start_at:x.scheduled_at,end_at:x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000).toISOString()}))];
+ const busyDates=new Set();for(const item of intervals){const first=moscowDate(new Date(item.start_at)),last=moscowDate(new Date(new Date(item.end_at).getTime()-1));const cursor=new Date(first+"T00:00:00Z"),lastDate=new Date(last+"T00:00:00Z");for(;cursor<=lastDate;cursor.setUTCDate(cursor.getUTCDate()+1)){const key=cursor.toISOString().slice(0,10);if(key>=from&&key<=to)busyDates.add(key);}}
+ res.json({busyDates:[...busyDates]});
 });
 app.get("/api/admin/availability",auth,admin,async(req,res)=>{const {data,error}=await db.from("availability_blocks").select("*").order("start_at",{ascending:true}).limit(300);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/availability",auth,admin,async(req,res)=>{
