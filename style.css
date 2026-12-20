@@ -831,3 +831,147 @@ button:disabled{opacity:.42}
  .admin-request-tools{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* FINAL REPAIR — stories viewer, story rail and shared interface rhythm */
+*,*::before,*::after{box-sizing:border-box}
+html,body,#root{min-height:100%;margin:0}
+body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.app{width:100%;max-width:680px;margin:0 auto;min-height:100vh;min-height:100dvh;overflow-x:clip}
+.app>header{position:relative;z-index:5;display:flex;align-items:center;justify-content:flex-start;border-bottom:1px solid var(--kh-line,#deded9)}
+.app>main{width:100%;padding-bottom:26px}
+.app main>section{width:100%;min-width:0}
+.app button{font-family:Manrope,Arial,sans-serif}
+.app button:not(.story-bubble):not(.folder-card):not(.dock-item):not(.story-close):not(.calendar-grid button):not(.calendar-head button){-webkit-tap-highlight-color:transparent}
+.app .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app .page-title{margin:0}
+.app .profile-page,.app .admin-page,.app .booking{width:100%;min-width:0}
+.app .profile-page *,.app .admin-page *,.app .booking *{min-width:0}
+.app .profile-menu-item,.app .profile-refresh,.app .profile-admin-entry{font-family:Manrope,Arial,sans-serif}
+.app .profile-menu-item{width:100%;max-width:100%;min-height:58px;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:10px 12px;text-align:left}
+.app .profile-menu-item>span,.app .profile-menu-item>div{min-width:0}
+.app .profile-menu-item svg{width:19px;height:19px;flex:0 0 19px}
+.app .profile-menu-item .profile-menu-arrow{margin-left:auto;flex:0 0 14px}
+.app .admin-tabs{width:100%;max-width:100%}
+.app .admin-tabs button{height:auto;white-space:normal;overflow-wrap:anywhere}
+.app .admin-request,.app .history-card,.app .availability-item{width:100%;min-width:0;overflow-wrap:anywhere}
+.app .actions button{height:auto;white-space:normal;line-height:1.35}
+.app .bottom-dock{position:fixed;z-index:40;transform:translateX(-50%);left:50%;right:auto}
+.app .bottom-dock .dock-item{width:auto;height:auto}
+.app .bottom-dock .dock-item svg{display:block}
+
+/* Stories on the home screen: horizontal cards, never stretched portrait tiles */
+.app .home-stories{width:100%;margin:0;padding:14px 0 4px;overflow:hidden}
+.app .home-stories .section-head{margin:0;padding:5px 0 12px}
+.app .stories-row{
+  width:100%;display:flex;align-items:flex-start;gap:14px;
+  overflow-x:auto;overflow-y:hidden;padding:5px 2px 18px;margin:0;
+  scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity
+}
+.app .stories-row::-webkit-scrollbar{display:none}
+.app .story-bubble{
+  display:flex!important;flex:0 0 92px!important;flex-direction:column;align-items:center;justify-content:flex-start;
+  width:92px!important;min-width:92px!important;max-width:92px!important;height:auto!important;min-height:0!important;
+  aspect-ratio:auto!important;gap:8px;padding:0!important;margin:0;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:var(--kh-ink,#171717);text-align:center;scroll-snap-align:start
+}
+.app .story-bubble>span{
+  position:relative;display:block!important;width:76px!important;height:76px!important;min-width:76px;min-height:76px;
+  flex:0 0 76px;padding:3px!important;overflow:hidden;border:1px solid var(--kh-line-strong,#c9c9c2);
+  border-radius:50%;background:#e8e8e4
+}
+.app .story-bubble.unseen>span{border:2px solid #171717;padding:2px!important}
+.app .story-bubble.seen>span{opacity:.68}
+.app .story-bubble>span img,.app .story-bubble>span video{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:50%
+}
+.app .story-bubble>span>svg{
+  position:absolute;right:2px;bottom:2px;width:23px;height:23px;padding:5px;
+  border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(255,255,255,.92);
+  fill:#171717;stroke:none
+}
+.app .story-bubble small{
+  display:block;width:100%;max-width:92px;min-height:20px;margin:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--kh-muted,#777772);font:700 8px/1.35 Manrope,Arial,sans-serif;
+  letter-spacing:.35px;text-align:center
+}
+.app .folder-card{
+  position:relative;display:block;flex:0 0 112px!important;
+  width:112px!important;min-width:112px!important;max-width:112px!important;
+  height:128px!important;min-height:128px!important;max-height:128px!important;
+  aspect-ratio:auto!important;margin:0;padding:0;border:0;border-radius:0;
+  background:transparent;scroll-snap-align:start
+}
+.app .folder-front small{font:700 8px/1.3 Manrope,Arial,sans-serif;letter-spacing:.3px}
+.app .stories-empty{margin:8px 0 14px}
+
+/* Immersive story viewer: safe-area aware and stable on iPhone/Telegram */
+.story-viewer{
+  --story-top:max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px),var(--tg-content-safe-area-inset-top,0px));
+  --story-bottom:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px));
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100vw;width:100dvw;height:100vh;height:100dvh;min-height:0;
+  padding:0!important;margin:0!important;overflow:hidden!important;
+  background:#080808;color:#fff;touch-action:pan-y;overscroll-behavior:contain
+}
+.story-frame{
+  position:relative!important;display:block!important;flex:0 0 100%;
+  width:100%!important;height:100%!important;max-width:560px;max-height:none;
+  min-width:0;min-height:0;margin:0 auto;padding:0!important;
+  overflow:hidden!important;border:0!important;border-radius:0!important;
+  background:#080808;color:#fff;isolation:isolate
+}
+.story-frame.held .story-progress i{transition:none!important}
+.story-media,.story-frame video,.story-frame img.story-media{
+  position:absolute!important;inset:0!important;z-index:0;
+  display:block;width:100%!important;height:100%!important;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;border-radius:0;object-fit:contain!important;
+  object-position:center center!important;background:#080808
+}
+.story-shade{position:absolute;inset:0;z-index:1;pointer-events:none}
+.story-progress{position:absolute;z-index:8;top:calc(var(--story-top) + 10px)!important;left:12px!important;right:58px!important;height:3px!important;display:flex;gap:4px}
+.story-progress>span{height:3px;min-width:0;flex:1;background:rgba(255,255,255,.34);border-radius:9px;overflow:hidden}
+.story-progress i{display:block;height:100%;background:#fff;border-radius:9px}
+.story-head{position:absolute;z-index:9;top:calc(var(--story-top) + 24px);left:14px;right:60px;pointer-events:none}
+.story-head small{font:600 8px/1.4 Manrope,Arial,sans-serif;letter-spacing:.7px;color:rgba(255,255,255,.8)}
+.story-close{
+  position:absolute!important;z-index:12!important;top:calc(var(--story-top) + 22px)!important;right:12px!important;
+  display:grid!important;place-items:center!important;width:38px!important;height:38px!important;
+  min-width:38px;min-height:38px;padding:0!important;margin:0;
+  border:1px solid rgba(255,255,255,.22)!important;border-radius:50%!important;
+  background:rgba(0,0,0,.38)!important;color:#fff!important
+}
+.story-close svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.story-copy{
+  position:absolute!important;z-index:6!important;left:22px!important;right:22px!important;
+  bottom:calc(30px + var(--story-bottom))!important;max-width:520px;margin:0 auto;
+  color:#fff;pointer-events:none;text-shadow:0 1px 14px rgba(0,0,0,.4)
+}
+.story-copy h2{margin:0 0 9px;font:800 clamp(23px,6vw,32px)/1.08 Manrope,Arial,sans-serif;letter-spacing:-.8px}
+.story-copy p{margin:0;font:500 13px/1.5 Manrope,Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.story-frame.has-action .story-copy{bottom:calc(92px + var(--story-bottom))!important}
+.story-action{
+  position:absolute!important;z-index:10!important;left:18px!important;right:18px!important;
+  bottom:calc(16px + var(--story-bottom))!important;width:auto!important;min-height:52px!important;
+  display:flex!important;align-items:center;justify-content:space-between;gap:14px;
+  padding:12px 17px!important;border:0!important;border-radius:3px!important;
+  background:#fff!important;color:#171717!important;text-decoration:none;
+  font:800 9px/1.35 Manrope,Arial,sans-serif;letter-spacing:1px
+}
+.story-action svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.story-frame.has-action .story-copy{max-width:520px}
+@media(min-width:600px){
+ .story-viewer{padding:18px!important;background:rgba(0,0,0,.94)}
+ .story-frame{height:min(100%,900px)!important;width:min(100%,506px)!important;border-radius:5px!important}
+}
+@media(max-width:380px){
+ .app .stories-row{gap:10px}
+ .app .story-bubble{flex-basis:82px!important;width:82px!important;min-width:82px!important;max-width:82px!important}
+ .app .story-bubble small{max-width:82px}
+ .app .folder-card{flex-basis:104px!important;width:104px!important;min-width:104px!important;max-width:104px!important}
+ .story-copy{left:17px!important;right:17px!important}
+}
