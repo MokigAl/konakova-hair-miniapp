@@ -54,3 +54,43 @@ header{height:76px}
 .reference-picker input{display:none}
 .service-popularity{font-size:8px!important;letter-spacing:1px;color:#888!important;margin:8px 0 0}
 @media(max-width:380px){.contact-fields{gap:10px}.contact-fields label{font-size:8px}.reference-picker{flex-basis:100px;padding:8px}}
+
+
+/* KONAKOVA HAIR · refined controls and request cards */
+button,a,input,textarea,select{-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #777;outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+.black,.actions button,.admin-tabs button,.reference-picker,.line,.contact-link{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,opacity .18s ease}
+.black{border-radius:3px;min-height:48px;box-shadow:0 3px 10px rgba(0,0,0,.07)}
+.black:active,.actions button:active,.admin-tabs button:active,.reference-picker:active{transform:scale(.985)}
+.black:hover{background:#292929}
+.line{display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.line:hover,.contact-link:hover{opacity:.62}
+.booking input:not([type=checkbox]),.booking textarea,.booking select,.admin-form input,.admin-form textarea,.admin-form select{min-height:44px;transition:border-color .18s ease,background .18s ease}
+.booking textarea,.admin-form textarea{padding:12px;border:1px solid #deded9;border-radius:3px;background:rgba(255,255,255,.48)}
+.booking textarea:focus,.admin-form textarea:focus{border-color:#777;background:#fff}
+.booking select,.admin-form select{border:1px solid #deded9;padding:0 10px;border-radius:3px;background:rgba(255,255,255,.55)}
+.booking input:not([type=checkbox]){border-bottom:1px solid #c9c9c5}
+.booking input[type=file]{min-height:40px;padding:8px;border:1px dashed #c9c9c5;border-radius:3px;background:rgba(255,255,255,.45)}
+.admin-request,.history-card{border:1px solid #e1e1dc;border-radius:5px;background:rgba(255,255,255,.56);padding:17px;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,.025)}
+.admin-request .section-head,.history-card .section-head{gap:12px;align-items:center}
+.admin-request .section-head b,.history-card .section-head b{color:#111;letter-spacing:.25px}
+.admin-request .actions,.request-actions{gap:8px;margin-top:16px}
+.actions button,.admin-tabs button{border:1px solid #d2d2cd;border-radius:3px;background:#fff;color:#222;min-height:38px;padding:9px 12px;font:700 8px Manrope;letter-spacing:.65px}
+.actions button:hover,.admin-tabs button:hover{border-color:#111;background:#f1f1ee}
+.admin-tabs{gap:8px;padding:8px 0 17px;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tabs button.chosen{background:#111;color:#fff;border-color:#111}
+nav{padding-top:10px;box-shadow:0 -6px 22px rgba(0,0,0,.035)}
+nav button{min-width:58px;min-height:38px;border-radius:3px;transition:color .18s ease,background .18s ease}
+nav button.active{background:#ececea;border-bottom:0;font-weight:800}
+.toast{border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.18);max-width:calc(100% - 28px);text-align:center;line-height:1.45}
+.request-photos{display:flex;gap:10px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:thin}
+.request-photos a,.photo-preview{flex:0 0 104px;display:grid;gap:6px;color:#333;text-decoration:none}
+.request-photos img,.photo-preview img{width:104px;height:118px;object-fit:cover;border:1px solid #ddd;border-radius:3px;background:#eee}
+.request-photos small,.photo-preview small{font-size:8px;letter-spacing:.6px;color:#666;line-height:1.4}
+.photo-preview{display:inline-grid;vertical-align:top;margin:8px 10px 8px 0}
+.file-note{padding:10px 12px;background:#efefec;border-radius:3px;line-height:1.5}
+.history-card>small{display:block;color:#888;margin-top:10px}
+@media(max-width:380px){.app{padding-left:16px;padding-right:16px}.admin-request,.history-card{padding:13px}.actions button{padding:8px 9px;font-size:7px}.request-photos a,.photo-preview{flex-basis:88px}.request-photos img,.photo-preview img{width:88px;height:104px}}
