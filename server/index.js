@@ -69,16 +69,31 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  res.sendStatus(200);
 });
 app.get("/api/public",async(req,res)=>{
- if(!db)return res.json({services:[],posts:[]});
- const [s,p]=await Promise.all([db.from("services").select("id,title,description,price_label,duration_label").eq("active",true).order("sort_order"),db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false})]);
- if(s.error||p.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
- res.json({services:s.data.map(x=>({...x,price:x.price_label,duration:x.duration_label})),posts:p.data});
+ if(!db)return res.json({services:[],posts:[],stories:[]});
+ const [s,p,st]=await Promise.all([
+  db.from("services").select("id,title,description,price_label,duration_label,photo_paths").eq("active",true).order("sort_order"),
+  db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
+  db.from("stories").select("id,title,body,action_label,action_url,media_path,media_type,created_at").eq("published",true).order("created_at",{ascending:false})
+ ]);
+ if(s.error||p.error||st.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
+ const stories=(st.data||[]).map(x=>({...x,media_url:db.storage.from("public-media").getPublicUrl(x.media_path).data.publicUrl}));
+ res.json({services:(s.data||[]).map(x=>({...x,price:x.price_label,duration:x.duration_label,photo_urls:(x.photo_paths||[]).map(path=>db.storage.from("public-media").getPublicUrl(path).data.publicUrl)})),posts:p.data||[],stories});
 });
 app.get("/api/me",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
  const {data:profile}=await db.from("profiles").upsert({telegram_id:String(req.tgUser.id),telegram_username:req.tgUser.username||"",name:req.tgUser.first_name||""},{onConflict:"telegram_id"}).select("*").single();
  const {data:loyalty}=await db.from("loyalty_members").select("visits,loyalty_tiers(name,discount_percent)").eq("telegram_id",String(req.tgUser.id)).maybeSingle();
  res.json({profile,loyalty:loyalty?{visits:loyalty.visits,name:loyalty.loyalty_tiers?.name,discount:loyalty.loyalty_tiers?.discount_percent}:null,admin:admins.has(String(req.tgUser.id))});
+});
+app.get("/api/my-story-views",auth,async(req,res)=>{
+ const {data,error}=await db.from("story_views").select("story_id").eq("telegram_id",String(req.tgUser.id));
+ if(error)return res.status(500).json({error:"Не удалось загрузить просмотры"});
+ res.json((data||[]).map(x=>x.story_id));
+});
+app.post("/api/stories/:id/view",auth,async(req,res)=>{
+ const {error}=await db.from("story_views").upsert({story_id:req.params.id,telegram_id:String(req.tgUser.id),viewed_at:new Date().toISOString()},{onConflict:"story_id,telegram_id"});
+ if(error)return res.status(500).json({error:"Не удалось отметить просмотр"});
+ res.json({ok:true});
 });
 app.get("/api/my-requests",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
@@ -168,10 +183,14 @@ app.get("/api/admin/stories",auth,admin,async(req,res)=>{const {data,error}=awai
 app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>{
  const f=req.file;if(!f)return res.status(400).json({error:"Выбери фото или видео"});
  if(!(f.mimetype.startsWith("image/")||f.mimetype.startsWith("video/")))return res.status(400).json({error:"Можно загружать только фото и видео"});
+ const title=String(req.body.title||"").trim().slice(0,120),body=String(req.body.body||"").trim().slice(0,500);
+ const action_label=String(req.body.action_label||"").trim().slice(0,40),action_url=String(req.body.action_url||"").trim().slice(0,500);
+ if(action_url&&!/^https:\/\//i.test(action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});
+ if(Boolean(action_label)!==Boolean(action_url))return res.status(400).json({error:"Для кнопки укажи и название, и ссылку"});
  const path="stories/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
  if(up.error)return res.status(500).json({error:"Не удалось загрузить медиа"});
- const {error}=await db.from("stories").insert({title:String(req.body.title||"").slice(0,120),media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true});
+ const {error}=await db.from("stories").insert({title,body,action_label,action_url,media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true});
  if(error){await db.storage.from("public-media").remove([path]);return res.status(500).json({error:error.message});}
  res.json({ok:true});
 });
