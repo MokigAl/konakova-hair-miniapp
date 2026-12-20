@@ -34,12 +34,16 @@ function verifyTelegram(raw){
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
 function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
-async function notify(message,replyMarkup){
+async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
  if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
  await Promise.all(chats.map(async chat=>{
   try{
+   for(const item of photoAttachments){
+    const photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
+    if(!photoResponse.ok)console.error("Telegram photo delivery failed:",photoResponse.status,item.label);
+   }
    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML",...(replyMarkup?{reply_markup:replyMarkup}:{})})});
    if(!response.ok)console.error("Telegram notification failed for one admin:",response.status);
   }catch(e){console.error("Telegram notification failed",e.message)}
@@ -144,10 +148,13 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   const {data,error}=await db.from("booking_requests").insert(row).select("id").single();
   if(error)throw new Error("Не удалось сохранить заявку");
   const photoItems=[...links.map((path,i)=>({path,label:`Фото волос ${i+1}`})),...referenceLinks.map((path,i)=>({path,label:`Референс ${i+1}`}))];
-  const photoLines=[];
+  const photoLines=[],photoAttachments=[];
   for(const item of photoItems){
    const {data:signed,error:signedError}=await db.storage.from("client-hair-photos").createSignedUrl(item.path,604800);
-   if(!signedError&&signed?.signedUrl)photoLines.push(`${item.label}: <a href="${escapeHtml(signed.signedUrl)}">Открыть фото</a>`);
+   if(!signedError&&signed?.signedUrl){
+    photoLines.push(`${item.label}: <a href="${escapeHtml(signed.signedUrl)}">Открыть фото</a>`);
+    photoAttachments.push({url:signed.signedUrl,label:item.label});
+   }
   }
   const contact=clientUsername?`<a href="https://t.me/${encodeURIComponent(clientUsername)}">@${escapeHtml(clientUsername)}</a>`:`<a href="tg://user?id=${encodeURIComponent(String(req.tgUser.id))}">Открыть профиль Telegram</a>`;
   const message=`🖤 <b>Новая заявка #${data.id}</b>\n<b>${escapeHtml(p.name)}</b>\nТелефон: ${escapeHtml(p.phone)}\nУслуга: ${escapeHtml(p.service||"Не выбрано — нужна консультация")}\nTelegram: ${contact}\nTelegram ID: ${escapeHtml(req.tgUser.id)}\n\nИстория: ${escapeHtml(p.history)}\nХна: ${escapeHtml(p.henna)}\nТонирующие: ${escapeHtml(p.toners)}\nПроцедуры: ${escapeHtml(p.procedures)}\nСостояние: ${escapeHtml(p.condition)}\nЖелаемый результат: ${escapeHtml(p.desired)}\nУдобное время: ${escapeHtml(p.contactTime||"не указано")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\nФото не прикреплены."}`;
@@ -157,7 +164,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    {text:"ПРИНЯТЬ",callback_data:`req:accept:${data.id}`},
    {text:"НАПИСАТЬ",url:writeUrl}
   ]]};
-  await notify(message,keyboard);
+  await notify(message,keyboard,photoAttachments);
   res.json({ok:true,id:data.id});
  }catch(error){
   if(links.length||referenceLinks.length)await db.storage.from("client-hair-photos").remove([...links,...referenceLinks]).catch(()=>{});
