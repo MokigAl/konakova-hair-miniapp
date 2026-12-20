@@ -44,3 +44,13 @@ header{height:76px}
 @media(prefers-reduced-motion:reduce){.story-viewer,.story-frame{animation:none}.story-action,.story-bubble>span{transition:none}}
 
 .arrow-icon{display:inline-block;width:14px;height:14px;vertical-align:middle;margin-left:5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* Booking contact and inline reference controls */
+.contact-fields{align-items:end}
+.contact-fields label{min-width:0}
+.desired-field-row{display:flex;align-items:stretch;gap:12px}
+.desired-field-row textarea{flex:1;min-width:0}
+.reference-picker{flex:0 0 116px;align-self:stretch;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:10px;border:1px solid #111;font-size:8px!important;letter-spacing:.7px!important;line-height:1.4;cursor:pointer}
+.reference-picker input{display:none}
+.service-popularity{font-size:8px!important;letter-spacing:1px;color:#888!important;margin:8px 0 0}
+@media(max-width:380px){.contact-fields{gap:10px}.contact-fields label{font-size:8px}.reference-picker{flex-basis:100px;padding:8px}}
