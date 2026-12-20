@@ -155,7 +155,7 @@ app.patch("/api/my-requests/:id",auth,async(req,res)=>{
  const {data,error}=await db.from("booking_requests").update(patch).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
  if(error)return res.status(500).json({error:"Не удалось изменить заявку"});
  if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она отменена. Изменение недоступно."});
- await notify(`✏️ <b>Клиент изменил заявку №${escapeHtml(req.params.id)}</b>\nИмя: ${escapeHtml(p.name)}\nУслуга: ${escapeHtml(p.service||"Не выбрано")}\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
+ await notify(`✏️ <b>Клиент изменил заявку №${escapeHtml(req.params.id)}</b>\nИмя: ${escapeHtml(p.name)}\nГород: ${escapeHtml(p.city||"—")}\nЖелаемая дата: ${escapeHtml(p.preferredDate||"—")}\nУслуга: ${escapeHtml(p.service||"Не выбрано")}\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
  res.json({ok:true});
 });
 app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
