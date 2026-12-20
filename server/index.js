@@ -127,8 +127,19 @@ app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
 });
 app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  const allowed=["new","reviewing","accepted","rejected","completed"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
- const {error}=await db.from("booking_requests").update({status:req.body.status}).eq("id",req.params.id);
- if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status,loyalty_visit_counted").eq("id",req.params.id).maybeSingle();
+ if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
+ const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
+ const {error}=await db.from("booking_requests").update({status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit}).eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});
+ if(countVisit){
+  const {data:member}=await db.from("loyalty_members").select("visits").eq("telegram_id",request.telegram_id).maybeSingle();
+  const visits=(member?.visits||0)+1;
+  const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",visits).order("visits_required",{ascending:false}).limit(1).maybeSingle();
+  const {error:loyaltyError}=await db.from("loyalty_members").upsert({telegram_id:request.telegram_id,card_number:"PC-"+request.telegram_id,visits,tier_id:tier?.id||null,updated_at:new Date().toISOString()},{onConflict:"telegram_id"});
+  if(loyaltyError)console.error("Loyalty visit update failed:",loyaltyError.message);
+ }
+ res.json({ok:true,visit_counted:countVisit});
 });
 
 app.get("/api/admin/services",auth,admin,async(req,res)=>{
