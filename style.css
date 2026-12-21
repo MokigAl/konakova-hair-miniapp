@@ -2218,3 +2218,49 @@ nav.bottom-dock{
 .admin-page button:not(.chosen):not(.black):not(.schedule-save-button){box-shadow:none!important}
 @media(min-width:900px){.admin-page{gap:22px!important}.admin-page .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:600px){.admin-page{gap:15px!important}.admin-page .admin-overview{padding:16px!important;border-radius:18px!important}.admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.admin-page .admin-stats>div{min-height:91px!important;padding:11px!important;border-radius:14px!important}.admin-page .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}.admin-page .admin-tabs>button{min-height:64px!important;padding:10px!important;border-radius:13px!important}.admin-page .admin-tab-copy b{font-size:11px!important}.admin-page .client-view-switch{max-width:100%!important}}
+
+
+/* Fix oversized contact-master action inside client request cards. */
+.profile-requests .client-request-status > .request-master-link{
+  display:inline-flex!important;
+  align-self:flex-start!important;
+  width:auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  min-height:38px!important;
+  height:38px!important;
+  max-height:38px!important;
+  margin:2px 0 0!important;
+  padding:0 15px!important;
+  gap:8px!important;
+  border:1px solid #171717!important;
+  border-radius:999px!important;
+  background:#171717!important;
+  color:#fff!important;
+  font-family:Manrope,Arial,sans-serif!important;
+  font-size:9px!important;
+  font-weight:800!important;
+  line-height:1!important;
+  letter-spacing:.45px!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.profile-requests .client-request-status > .request-master-link svg{
+  display:block!important;
+  flex:0 0 14px!important;
+  width:14px!important;
+  height:14px!important;
+  max-width:14px!important;
+  max-height:14px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:1.8!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+@media(max-width:420px){
+  .profile-requests .client-request-status > .request-master-link{min-height:36px!important;height:36px!important;max-height:36px!important;padding:0 12px!important;font-size:8px!important}
+}
