@@ -1047,3 +1047,34 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
   }
 }
 
+/* ADMIN TEXT FIX — keep section captions and labels on normal lines */
+.app .admin-section-caption{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-width:0;
+  overflow:visible;
+  overflow-wrap:normal;
+}
+.app .admin-section-caption>span,
+.app .admin-section-caption>small{
+  display:block;
+  min-width:0;
+  flex:0 1 auto;
+  white-space:nowrap;
+  word-break:normal;
+  overflow-wrap:normal;
+}
+.app .admin-section-caption>small{
+  flex:0 0 auto;
+  text-align:right;
+}
+.app .admin-tabs button,
+.app .admin-tab-copy,
+.app .admin-tab-copy b,
+.app .admin-tab-copy small{
+  word-break:normal;
+  overflow-wrap:break-word;
+  writing-mode:horizontal-tb;
+}
