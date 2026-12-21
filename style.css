@@ -1236,3 +1236,137 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 }
 .app .booking select:focus,.app .booking input:focus,.app .booking textarea:focus{border-color:#171717!important}
 .app .booking .black{width:100%}
+
+
+
+/* KONAKOVA HAIR — complete monochrome interface refresh */
+:root{
+  color-scheme:light;
+  --kh-bg:#fff;
+  --kh-surface:#f7f7f7;
+  --kh-surface-2:#f0f0f0;
+  --kh-ink:#111;
+  --kh-muted:#777;
+  --kh-line:#e5e5e5;
+  --kh-radius:13px;
+  --kh-pill:999px;
+  background:var(--kh-bg);
+  color:var(--kh-ink);
+}
+html,body,#root{min-height:100%;background:#fff;color:#111}
+body{font-family:Manrope,Arial,sans-serif}
+.app{width:100%;max-width:720px;padding:0 20px calc(112px + env(safe-area-inset-bottom));background:#fff}
+header{height:72px;border-bottom:1px solid var(--kh-line);gap:16px}
+.brand{font-family:Manrope,Arial,sans-serif;font-size:15px;letter-spacing:1.15px;color:#111}
+.topline,.eyebrow,.section-head,.page-title small,small{color:#777}
+.hero{min-height:460px;padding:56px 0 34px}
+.hero h1{font-family:Manrope,Arial,sans-serif;letter-spacing:-3.8px;color:#111}
+.hero h1 em{font-family:inherit}
+.hero p,.page-title p,.post p,.service-card p{color:#707070}
+.black,.full,.story-action,.request-action-primary{
+  border:1px solid #111!important;border-radius:var(--kh-pill)!important;
+  background:#111!important;color:#fff!important;box-shadow:none!important;
+  min-height:48px;padding:0 22px;font:700 10px Manrope,Arial,sans-serif;
+  letter-spacing:.75px;text-transform:uppercase;
+}
+.black:hover,.full:hover,.story-action:hover{background:#333!important}
+.line,.contact-link{border:0!important;border-radius:var(--kh-pill)!important;background:#f2f2f2!important;color:#111!important;padding:12px 17px;min-height:42px;text-decoration:none}
+button,a,input,textarea,select{font-family:Manrope,Arial,sans-serif}
+button{border-radius:var(--kh-pill)!important}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #777;outline-offset:3px}
+.section-head{border-bottom:1px solid var(--kh-line);padding:14px 0;color:#666}
+.empty,.stories-empty{border:1px solid var(--kh-line);border-radius:var(--kh-radius);background:#fafafa;color:#888;padding:25px 16px}
+.post,.service-card{border-bottom:1px solid var(--kh-line)}
+.service-row{border-bottom:1px solid var(--kh-line);padding:19px 0}
+.service-row>b{display:none}
+.service-row>span{font-weight:700}
+.service-row .line{margin:0}
+.page-title{padding:34px 0 22px}
+.page-title h1{font-family:Manrope,Arial,sans-serif;color:#111;letter-spacing:-2.5px}
+.service-card,.admin-request,.history-card,.availability-item,.booking-calendar,.schedule-box,.loyalty-card,.profilebox{
+  border-radius:var(--kh-radius)!important;box-shadow:none!important
+}
+.service-card{border:1px solid var(--kh-line);padding:18px;margin:12px 0}
+.booking{gap:17px}
+.booking label,.admin-form label{color:#555;letter-spacing:.8px}
+.booking input:not([type=checkbox]),.booking textarea,.booking select,
+.admin-form input,.admin-form textarea,.admin-form select,
+.admin-calendar .admin-form input,.admin-calendar .admin-form select,
+.schedule-box input,.schedule-box select{
+  width:100%;min-height:46px;padding:12px 14px;border:1px solid #e2e2e2!important;
+  border-radius:11px!important;background:#fafafa!important;color:#111;
+  font:400 13px Manrope,Arial,sans-serif;outline:none;
+}
+.booking textarea,.admin-form textarea{min-height:92px;resize:vertical}
+.booking input:focus,.booking textarea:focus,.booking select:focus,
+.admin-form input:focus,.admin-form textarea:focus,.admin-form select:focus{border-color:#999!important;background:#fff!important}
+.booking input[type=file],.upload-label input{padding:10px;border:1px dashed #ccc!important;background:#fafafa!important}
+.booking input[type=checkbox],.consent input{accent-color:#111}
+.hint,.muted{color:#888}
+.two{gap:12px}
+.profilebox{padding:20px 0}
+.avatar{border-radius:50%;background:#f2f2f2;border:1px solid #e5e5e5}
+.admin-request,.history-card{border:1px solid var(--kh-line);background:#fff;padding:17px;margin:12px 0}
+.admin-request p,.history-card p{color:#666;line-height:1.6}
+.actions,.request-actions,.request-admin-actions{gap:8px}
+.actions button,.request-actions button,.request-admin-actions button,
+.admin-tabs button,.availability-item button,.calendar-head button{
+  min-height:40px;padding:9px 15px;border:1px solid #dedede!important;
+  border-radius:var(--kh-pill)!important;background:#f7f7f7!important;
+  color:#171717!important;font:700 9px Manrope,Arial,sans-serif;letter-spacing:.35px;
+}
+.actions button:hover,.request-actions button:hover,.request-admin-actions button:hover,
+.admin-tabs button:hover,.availability-item button:hover{background:#eaeaea!important}
+.actions button.request-action-primary,.request-actions button:first-child,
+.request-admin-actions .request-action-primary,.schedule-box>button.request-action-primary{
+  background:#111!important;color:#fff!important;border-color:#111!important
+}
+.request-admin-actions .request-action-danger{background:#fff!important;color:#444!important;border-color:#ccc!important}
+.admin-tabs{gap:7px;padding:8px 0 16px}
+.admin-tabs button.chosen{background:#111!important;color:#fff!important;border-color:#111!important}
+.admin-form{gap:13px;padding:18px 0;border-bottom:1px solid var(--kh-line)}
+.admin-form h2{font-size:12px;letter-spacing:.8px}
+.availability-item{border:1px solid var(--kh-line);padding:14px;background:#fff}
+.schedule-box{padding:16px;background:#f7f7f7;border:1px solid var(--kh-line)}
+.booking-calendar{padding:15px;background:#fafafa;border:1px solid var(--kh-line)}
+.calendar-head button{width:36px;height:36px;padding:0;font-size:18px}
+.calendar-grid button{border-radius:10px!important}
+.calendar-grid button.selected{background:#111;color:#fff;border-color:#111}
+.calendar-grid button:disabled{background:#f0f0f0}
+.loyalty-card{background:#111;color:#fff;padding:22px;border-radius:16px!important}
+nav.bottom-dock,nav{
+  width:min(720px,100%);padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  border:1px solid #e8e8e8;border-bottom:0;border-radius:19px 19px 0 0!important;
+  background:rgba(255,255,255,.97);box-shadow:0 -5px 24px rgba(0,0,0,.045);
+}
+nav button,.dock-item{border:0!important;border-radius:var(--kh-pill)!important;min-width:58px;min-height:42px;padding:7px 12px;color:#888;background:transparent!important}
+nav button.active,.dock-item.active{background:#111!important;color:#fff!important;border:0!important}
+.dock-icon svg{stroke:currentColor}
+.toast{border-radius:var(--kh-pill)!important;background:#111;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.stories-row{gap:13px;padding:15px 0 20px}
+.story-bubble{min-width:102px;gap:8px;color:#111}
+.story-bubble>span{width:90px;height:90px;border:1px solid #ddd!important;border-radius:12px!important;padding:0!important;background:#f3f3f3}
+.story-bubble img{border-radius:11px!important}
+.story-bubble.unseen>span{border:2px solid #111!important}
+.story-bubble.seen>span{opacity:.7}
+.story-bubble small{font-size:9px;letter-spacing:.15px;color:#333}
+.story-viewer{background:#080808}
+.story-frame{border-radius:0!important}
+.story-close{border-radius:50%!important}
+.story-action{border-radius:var(--kh-pill)!important}
+.story-progress>span,.story-progress i{border-radius:var(--kh-pill)!important}
+.story-copy h2{font-family:Manrope,Arial,sans-serif}
+.reference-picker{border:1px solid #ddd!important;border-radius:var(--kh-pill)!important;background:#f7f7f7;color:#111;min-height:44px}
+.file-note{background:#f5f5f5;border-radius:10px}
+.request-photos img,.photo-preview img{border-radius:10px;border:1px solid #e5e5e5}
+.service-gallery img{border-radius:11px}
+@media(min-width:600px){
+ .app{padding-left:30px;padding-right:30px}
+ .hero{min-height:500px}
+}
+@media(max-width:380px){
+ .app{padding-left:16px;padding-right:16px}
+ .hero h1{letter-spacing:-2.7px}
+ .admin-request,.history-card{padding:14px}
+ .actions button,.request-admin-actions button{padding:9px 11px}
+}
