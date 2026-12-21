@@ -350,26 +350,6 @@ app.delete("/api/admin/slots/:id",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_slots").delete().eq("id",req.params.id).eq("status","available").select("id").maybeSingle();
  if(error)return res.status(500).json({error:error.message});if(!data)return res.status(409).json({error:"Забронированное время удалить нельзя"});res.json({ok:true});
 });
-app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
- const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!isDateKey(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
- const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
- const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,service,service_price_snapshot,status,slot_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});if(request.status!=="accepted")return res.status(409).json({error:"Сначала прими заявку, затем назначай дату и время."});
- const scheduledEndAt=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);const conflictEnd=scheduledEndAt;
- const {data:reservedSlots,error:reservedSlotError}=await db.from("booking_slots").select("id,booking_request_id").eq("city",city).eq("status","booked").lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString());
- if(reservedSlotError)return res.status(500).json({error:"Не удалось проверить доступность времени"});
- if((reservedSlots||[]).some(x=>String(x.booking_request_id||"")!==String(request.id)))return res.status(409).json({error:"Это время уже зарезервировано другой заявкой."});
- const {data:appointments,error:appointmentError}=await db.from("booking_requests").select("id,scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).neq("id",req.params.id).gte("scheduled_at",new Date(scheduledAt.getTime()-24*60*60*1000).toISOString()).lt("scheduled_at",conflictEnd.toISOString()).limit(100);
- if(appointmentError)return res.status(500).json({error:appointmentError.message});
- const overlap=(appointments||[]).some(x=>new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>scheduledAt);
- if(overlap)return res.status(409).json({error:"На это время уже назначена другая запись."});
- const {data:service}=await db.from("services").select("price_label,is_free").eq("title",request.service).maybeSingle();
- const priceSnapshot=request.service_price_snapshot||(service?.is_free?"Бесплатно":service?.price_label)||"Цена уточняется";
- const {data:updatedRow,error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEndAt.toISOString(),service_price_snapshot:priceSnapshot,reminder_24h_sent:false,reminder_2h_sent:false,confirmation_initial_status:"not_sent",confirmation_24h_status:"not_sent",confirmation_2h_status:"not_sent",confirmation_initial_sent_at:null,confirmation_24h_sent_at:null,confirmation_2h_sent_at:null,confirmation_initial_answered_at:null,confirmation_24h_answered_at:null,confirmation_2h_answered_at:null,status:"accepted",slot_id:null}).eq("id",req.params.id).eq("status","accepted").select("id").maybeSingle();if(error){if(error.code==="23P01")return res.status(409).json({error:"На это время уже назначена другая запись."});return res.status(500).json({error:"Не удалось сохранить время записи"});}if(!updatedRow)return res.status(409).json({error:"Статус заявки уже изменился. Обнови список."});
- if(request.slot_id){const {error:releaseError}=await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id).eq("booking_request_id",request.id);if(releaseError)console.error("Previous booking slot release failed:",releaseError.message);}
- const updated={...request,city,scheduled_at:scheduledAt.toISOString()};
- const sent=await issueInitialConfirmation(updated);
- res.json({ok:true,scheduled_at:scheduledAt.toISOString(),confirmation_sent:sent});
-});
 app.post("/api/internal/reminders",async(req,res)=>{
  const secret=process.env.REMINDER_CRON_SECRET,stamp=String(req.get("x-reminder-timestamp")||""),signature=String(req.get("x-reminder-signature")||"");
  if(!secret||!/^\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
