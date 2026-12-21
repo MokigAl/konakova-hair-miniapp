@@ -279,7 +279,7 @@ app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  const since=new Date(Date.now()-29*86400000).toISOString().slice(0,10);
  const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
   db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).order("viewed_on",{ascending:true}),
-  db.from("booking_requests").select("id,status,service,created_at,scheduled_at")
+  db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(Date.now()-29*86400000).toISOString())
  ]);
  if(viewError||requestError)return res.status(500).json({error:"Не удалось загрузить статистику. Проверь миграцию базы данных."});
  const rows=views||[],bookings=requests||[],services={};
