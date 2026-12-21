@@ -54,4 +54,4 @@ Test at widths 360, 390, 430, 768, 1024, 1280, and 1440 px, including portrait a
 
 ## Current status
 
-Audit only. No mass CSS rewrite or deletion of backup files has been made. Component refactoring must be delivered in small reviewable changes and verified in the actual Telegram Mini App and browser.
+The active root stylesheet now has shared neutral tokens for surfaces, text, borders, control/card radii, focus, and elevation. The base button and focus styles consume these tokens without intentionally changing the existing appearance. No mass CSS rewrite or deletion of backup files has been made. Component refactoring must be delivered in small reviewable changes and verified in the actual Telegram Mini App and browser.
