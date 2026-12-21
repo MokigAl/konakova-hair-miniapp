@@ -1253,3 +1253,103 @@ nav.bottom-dock .dock-item{width:100%;min-width:0;display:flex;flex-direction:co
  .client-empty-copy h3{font-size:23px}
  .client-empty-copy p{font-size:13px;line-height:1.55}
 }
+
+
+/* Desktop navigation refresh: same compact visual language as the mobile dock */
+@media (min-width:700px) and (pointer:fine){
+  .app{
+    width:calc(100% - 176px)!important;
+    max-width:1440px!important;
+    margin:0 0 0 158px!important;
+    padding-left:clamp(24px,3vw,48px)!important;
+    padding-right:clamp(24px,3vw,48px)!important;
+  }
+  nav.bottom-dock{
+    position:fixed!important;
+    z-index:50!important;
+    left:16px!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    width:124px!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:9px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    gap:6px!important;
+    transform:translateY(-50%)!important;
+    border:1px solid #e3e3df!important;
+    border-radius:20px!important;
+    background:rgba(255,255,255,.97)!important;
+    box-shadow:0 10px 34px rgba(0,0,0,.07)!important;
+    backdrop-filter:blur(18px)!important;
+    -webkit-backdrop-filter:blur(18px)!important;
+  }
+  nav.bottom-dock .dock-item{
+    position:relative!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:62px!important;
+    padding:8px 4px!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:5px!important;
+    border:0!important;
+    border-radius:14px!important;
+    background:transparent!important;
+    color:#858580!important;
+    font-family:Manrope,Arial,sans-serif!important;
+    font-size:10px!important;
+    font-weight:650!important;
+    line-height:1.15!important;
+    letter-spacing:0!important;
+    text-align:center!important;
+    box-shadow:none!important;
+    transition:background .18s ease,color .18s ease,transform .18s ease!important;
+  }
+  nav.bottom-dock .dock-item.active{
+    background:#111!important;
+    color:#fff!important;
+    font-weight:750!important;
+  }
+  nav.bottom-dock .dock-item.active:after{display:none!important}
+  nav.bottom-dock .dock-icon{
+    display:grid!important;
+    place-items:center!important;
+    width:21px!important;
+    height:21px!important;
+    flex:0 0 21px!important;
+  }
+  nav.bottom-dock .dock-icon svg{
+    display:block!important;
+    width:21px!important;
+    height:21px!important;
+    fill:none!important;
+    stroke:currentColor!important;
+    stroke-width:1.65!important;
+    stroke-linecap:round!important;
+    stroke-linejoin:round!important;
+  }
+  nav.bottom-dock .dock-label{
+    display:block!important;
+    max-width:100%!important;
+    color:inherit!important;
+    font-size:10px!important;
+    line-height:1.15!important;
+    font-weight:inherit!important;
+    letter-spacing:0!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+  }
+  nav.bottom-dock .dock-item:hover:not(.active){background:#f1f1ee!important;color:#222!important}
+  nav.bottom-dock .dock-item:active{transform:scale(.97)!important}
+}
+@media (min-width:700px) and (max-width:950px) and (pointer:fine){
+  .app{width:calc(100% - 158px)!important;margin-left:142px!important;padding-left:22px!important;padding-right:22px!important}
+  nav.bottom-dock{left:10px!important;width:116px!important}
+}
