@@ -343,7 +343,7 @@ app.post("/api/internal/reminders",async(req,res)=>{
  if(!/^[a-f0-9]{64}$/i.test(signature)||!crypto.timingSafeEqual(Buffer.from(expected,"hex"),Buffer.from(signature,"hex")))return res.sendStatus(401);
  if(!db)return res.status(503).json({error:"База не настроена"});
  const now=new Date(),twoHours=new Date(now.getTime()+7200000),twentyFour=new Date(now.getTime()+86400000);
- const {data:due,error}=await db.from("booking_requests").select("id,telegram_id,name,service,city,scheduled_at,reminder_24h_sent,reminder_2h_sent,confirmation_24h_status,confirmation_2h_status").eq("status","accepted").not("scheduled_at","is",null).gt("scheduled_at",now.toISOString()).lte("scheduled_at",twentyFour.toISOString()).limit(200);
+ const {data:due,error}=await db.from("booking_requests").select("id,telegram_id,name,service,city,scheduled_at,reminder_24h_sent,reminder_2h_sent,confirmation_24h_status,confirmation_2h_status").eq("status","accepted").neq("confirmation_initial_status","declined").not("scheduled_at","is",null).gt("scheduled_at",now.toISOString()).lte("scheduled_at",twentyFour.toISOString()).limit(200);
  if(error)return res.status(500).json({error:error.message});
  let sent24=0,sent2=0;
  for(const item of due||[]){
