@@ -1127,3 +1127,112 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 
 /* ABOUT MASTER — remove the section's background surface */
 .about-intro{background:transparent!important;border-left:0!important;border-right:0!important;border-radius:0!important;box-shadow:none!important}
+
+
+/* CONSISTENT CONTROLS — one corner radius across the entire interface */
+:root{--kh-control-radius:5px}
+.app button,.app a.profile-menu-item,.app input,.app select,.app textarea,
+.app .black,.app .line,.app .actions button,.app .admin-tabs button,
+.app .profile-menu-item,.app .profile-refresh,.app .profile-admin-entry,
+.app .client-cancel-request,.app .request-master-link,.app .request-client-contact,
+.app .request-actions button,.app .request-admin-actions button,
+.app .schedule-box>button,.app .calendar-head button,.app .calendar-grid button,
+.app .story-bubble,.app .folder-card,.app .booking-calendar,.app .admin-form,
+.app .admin-request,.app .client-request-status,.app .profile-identity,
+.app .profile-menu-section,.app .profile-requests,.app .profile-empty{
+  border-radius:var(--kh-control-radius)!important;
+}
+.app .story-viewer,.app .story-frame,.app .story-close{border-radius:0!important}
+
+/* PROFILE — clearer identity, compact navigation and readable request cards */
+.app .profile-page>.page-title{padding:30px 0 18px}
+.app .profile-identity{
+  margin:4px 0 22px;padding:17px;
+  background:var(--kh-surface,#f1f1ee);
+  border:1px solid var(--kh-line,#deded9);
+}
+.app .profile-identity-top{display:flex;align-items:center;gap:13px}
+.app .profile-identity .avatar{
+  flex:0 0 48px;width:48px;height:48px;
+  border:1px solid var(--kh-line-strong,#c9c9c4);
+  border-radius:50%!important;background:#fff;
+  font-size:17px;font-weight:700;
+}
+.app .profile-identity-copy{min-width:0}
+.app .profile-identity-copy h2{margin:0 0 4px;font-size:16px;line-height:1.25;letter-spacing:-.3px}
+.app .profile-identity-copy p{margin:0 0 5px;color:var(--kh-muted,#777);font-size:10px}
+.app .profile-identity-copy>span{font-size:7px;letter-spacing:1px;color:var(--kh-muted,#777);font-weight:800}
+.app .profile-loyalty-summary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  margin-top:16px;padding-top:13px;border-top:1px solid var(--kh-line,#deded9)
+}
+.app .profile-loyalty-summary>div{display:grid;gap:5px;min-width:0}
+.app .profile-loyalty-summary small{font-size:7px;line-height:1.3;letter-spacing:.55px;color:var(--kh-muted,#777)}
+.app .profile-loyalty-summary b{font-size:14px;line-height:1.2}
+.app .profile-menu-section,.app .profile-requests{
+  margin:0 0 20px;padding:0;border:0;background:transparent;
+}
+.app .profile-section-heading{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:0 0 9px;padding:0 0 10px;
+  border-bottom:1px solid var(--kh-line,#deded9);
+  font-size:8px;font-weight:800;letter-spacing:1px;color:var(--kh-muted,#777)
+}
+.app .profile-menu-item{
+  min-height:65px!important;margin:7px 0;padding:11px 12px!important;
+  display:flex;align-items:center;gap:12px;
+  border:1px solid var(--kh-line,#deded9)!important;
+  background:#fff!important;color:var(--kh-ink,#171717)!important;
+  text-decoration:none;box-shadow:none!important;
+}
+.app .profile-menu-icon{
+  width:36px;height:36px;flex:0 0 36px;
+  display:grid;place-items:center;
+  border:1px solid var(--kh-line,#deded9);
+  border-radius:var(--kh-control-radius)!important;background:var(--kh-surface,#f1f1ee)
+}
+.app .profile-menu-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.app .profile-menu-copy{display:grid;gap:4px;flex:1;min-width:0}
+.app .profile-menu-copy b{font-size:11px;line-height:1.3}
+.app .profile-menu-copy small{font-size:8px;line-height:1.4;letter-spacing:0;color:var(--kh-muted,#777);font-weight:500}
+.app .profile-menu-arrow{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:var(--kh-muted,#777);stroke-width:1.6}
+.app .client-request-status{
+  margin:9px 0;padding:14px;
+  border:1px solid var(--kh-line,#deded9);
+  background:#fff;box-shadow:none;
+}
+.app .client-request-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.app .client-request-heading>div{display:grid;gap:5px;min-width:0}
+.app .client-request-heading small{font-size:7px;letter-spacing:.8px;color:var(--kh-muted,#777)}
+.app .client-request-heading b{font-size:11px;line-height:1.4}
+.app .request-status-pill{flex:0 0 auto;max-width:45%;font-size:7px;line-height:1.35;padding:6px 8px;border:1px solid var(--kh-line,#deded9);border-radius:var(--kh-control-radius)!important}
+.app .client-request-status>p{font-size:9px;line-height:1.55;color:var(--kh-muted,#777)}
+.app .client-status-note{padding:9px 10px;background:var(--kh-surface,#f1f1ee);border-radius:var(--kh-control-radius)!important}
+.app .client-cancel-request,.app .profile-refresh{
+  min-height:40px;padding:10px 12px;
+  border:1px solid var(--kh-line-strong,#c9c9c4);
+  background:#fff;color:var(--kh-ink,#171717);
+  font:800 8px Manrope,sans-serif;letter-spacing:.6px;
+}
+.app .profile-refresh{width:100%;margin-top:12px}
+.app .profile-empty{padding:22px 15px;border:1px solid var(--kh-line,#deded9);background:var(--kh-surface,#f1f1ee);text-align:center}
+.app .profile-empty>button{min-height:42px;padding:10px 15px;border:1px solid #171717;background:#171717;color:#fff;font:800 8px Manrope;letter-spacing:.7px}
+.app .profile-admin-entry{margin-top:14px}
+
+/* BOOKING — simpler sections and stronger service selection feedback */
+.app .booking{gap:15px}
+.app .booking-lead{padding:15px;border:1px solid var(--kh-line,#deded9);background:var(--kh-surface,#f1f1ee);border-radius:var(--kh-control-radius)!important}
+.app .booking-lead h2{margin:0 0 6px;font-size:16px;letter-spacing:-.35px}
+.app .booking-lead p{margin:0;color:var(--kh-muted,#777);font-size:10px;line-height:1.55}
+.app .booking-section-title{padding:12px 0;border-bottom:1px solid var(--kh-line,#deded9)}
+.app .booking-section-title>div{display:grid;gap:4px}
+.app .booking-section-title b{font-size:8px;letter-spacing:.9px}
+.app .booking-section-title small{font-size:8px;letter-spacing:0;color:var(--kh-muted,#777);font-weight:500}
+.app .booking>label{gap:7px;font-size:8px;letter-spacing:.8px}
+.app .booking select,.app .booking input:not([type=checkbox]),.app .booking textarea{
+  border:1px solid var(--kh-line-strong,#c9c9c4)!important;
+  border-radius:var(--kh-control-radius)!important;
+  background:#fff!important;padding:11px 12px!important;
+}
+.app .booking select:focus,.app .booking input:focus,.app .booking textarea:focus{border-color:#171717!important}
+.app .booking .black{width:100%}
