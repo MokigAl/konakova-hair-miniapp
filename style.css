@@ -1119,3 +1119,7 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .home-stories .story-bubble>small,.home-stories .folder-front small{left:0!important;right:0!important;bottom:0!important;padding:0 10px 11px!important;text-align:left!important}
 .home-stories .stories-row{padding-left:17px!important;padding-right:17px!important}
 @media(max-width:350px){.home-stories .section-head,.home-stories .stories-row{padding-left:14px!important;padding-right:14px!important}}
+
+
+/* STORY LABEL — subtle inset from the left and a little breathing room below */
+.home-stories .story-bubble>small,.home-stories .folder-front small{left:0!important;right:0!important;bottom:0!important;padding:0 12px 13px 15px!important;text-align:left!important}
