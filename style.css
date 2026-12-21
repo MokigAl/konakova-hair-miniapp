@@ -2290,3 +2290,71 @@ nav.bottom-dock{
 .admin-calendar .admin-city-picker>span{font-size:9px!important;white-space:nowrap!important}
 .admin-calendar .admin-city-picker select{min-width:112px!important;width:auto!important;padding:8px 12px!important;font-size:12px!important}
 @media(max-width:520px){.admin-calendar .admin-city-context{padding:10px 11px!important;gap:8px!important}.admin-calendar .admin-city-context-copy{gap:3px 7px!important}.admin-calendar .admin-city-context-copy>small{max-width:180px!important}.admin-calendar .admin-city-picker{flex-direction:column!important;align-items:flex-end!important;gap:3px!important}.admin-calendar .admin-city-picker select{min-width:100px!important}}
+
+
+/* Final calendar polish: neutral monochrome surfaces, compact city, safe sizing. */
+.admin-page,.admin-page *{min-width:0}
+.admin-page{overflow-x:hidden}
+.admin-page .admin-calendar{
+  border-radius:26px!important;
+  overflow:hidden!important;
+  background:#fafafa!important;
+  border:1px solid #e6e6e6!important;
+}
+.admin-page .admin-calendar .admin-city-context{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:10px!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  padding:7px 10px!important;
+  margin:9px 0 14px!important;
+  border:1px solid #e3e3e3!important;
+  border-radius:13px!important;
+  background:#f5f5f5!important;
+}
+.admin-page .admin-calendar .admin-city-context-copy{flex:0 1 auto!important;display:flex!important;gap:0!important}
+.admin-page .admin-calendar .admin-city-context-copy>strong{font-size:13px!important;line-height:1.2!important;white-space:nowrap!important}
+.admin-page .admin-calendar .admin-city-picker{display:block!important;flex:0 1 auto!important;margin:0!important}
+.admin-page .admin-calendar .admin-city-picker select{
+  width:auto!important;min-width:0!important;max-width:145px!important;
+  min-height:32px!important;padding:5px 25px 5px 9px!important;
+  border:1px solid #dedede!important;border-radius:10px!important;
+  background:#fff!important;color:#171717!important;font-size:10px!important;
+}
+.admin-page .admin-calendar .admin-date-editor,
+.admin-page .admin-calendar .availability-template-panel,
+.admin-page .admin-calendar .availability-item,
+.admin-page .admin-calendar .admin-form{
+  background:#fff!important;border-color:#e5e5e5!important;
+}
+.admin-page .admin-calendar .admin-date-editor{border-radius:18px!important}
+.admin-page .admin-calendar .availability-template-panel{border-radius:18px!important}
+.admin-page .admin-calendar .admin-availability-grid button.has-slots:not(.selected){
+  background:#f5f5f5!important;border-color:#dedede!important;
+}
+.admin-page .admin-calendar .admin-availability-grid button i{color:#777!important}
+.admin-page .admin-calendar .admin-date-context,
+.admin-page .admin-calendar .calendar-head,
+.admin-page .admin-calendar .calendar-grid,
+.admin-page .admin-calendar .availability-template-item{max-width:100%}
+.admin-page .admin-calendar .availability-template-item{flex-wrap:wrap}
+.admin-page .admin-calendar .availability-template-item .actions{max-width:100%;min-width:0}
+.admin-page .admin-calendar .availability-template-item .actions button{max-width:100%;white-space:normal}
+.admin-page .admin-calendar .admin-form>*,
+.admin-page .admin-calendar .availability-item>*{min-width:0;max-width:100%}
+.admin-page .admin-calendar .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-page .admin-calendar input,
+.admin-page .admin-calendar select,
+.admin-page .admin-calendar textarea{max-width:100%}
+.admin-page .admin-calendar .calendar-grid{width:100%;grid-template-columns:repeat(7,minmax(0,1fr))}
+.admin-page .admin-calendar .admin-availability-grid button{min-width:0;width:100%}
+@media(max-width:520px){
+ .admin-page .admin-calendar{padding:11px!important;border-radius:22px!important}
+ .admin-page .admin-calendar .admin-city-context{gap:7px!important;padding:6px 8px!important;margin:8px 0 12px!important}
+ .admin-page .admin-calendar .admin-city-context-copy>strong{font-size:12px!important}
+ .admin-page .admin-calendar .admin-city-picker select{max-width:125px!important;font-size:9px!important}
+ .admin-page .admin-calendar .availability-template-item .actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .admin-page .admin-calendar .two{grid-template-columns:minmax(0,1fr)!important}
+}
