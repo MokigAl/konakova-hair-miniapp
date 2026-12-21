@@ -772,7 +772,6 @@ app.listen(port,"0.0.0.0",async()=>{
  if(!secret){console.warn("Telegram webhook not registered: TELEGRAM_WEBHOOK_SECRET is missing.");return;}
  const telegramSettings=[
   ["setChatMenuButton",{menu_button:{type:"web_app",text:"Открыть запись",web_app:{url:appUrl}}}],
-  ["setMyName",{name:"Konakova Hair"}],
   ["setMyDescription",{description:"KONAKOVA HAIR — запись на окрашивание и консультацию. Расскажи о своих волосах, прикрепи фотографии и выбери удобную дату. Мастер свяжется с тобой в Telegram."}],
   ["setMyShortDescription",{short_description:"Запись на окрашивание, фото волос и связь с мастером."}],
   ["setMyCommands",{commands:[
