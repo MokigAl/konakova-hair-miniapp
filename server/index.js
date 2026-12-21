@@ -108,7 +108,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
 app.get("/api/public",async(req,res)=>{
  if(!db)return res.json({services:[],posts:[],stories:[]});
  const [s,p,st,br]=await Promise.all([
-  db.from("services").select("id,title,description,price_label,duration_label,photo_paths").eq("active",true).order("sort_order"),
+  db.from("services").select("id,title,description,price_label,duration_label,photo_paths,base_price,discount_percent,promo_label,promo_start_at,promo_end_at,is_free").eq("active",true).order("sort_order"),
   db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
   db.from("stories").select("id,title,body,action_label,action_url,folder,media_path,media_type,created_at,expires_at").eq("published",true).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("created_at",{ascending:false}),
   db.from("booking_requests").select("service")
@@ -355,14 +355,23 @@ app.get("/api/admin/services",auth,admin,async(req,res)=>{
  res.json((data||[]).map(x=>({...x,photo_urls:(x.photo_paths||[]).map(p=>db.storage.from("public-media").getPublicUrl(p).data.publicUrl)})));
 });
 app.post("/api/admin/services",auth,admin,async(req,res)=>{
- const {title,description="",price_label="По запросу",duration_label=""}=req.body||{};
+ const {title,description="",price_label="По запросу",duration_label="",base_price=null,discount_percent=0,promo_label="",promo_start_at=null,promo_end_at=null,is_free=false}=req.body||{};
  if(!title?.trim())return res.status(400).json({error:"Укажи название"});
- const {error}=await db.from("services").insert({title,description,price_label,duration_label,active:true,photo_paths:[]});
+ const price=base_price===null||base_price===""?null:Number(base_price),discount=Number(discount_percent);
+ if(price!==null&&(!Number.isFinite(price)||price<0))return res.status(400).json({error:"Укажи корректную цену"});
+ if(!Number.isFinite(discount)||discount<0||discount>100)return res.status(400).json({error:"Скидка должна быть от 0 до 100%"});
+ if(discount>0&&(!price||price<=0))return res.status(400).json({error:"Для скидки укажи точную цену"});
+ if(promo_start_at&&promo_end_at&&new Date(promo_start_at)>new Date(promo_end_at))return res.status(400).json({error:"Дата окончания акции раньше даты начала"});
+ const {error}=await db.from("services").insert({title:title.trim(),description,price_label,is_free:!!is_free,base_price:price,discount_percent:is_free?0:discount,promo_label,promo_start_at:promo_start_at||null,promo_end_at:promo_end_at||null,duration_label,active:true,photo_paths:[]});
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
 app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
  const allowed={};
- for(const k of ["title","description","price_label","duration_label"])if(typeof req.body[k]==="string")allowed[k]=req.body[k].trim();
+ for(const k of ["title","description","price_label","duration_label","promo_label"])if(typeof req.body[k]==="string")allowed[k]=req.body[k].trim();
+ if(req.body.base_price===null||req.body.base_price==="")allowed.base_price=null;else if(req.body.base_price!==undefined){const n=Number(req.body.base_price);if(!Number.isFinite(n)||n<0)return res.status(400).json({error:"Укажи корректную цену"});allowed.base_price=n;}
+ if(req.body.discount_percent!==undefined){const n=Number(req.body.discount_percent);if(!Number.isFinite(n)||n<0||n>100)return res.status(400).json({error:"Скидка должна быть от 0 до 100%"});allowed.discount_percent=n;}
+ for(const k of ["promo_start_at","promo_end_at"])if(req.body[k]!==undefined)allowed[k]=req.body[k]||null;
+ if(typeof req.body.is_free==="boolean"){allowed.is_free=req.body.is_free;if(req.body.is_free)allowed.discount_percent=0;}
  if(typeof req.body.active==="boolean")allowed.active=req.body.active;
  if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("services").update(allowed).eq("id",req.params.id);
