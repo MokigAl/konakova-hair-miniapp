@@ -196,7 +196,8 @@ function App(){
    ["/api/admin/stories/folders",setStoryFolders,[],"папки историй"],
    ["/api/admin/loyalty-members",setMembers,[],"клиенты"],
    ["/api/admin/availability",setAvailabilityBlocks,[],"календарь"],
-   ["/api/admin/slots",setAdminSlots,[],"свободные часы"],\n   ["/api/admin/schedule-templates",setScheduleTemplates,[],"шаблоны расписания"],
+   ["/api/admin/slots",setAdminSlots,[],"свободные часы"],
+   ["/api/admin/schedule-templates",setScheduleTemplates,[],"шаблоны расписания"],
    ["/api/admin/analytics",setAnalytics,null,"статистика"],
    ["/api/admin/finance",setFinance,null,"финансы"],
    ["/api/admin/reviews",setReviews,[],"отзывы"]
