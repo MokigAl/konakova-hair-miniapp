@@ -347,7 +347,7 @@ app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
 });
 app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  const allowed=["new","reviewing","accepted","rejected","completed","cancelled"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
- const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date").eq("id",req.params.id).maybeSingle();
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date,slot_id").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
  const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};\n if(request.slot_id&&!["accepted","completed"].includes(req.body.status))await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id);
@@ -378,12 +378,12 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
 
 app.post("/api/admin/requests/:id/cancel",auth,admin,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
- const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status").eq("id",req.params.id).maybeSingle();
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,status,slot_id").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  if(request.status!=="accepted")return res.status(409).json({error:"Отменить можно только принятую запись."});
  const {data,error}=await db.from("booking_requests").update({status:"cancelled",scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false}).eq("id",req.params.id).eq("status","accepted").select("id").maybeSingle();
  if(error)return res.status(500).json({error:"Не удалось отменить запись"});
- if(!data)return res.status(409).json({error:"Статус записи уже изменился. Обнови список заявок."});
+ if(!data)return res.status(409).json({error:"Статус записи уже изменился. Обнови список заявок."});\n if(request.slot_id)await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id);
  await sendClientTelegram(request.telegram_id,`Запись №${req.params.id} отменена мастером. Пожалуйста, свяжитесь с мастером в Telegram, чтобы обсудить новую дату.`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
  res.json({ok:true});
 });
