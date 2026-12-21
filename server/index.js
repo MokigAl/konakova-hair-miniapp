@@ -432,16 +432,17 @@ app.post("/api/analytics/view",auth,async(req,res)=>{
 });
 app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
- const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
-  db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).lte("viewed_on",to).order("viewed_on",{ascending:true}),
-  db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString())
+ const [viewsResult,requestsResult]=await Promise.all([
+  fetchAllRows(()=>db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).lte("viewed_on",to).order("viewed_on",{ascending:true})),
+  fetchAllRows(()=>db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString()).order("created_at",{ascending:true}))
  ]);
+ const {data:views,error:viewError}=viewsResult,{data:requests,error:requestError}=requestsResult;
  if(viewError||requestError){console.error("Admin analytics query failed:",viewError?.message||"",requestError?.message||"");return res.status(500).json({error:"Не удалось загрузить статистику. Проверь подключение базы данных."});}
  const rows=views||[],bookings=requests||[],services={};
  for(const item of bookings){const name=String(item.service||"Не указана");services[name]=(services[name]||0)+1;}
  const daily={};for(const item of rows)daily[item.viewed_on]=(daily[item.viewed_on]||0)+1;
  const uniqueVisitors=new Set(rows.map(x=>x.telegram_id).filter(Boolean)).size;
- const {data:ratingRows,error:ratingError}=await db.from("reviews").select("rating");if(ratingError){console.error("Admin rating query failed:",ratingError.message);return res.status(500).json({error:"Не удалось загрузить рейтинг"});}const ratingCount=(ratingRows||[]).length;const ratingAverage=ratingCount?(ratingRows.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratingCount).toFixed(1):null;
+ const {data:ratingRows,error:ratingError}=await fetchAllRows(()=>db.from("reviews").select("rating"));if(ratingError){console.error("Admin rating query failed:",ratingError.message);return res.status(500).json({error:"Не удалось загрузить рейтинг"});}const ratingCount=(ratingRows||[]).length;const ratingAverage=ratingCount?(ratingRows.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratingCount).toFixed(1):null;
  res.json({from,to,views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
 });
 app.get("/api/admin/finance",auth,admin,async(req,res)=>{
