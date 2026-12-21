@@ -83,7 +83,7 @@ function App(){
  },[activeStoryIndex]);
  async function refreshAdmin(){
   try{
-   const [r,s,t,p,st,mem,blocks]=await Promise.all([
+   const [r,s,t,p,st,mem,blocks,a,rv]=await Promise.all([
     jsonFetch("/api/admin/requests"),jsonFetch("/api/admin/services"),
     jsonFetch("/api/admin/loyalty-tiers"),jsonFetch("/api/admin/posts"),jsonFetch("/api/admin/stories"),jsonFetch("/api/admin/loyalty-members"),jsonFetch("/api/admin/availability"),jsonFetch("/api/admin/analytics"),jsonFetch("/api/admin/reviews")
    ]);
