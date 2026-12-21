@@ -1948,3 +1948,75 @@ button:not(.calendar-grid button):not(.bk-bar button){overflow-wrap:anywhere}
  .app main:has(>.hero) .hero{padding:22px 18px!important}
  .app main:has(>.hero) .hero button{min-height:46px;padding:0 18px}
 }
+
+
+/* Final UI repair: preserve icon outlines and keep every label horizontal. */
+.black *,
+button.black *,
+a.black *,
+.story-action *,
+.request-action-primary *,
+.bk-nav button.next *,
+.booking-time-grid button.selected *,
+.bk .bk-chips button[aria-pressed=true] *,
+.client-request-filters button.selected *,
+.admin-tabs>button.chosen *,
+nav.bottom-dock .dock-item.active *{
+ color:inherit!important;
+ stroke:currentColor!important;
+ fill:none!important;
+}
+.black svg,.black svg *,
+nav.bottom-dock .dock-item svg,
+nav.bottom-dock .dock-item svg *{
+ fill:none!important;
+ stroke:currentColor!important;
+}
+button,a,.dock-label,.admin-tab-copy,.section-head,.hero,
+button span,button small,button strong{
+ writing-mode:horizontal-tb!important;
+ text-orientation:mixed!important;
+ word-break:normal;
+}
+button{
+ overflow-wrap:normal!important;
+}
+button span,button b,button strong{
+ min-width:0;
+}
+.hero>button.black{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:13px;
+ white-space:nowrap!important;
+}
+.hero>button.black>span{
+ display:inline-grid;
+ place-items:center;
+ flex:0 0 20px;
+}
+.hero>button.black .arrow-icon{
+ width:18px;
+ height:18px;
+ transform:rotate(0deg);
+}
+nav.bottom-dock{
+ border-radius:28px!important;
+ border:1px solid #e7e7e7!important;
+ overflow:hidden;
+}
+@media(min-width:900px){
+ nav.bottom-dock{
+  border-radius:26px!important;
+ }
+}
+@media(max-width:899px){
+ nav.bottom-dock{
+  border-radius:26px!important;
+  overflow:hidden;
+ }
+ nav.bottom-dock .dock-item{
+  border-radius:18px!important;
+ }
+}
