@@ -168,7 +168,8 @@ function App(){
    ["/api/admin/posts",setAdminPosts,[],"публикации"],
    ["/api/admin/stories",setAdminStories,[],"истории"],
    ["/api/admin/loyalty-members",setMembers,[],"клиенты"],
-   ["/api/admin/availability",setAvailabilityBlocks,[],"календарь"],\n   ["/api/admin/slots",setAdminSlots,[],"свободные часы"],
+   ["/api/admin/availability",setAvailabilityBlocks,[],"календарь"],
+   ["/api/admin/slots",setAdminSlots,[],"свободные часы"],
    ["/api/admin/analytics",setAnalytics,null,"статистика"],
    ["/api/admin/reviews",setReviews,[],"отзывы"]
   ];
