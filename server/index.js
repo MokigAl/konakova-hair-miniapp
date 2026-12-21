@@ -356,12 +356,13 @@ app.post("/api/admin/slots",auth,admin,async(req,res)=>{
  if(!["Москва","Саранск"].includes(city)||!isDateKey(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
  const startAt=new Date(date+"T"+startTime+":00+03:00"),endAt=new Date(date+"T"+endTime+":00+03:00");
  if(startAt<=new Date()||endAt<=startAt)return res.status(400).json({error:"Укажи будущее время и корректное окончание"});
- const [{data:existing,error:existingError},{data:blocks,error:blockError}]=await Promise.all([
+ const [{data:existing,error:existingError},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1),
-  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1)
+  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1),
+  db.from("booking_requests").select("id").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",endAt.toISOString()).gt("scheduled_end_at",startAt.toISOString()).limit(1)
  ]);
- if(existingError||blockError)return res.status(500).json({error:"Не удалось проверить расписание"});
- if(existing?.length||blocks?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем или блокировкой"});
+ if(existingError||blockError||appointmentError)return res.status(500).json({error:"Не удалось проверить расписание"});
+ if(existing?.length||blocks?.length||appointments?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем, записью или блокировкой"});
  const {data,error}=await db.from("booking_slots").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),status:"available",created_by:String(req.tgUser.id)}).select("*").single();
  if(error){if(error.code==="23P01")return res.status(409).json({error:"Это время пересекается с уже созданным интервалом."});return res.status(500).json({error:"Не удалось сохранить время"});}res.json(data);
 });
