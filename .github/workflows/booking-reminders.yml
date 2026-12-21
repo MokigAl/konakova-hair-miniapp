@@ -1,0 +1,28 @@
+name: Booking reminders
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger reminder delivery
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          REMINDER_CRON_SECRET: ${{ secrets.REMINDER_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APP_URL" ] || [ -z "$REMINDER_CRON_SECRET" ]; then
+            echo "Set APP_URL and REMINDER_CRON_SECRET in repository Actions secrets."
+            exit 1
+          fi
+          stamp="$(date +%s)"
+          signature="$(printf '%s' "${stamp}.{}" | openssl dgst -sha256 -hmac "$REMINDER_CRON_SECRET" | awk '{print $2}')"
+          curl --fail --silent --show-error \
+            -X POST "${APP_URL%/}/api/internal/reminders" \
+            -H "Content-Type: application/json" \
+            -H "x-reminder-timestamp: $stamp" \
+            -H "x-reminder-signature: $signature" \
+            --data '{}'
