@@ -1392,3 +1392,27 @@ nav.bottom-dock{
 .about-approach b{font-size:12px;color:#222}
 .about-approach p{margin:5px 0 0;color:#777;font-size:10px;line-height:1.65}
 @media(min-width:700px){.about-redesign{padding:34px 0 42px!important}.about-redesign .about-master-heading h2{font-size:54px}.about-editorial-lead{font-size:24px}.about-proof-grid{max-width:570px}.about-proof-card{min-height:155px;padding:20px}.about-approach{max-width:620px;padding:22px}}
+
+
+/* Clearer visit date and time, with less visual noise */
+.client-visit-datetime{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center!important;gap:7px!important;margin-top:8px!important;line-height:1.45!important;font-size:12px!important;color:#292929!important;opacity:1!important}
+.client-visit-datetime span:first-child{font-size:12px!important;font-weight:700!important;color:#202020!important;opacity:1!important}
+.client-visit-datetime span+span{font-size:12px!important;font-weight:600!important;color:#666!important;opacity:1!important}
+.client-visit-datetime span+span:before{content:"·";margin-right:7px;color:#aaa}
+.client-visit-top>div{gap:7px!important}
+.client-visit-top b{font-size:12px!important;line-height:1.45!important}
+.client-visit p{margin-top:8px!important;color:#777!important}
+.loyalty-page>.page-title h1{font-size:clamp(23px,6.3vw,34px)!important;letter-spacing:-.8px!important;line-height:1.12!important}
+.loyalty-page>.page-title p{max-width:460px;margin-top:8px!important;font-size:11px!important;line-height:1.55!important}
+.loyalty-card-brand small{white-space:normal;line-height:1.4}
+.about-redesign{padding-top:22px!important;padding-bottom:27px!important}
+.about-redesign .about-brand{margin-top:15px!important}
+.about-redesign .about-master-heading{margin:20px 0 14px!important}
+.about-editorial-lead{margin:17px 0 10px!important;font-size:clamp(16px,4.4vw,20px)!important}
+.about-redesign>p{margin-bottom:9px!important;font-size:11px!important;line-height:1.7!important}
+.about-proof-grid{margin:17px 0!important;gap:8px!important}
+.about-proof-card{min-height:125px!important;padding:13px!important}
+.about-approach{margin:18px 0!important;padding:15px!important}
+.about-approach>div:not(.about-approach-heading){padding:9px 0!important}
+.about-approach p{margin-top:3px!important}
+@media(max-width:390px){.client-visit-datetime,.client-visit-datetime span:first-child,.client-visit-datetime span+span{font-size:11px!important}.about-proof-card{min-height:118px!important}}
