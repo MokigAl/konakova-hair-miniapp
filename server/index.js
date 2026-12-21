@@ -44,6 +44,8 @@ function isSafeRasterImage(file){
  if(["image/heic","image/heif","image/avif"].includes(file.mimetype)){const brand=b.toString("ascii",8,12);return b.toString("ascii",4,8)==="ftyp"&&["heic","heix","hevc","hevx","heim","heis","hevm","hevs","mif1","msf1","avif","avis"].includes(brand);}
  return false;
 }
+function isSafePublicImage(file){return ["image/jpeg","image/png","image/webp","image/avif"].includes(file?.mimetype)&&isSafeRasterImage(file);}
+
 function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function sendClientTelegram(chatId,message,replyMarkup){
  const token=process.env.TELEGRAM_BOT_TOKEN;if(!token||!chatId)return false;
@@ -579,7 +581,7 @@ app.delete("/api/admin/story-folders/:id",auth,admin,async(req,res)=>{const {dat
 app.get("/api/admin/stories",auth,admin,async(req,res)=>{const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false});if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>{
  const f=req.file;if(!f)return res.status(400).json({error:"Выбери фото или видео"});
- if(f.mimetype.startsWith("image/")?!isSafeRasterImage(f):!["video/mp4","video/webm","video/quicktime"].includes(f.mimetype))return res.status(400).json({error:"Поддерживаются JPG, PNG, WEBP, MP4, WEBM и MOV"});
+ if(f.mimetype.startsWith("image/")?!isSafePublicImage(f):!["video/mp4","video/webm","video/quicktime"].includes(f.mimetype))return res.status(400).json({error:"Поддерживаются JPG, PNG, WEBP, MP4, WEBM и MOV"});
  const title=String(req.body.title||"").trim().slice(0,120),body=String(req.body.body||"").trim().slice(0,500);
  const action_label=String(req.body.action_label||"").trim().slice(0,40),action_url=String(req.body.action_url||"").trim().slice(0,500);
  if(action_url&&!/^https:\/\//i.test(action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});
@@ -622,7 +624,7 @@ app.post("/api/admin/services/:id/photos",auth,admin,upload.array("photos",10),a
  const {data:service,error:readError}=await db.from("services").select("photo_paths").eq("id",req.params.id).maybeSingle();if(readError||!service)return res.status(404).json({error:"Услуга не найдена"});
  const files=req.files||[];if(!files.length)return res.status(400).json({error:"Выбери фотографии"});
  if(files.length>10)return res.status(400).json({error:"Можно загрузить не более 10 фотографий за раз"});
- if(files.some(f=>!isSafeRasterImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Поддерживаются настоящие JPG, PNG, WEBP, HEIC и AVIF размером до 8 МБ"});
+ if(files.some(f=>!isSafePublicImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Поддерживаются настоящие JPG, PNG, WEBP и AVIF размером до 8 МБ"});
  if(files.some(f=>f.size>8*1024*1024))return res.status(400).json({error:"Размер каждого фото не должен превышать 8 МБ"});
  const paths=[];try{for(const f of files){const path="services/"+req.params.id+"/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить одно из фото");paths.push(path);}
  const {error}=await db.from("services").update({photo_paths:[...(service.photo_paths||[]),...paths]}).eq("id",req.params.id);if(error)throw error;res.json({ok:true,added:paths.length});
