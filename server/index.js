@@ -53,6 +53,15 @@ async function sendConfirmationRequest(request,stage){
  ]]};
  return sendClientTelegram(request.telegram_id,message,keyboard);
 }
+async function issueInitialConfirmation(request){
+ if(!request?.scheduled_at)return false;
+ const sentAt=new Date().toISOString();
+ await db.from("booking_requests").update({confirmation_initial_status:"pending",confirmation_initial_sent_at:sentAt,confirmation_initial_answered_at:null}).eq("id",request.id);
+ const sent=await sendConfirmationRequest(request,"initial");
+ if(!sent)await db.from("booking_requests").update({confirmation_initial_status:"not_sent",confirmation_initial_sent_at:null}).eq("id",request.id);
+ await notify(`<b>KONAKOVA HAIR · ПОДТВЕРЖДЕНИЕ ЗАПИСИ</b>\nЗаявка №${formatRequestNumber(request.id)} · ${escapeHtml(request.name||"Клиент")}\nПервый запрос клиенту: ${sent?"отправлен, ожидаем ответ":"не удалось доставить"}.`);
+ return sent;
+}
 function moscowDate(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));}
 async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
@@ -91,7 +100,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
    const status=action==="accept"?"accepted":"rejected";
    const {data:changed,error}=await db.from("booking_requests").update({status}).eq("id",requestId).eq("status","new").select("id").maybeSingle();
    answer=error?"Ошибка обновления заявки":(!changed?"Заявка уже обработана или отменена":(action==="accept"?"Заявка принята":"Заявка отклонена"));
-   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("telegram_id").eq("id",requestId).maybeSingle();const msg=action==="accept"?`Заявка №${formatRequestNumber(requestId)} принята мастером. После назначения времени придёт запрос на подтверждение записи.`:`Заявка №${formatRequestNumber(requestId)} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}
+   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("id,telegram_id,name,service,city,scheduled_at").eq("id",requestId).maybeSingle();if(action==="accept"&&client?.scheduled_at){await issueInitialConfirmation(client);}else{const msg=action==="accept"?`Заявка №${formatRequestNumber(requestId)} принята мастером. Мастер скоро назначит время записи.`:`Заявка №${formatRequestNumber(requestId)} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}}
    if(error)console.error("Telegram request action failed:",error.message);
   }else if(prefix==="confirm"&&["initial","24h","2h"].includes(action)&&["yes","no"].includes(requestId)&&extraId&&db){
    const columns={initial:["confirmation_initial_status","confirmation_initial_answered_at"],"24h":["confirmation_24h_status","confirmation_24h_answered_at"],"2h":["confirmation_2h_status","confirmation_2h_answered_at"]};
@@ -324,11 +333,7 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const priceSnapshot=request.service_price_snapshot||(service?.is_free?"Бесплатно":service?.price_label)||"Цена уточняется";
  const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,service_price_snapshot:priceSnapshot,reminder_24h_sent:false,reminder_2h_sent:false,confirmation_initial_status:"not_sent",confirmation_24h_status:"not_sent",confirmation_2h_status:"not_sent",confirmation_initial_sent_at:null,confirmation_24h_sent_at:null,confirmation_2h_sent_at:null,confirmation_initial_answered_at:null,confirmation_24h_answered_at:null,confirmation_2h_answered_at:null,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
  const updated={...request,city,scheduled_at:scheduledAt.toISOString()};
- const sentAt=new Date().toISOString();
- await db.from("booking_requests").update({confirmation_initial_status:"pending",confirmation_initial_sent_at:sentAt}).eq("id",req.params.id);
- const sent=await sendConfirmationRequest(updated,"initial");
- if(!sent)await db.from("booking_requests").update({confirmation_initial_status:"not_sent",confirmation_initial_sent_at:null}).eq("id",req.params.id);
- await notify(`<b>KONAKOVA HAIR · ЗАПРОС ПОДТВЕРЖДЕНИЯ</b>\nЗаявка №${formatRequestNumber(req.params.id)} · ${escapeHtml(request.name)}\nКлиенту отправлен первый запрос: ${sent?"ожидаем ответ":"не удалось доставить сообщение"}.`);
+ const sent=await issueInitialConfirmation(updated);
  res.json({ok:true,scheduled_at:scheduledAt.toISOString(),confirmation_sent:sent});
 });
 app.post("/api/internal/reminders",async(req,res)=>{
@@ -441,13 +446,14 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(request.status!==req.body.status){
   const messages={
    reviewing:`Заявка №${formatRequestNumber(req.params.id)} взята мастером в работу. Скоро вернёмся с ответом.`,
-   accepted:`Заявка №${formatRequestNumber(req.params.id)} принята! После назначения времени придёт отдельный запрос на подтверждение записи.`,
+   accepted:`Заявка №${formatRequestNumber(req.params.id)} принята! Сейчас отправим запрос на подтверждение выбранного времени.`,
    rejected:`Заявка №${formatRequestNumber(req.params.id)} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`,
    completed:`Спасибо за визит в KONAKOVA HAIR! Ваша запись отмечена как завершённая. Будем рады видеть вас снова.`,
    cancelled:`Запись №${formatRequestNumber(req.params.id)} отменена мастером. Пожалуйста, свяжитесь с мастером, чтобы обсудить новую дату.`
   };
   const message=messages[req.body.status];
-  if(message)await sendClientTelegram(request.telegram_id,message,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
+  if(req.body.status==="accepted"&&request.scheduled_at){await issueInitialConfirmation({...request,id:request.id,telegram_id:request.telegram_id,city:request.city});}
+  else if(message)await sendClientTelegram(request.telegram_id,message,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
  }
  res.json({ok:true,visit_counted:countVisit,amount_paid:paid});
 });
