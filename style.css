@@ -2264,3 +2264,10 @@ nav.bottom-dock{
 @media(max-width:420px){
   .profile-requests .client-request-status > .request-master-link{min-height:36px!important;height:36px!important;max-height:36px!important;padding:0 12px!important;font-size:8px!important}
 }
+
+
+/* Keep the selected calendar day to a single outline. */
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button.selected,
+.admin-calendar .booking-calendar .calendar-grid button.selected{
+ box-shadow:none!important;
+}
