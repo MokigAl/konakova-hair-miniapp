@@ -596,7 +596,7 @@ async function getBroadcastRecipientIds(){
   while(true){
    const {data,error}=await db.from(table).select("telegram_id").not("telegram_id","is",null).range(offset,offset+999);
    if(error)throw new Error("Не удалось получить список клиентов");
-   for(const row of data||[]){const id=String(row.telegram_id||"").trim();if(/^\\d{4,20}$/.test(id))ids.add(id);}
+   for(const row of data||[]){const id=String(row.telegram_id||"").trim();if(/^\d{4,20}$/.test(id))ids.add(id);}
    if(!data||data.length<1000)break;
    offset+=1000;
   }
