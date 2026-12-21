@@ -219,3 +219,11 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 .profile-refresh{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid #e1e1e1!important;border-radius:var(--pill)!important;background:#f7f7f7!important;color:#222!important;font:800 9px Manrope,Arial,sans-serif;letter-spacing:.6px}
 .profile-refresh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .profile-refresh:disabled{opacity:.55}
+
+
+/* Follow-up spacing and icon alignment */
+.profile-refresh{display:flex;width:calc(100% - 32px);margin:14px 16px 16px}
+.service-card>strong{margin:10px 0 0;line-height:1.5}
+.service-card>.line{display:flex;width:max-content;min-width:118px;margin:12px 0 0;justify-content:center}
+.request-client-contact{display:inline-flex;align-items:center;gap:8px}
+.request-client-contact svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
