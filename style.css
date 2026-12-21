@@ -1245,3 +1245,7 @@ nav.bottom-dock{
 .admin-form input[type=file],.upload-label input[type=file]{display:block!important;width:100%;min-height:48px!important;padding:10px!important;opacity:1!important;position:static!important;clip:auto!important;cursor:pointer}
 @media(max-width:420px){.period-custom-controls{gap:7px;padding:10px}.period-custom-controls input{font-size:11px}.price-mode-picker{padding:10px}}
 @media(prefers-reduced-motion:no-preference){.admin-tabs>button,.admin-request,.service-card,.finance-kpi-grid article,.availability-item,.admin-form button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}.admin-tabs>button:active,.admin-form button:active{transform:scale(.985)}.admin-request:hover,.service-card:hover{box-shadow:0 10px 28px #0000000a}.toast{animation:toast-enter .22s ease-out}@keyframes toast-enter{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}}
+
+.analytics-range-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 10px}
+.analytics-range-switch button{min-height:36px;border:1px solid #e6e6e2;border-radius:9px;background:#fff;color:#555;font-size:9px;font-weight:700}
+.analytics-range-switch button:active{background:#222;color:#fff;border-color:#222}
