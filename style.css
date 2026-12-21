@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{font-family:Manrope,Arial,sans-serif;color:#111;background:#fff;font-synthesis:none;--ink:#111;--muted:#777;--line:#e8e8e8;--soft:#f6f6f6;--soft2:#f0f0f0;--radius:16px;--pill:999px;color-scheme:light}
 *{box-sizing:border-box}
 html,body,#root{min-height:100%;margin:0;background:#fff}
@@ -70,7 +70,7 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.calendar-head strong{font-size:13px;text-transform:capitalize}
 .calendar-head button{width:36px;height:36px;border:1px solid #e1e1e1;border-radius:50%!important;background:#fff;font-size:19px}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.calendar-weekdays{margin-bottom:7px}.calendar-weekdays span{font-size:8px;color:#999;font-weight:700;padding:7px 0}
-.calendar-grid button{aspect-ratio:1;border:1px solid transparent;border-radius:10px!important;background:transparent;color:#171717;font:600 11px Manrope;cursor:pointer}
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button{appearance:none;-webkit-appearance:none;aspect-ratio:1;border:1px solid transparent;border-radius:10px!important;background:transparent;color:#171717;font-family:'Manrope',sans-serif!important;font-size:11px!important;font-style:normal!important;font-weight:600!important;font-variant:normal!important;font-feature-settings:normal!important;letter-spacing:0!important;line-height:1!important;cursor:pointer}
 .calendar-grid button:disabled{color:#c7c7c7;background:#f0f0f0;cursor:not-allowed;text-decoration:line-through}
 .calendar-grid button.selected{background:#111;color:#fff;border-color:#111}
 .booking-calendar>.hint{display:block;margin-top:12px}
