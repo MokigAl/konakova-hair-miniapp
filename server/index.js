@@ -369,10 +369,10 @@ app.post("/api/analytics/view",auth,async(req,res)=>{
  res.json({ok:true});
 });
 app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
- const since=new Date(Date.now()-29*86400000).toISOString().slice(0,10);
+ const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
  const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
   db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).order("viewed_on",{ascending:true}),
-  db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(Date.now()-29*86400000).toISOString())
+  db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString())
  ]);
  if(viewError||requestError){console.error("Admin analytics query failed:",viewError?.message||"",requestError?.message||"");return res.status(500).json({error:"Не удалось загрузить статистику. Проверь подключение базы данных."});}
  const rows=views||[],bookings=requests||[],services={};
@@ -380,27 +380,27 @@ app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  const daily={};for(const item of rows)daily[item.viewed_on]=(daily[item.viewed_on]||0)+1;
  const uniqueVisitors=new Set(rows.map(x=>x.telegram_id).filter(Boolean)).size;
  const {data:ratingRows,error:ratingError}=await db.from("reviews").select("rating");if(ratingError){console.error("Admin rating query failed:",ratingError.message);return res.status(500).json({error:"Не удалось загрузить рейтинг"});}const ratingCount=(ratingRows||[]).length;const ratingAverage=ratingCount?(ratingRows.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratingCount).toFixed(1):null;
- res.json({views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
+ res.json({from,to,views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
 });
 app.get("/api/admin/finance",auth,admin,async(req,res)=>{
- const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
+ const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});\n const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
  if(error)return res.status(500).json({error:"Не удалось загрузить финансовую статистику"});
  const today=moscowDate(new Date());
  const toDate=s=>new Date(s+"T00:00:00Z");
  const addDays=(s,n)=>{const d=toDate(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
  const dow=(toDate(today).getUTCDay()+6)%7,weekStart=addDays(today,-dow),monthStart=today.slice(0,7)+"-01",yearStart=today.slice(0,4)+"-01-01";
  const periods={day:today,week:weekStart,month:monthStart,year:yearStart};
- const totals={};
+ const selectedFrom=from||monthStart,selectedTo=to;\n const totals={};
  for(const [key,start] of Object.entries(periods)){
-  const rows=(data||[]).filter(x=>{const day=moscowDate(new Date(x.completed_at));return day>=start&&day<=today;});
+  const rangeStart=from?selectedFrom:start;const rangeEnd=from?selectedTo:today;const rows=(data||[]).filter(x=>{const day=moscowDate(new Date(x.completed_at));return day>=rangeStart&&day<=rangeEnd;});
   const revenue=rows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0);
   totals[key]={revenue,paidBookings:rows.length,averageCheck:rows.length?revenue/rows.length:0};
  }
- const monthRows=(data||[]).filter(x=>moscowDate(new Date(x.completed_at))>=monthStart&&moscowDate(new Date(x.completed_at))<=today);
+ const monthRows=(data||[]).filter(x=>moscowDate(new Date(x.completed_at))>=selectedFrom&&moscowDate(new Date(x.completed_at))<=selectedTo);
  const byService={};for(const x of monthRows){const key=x.service||"Не указана";byService[key]??={service:key,revenue:0,count:0};byService[key].revenue+=Number(x.amount_paid||0);byService[key].count++;}
- const daily={};for(let i=13;i>=0;i--){const key=addDays(today,-i);daily[key]=0;}
+ const daily={};const days=Math.max(1,Math.min(31,Math.round((toDate(selectedTo)-toDate(selectedFrom))/86400000)+1));for(let i=days-1;i>=0;i--){const key=addDays(selectedTo,-i);if(key>=selectedFrom)daily[key]=0;}
  for(const x of data||[]){const key=moscowDate(new Date(x.completed_at));if(key in daily)daily[key]+=Number(x.amount_paid||0);}
- res.json({currency:"RUB",periods:totals,byService:Object.values(byService).sort((a,b)=>b.revenue-a.revenue),daily:Object.entries(daily).map(([date,revenue])=>({date,revenue})),recent:(data||[]).slice(0,20).map(x=>({id:x.id,name:x.name,service:x.service,amount_paid:Number(x.amount_paid),completed_at:x.completed_at}))});
+ res.json({currency:"RUB",from:selectedFrom,to:selectedTo,periods:totals,selected:{revenue:monthRows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0),paidBookings:monthRows.length,averageCheck:monthRows.length?monthRows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0)/monthRows.length:0},byService:Object.values(byService).sort((a,b)=>b.revenue-a.revenue),daily:Object.entries(daily).map(([date,revenue])=>({date,revenue})),recent:(data||[]).filter(x=>moscowDate(new Date(x.completed_at))>=selectedFrom&&moscowDate(new Date(x.completed_at))<=selectedTo).slice(0,20).map(x=>({id:x.id,name:x.name,service:x.service,amount_paid:Number(x.amount_paid),completed_at:x.completed_at}))});
 });
 app.get("/api/my-reviews",auth,async(req,res)=>{if(!db)return res.status(503).json({error:"База не настроена"});const {data,error}=await db.from("reviews").select("booking_id").eq("telegram_id",String(req.tgUser.id));if(error)return res.status(500).json({error:"Не удалось загрузить ваши оценки"});res.json(data||[]);});
 app.post("/api/reviews",auth,upload.array("photos",4),async(req,res)=>{if(!db)return res.status(503).json({error:"База не настроена"});const bookingId=String(req.body?.bookingId||"");const rating=Number(req.body?.rating);const comment=String(req.body?.comment||"").trim().slice(0,1000);const files=req.files||[];if(!bookingId||!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({error:"Выбери оценку от 1 до 5"});if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.mimetype)))return res.status(400).json({error:"Можно загрузить только JPG, PNG или WEBP"});const {data:booking,error:bookingError}=await db.from("booking_requests").select("id,telegram_id,name,status").eq("id",bookingId).eq("telegram_id",String(req.tgUser.id)).maybeSingle();if(bookingError||!booking)return res.status(404).json({error:"Посещение не найдено"});if(booking.status!=="completed")return res.status(409).json({error:"Оценить можно только завершённое посещение"});const {data:existing}=await db.from("reviews").select("id").eq("booking_id",bookingId).maybeSingle();if(existing)return res.status(409).json({error:"Отзыв по этому посещению уже отправлен"});const paths=[];try{for(const f of files){const ext=f.mimetype==="image/png"?"png":f.mimetype==="image/webp"?"webp":"jpg";const path=`reviews/${req.tgUser.id}/${bookingId}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить фото отзыва");paths.push(path);}const {error}=await db.from("reviews").insert({booking_id:bookingId,telegram_id:String(req.tgUser.id),client_name:String(booking.name||"Клиент").trim().split(/\s+/)[0],rating,comment,published:true,photo_paths:paths});if(error)throw new Error("Не удалось сохранить отзыв");res.json({ok:true});}catch(e){if(paths.length)await db.storage.from("client-hair-photos").remove(paths);res.status(500).json({error:e.message||"Не удалось сохранить отзыв"});}});
