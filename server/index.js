@@ -268,6 +268,26 @@ app.post("/api/internal/reminders",async(req,res)=>{
  res.json({ok:true,sent24,sent2});
 });
 
+app.post("/api/analytics/view",auth,async(req,res)=>{
+ if(!db)return res.status(503).json({error:"База не настроена"});
+ const telegramId=String(req.tgUser.id);
+ const {error}=await db.from("app_views").upsert({viewer_key:telegramId,telegram_id:telegramId,viewed_on:moscowDate(new Date())},{onConflict:"viewer_key,viewed_on",ignoreDuplicates:true});
+ if(error)return res.status(500).json({error:"Не удалось сохранить просмотр"});
+ res.json({ok:true});
+});
+app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
+ const since=new Date(Date.now()-29*86400000).toISOString().slice(0,10);
+ const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
+  db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).order("viewed_on",{ascending:true}),
+  db.from("booking_requests").select("id,status,service,created_at,scheduled_at")
+ ]);
+ if(viewError||requestError)return res.status(500).json({error:"Не удалось загрузить статистику. Проверь миграцию базы данных."});
+ const rows=views||[],bookings=requests||[],services={};
+ for(const item of bookings){const name=String(item.service||"Не указана");services[name]=(services[name]||0)+1;}
+ const daily={};for(const item of rows)daily[item.viewed_on]=(daily[item.viewed_on]||0)+1;
+ const uniqueVisitors=new Set(rows.map(x=>x.telegram_id).filter(Boolean)).size;
+ res.json({views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
+});
 app.get("/api/admin/requests",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_requests").select("*").order("created_at",{ascending:false}).limit(100);
  if(error)return res.status(500).json({error:error.message});res.json(data);
@@ -287,7 +307,9 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
- const {error}=await db.from("booking_requests").update({status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit}).eq("id",req.params.id);
+ const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};
+ if(["rejected","cancelled"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
+ const {error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});
  if(countVisit){
   const {data:member}=await db.from("loyalty_members").select("visits").eq("telegram_id",request.telegram_id).maybeSingle();
@@ -296,9 +318,16 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
   const {error:loyaltyError}=await db.from("loyalty_members").upsert({telegram_id:request.telegram_id,card_number:"PC-"+request.telegram_id,visits,tier_id:tier?.id||null,updated_at:new Date().toISOString()},{onConflict:"telegram_id"});
   if(loyaltyError)console.error("Loyalty visit update failed:",loyaltyError.message);
  }
- if(["accepted","rejected"].includes(req.body.status)&&request.status!==req.body.status){
-  const msg=req.body.status==="accepted"?`🖤 Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`:`Заявка №${req.params.id} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`;
-  await sendClientTelegram(request.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
+ if(request.status!==req.body.status){
+  const messages={
+   reviewing:`Заявка №${formatRequestNumber(req.params.id)} взята мастером в работу. Скоро вернёмся с ответом.`,
+   accepted:`🖤 Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`,
+   rejected:`Заявка №${formatRequestNumber(req.params.id)} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`,
+   completed:`Спасибо за визит в KONAKOVA HAIR! Ваша запись отмечена как завершённая. Будем рады видеть вас снова.`,
+   cancelled:`Запись №${formatRequestNumber(req.params.id)} отменена мастером. Пожалуйста, свяжитесь с мастером, чтобы обсудить новую дату.`
+  };
+  const message=messages[req.body.status];
+  if(message)await sendClientTelegram(request.telegram_id,message,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});
  }
  res.json({ok:true,visit_counted:countVisit});
 });
