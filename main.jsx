@@ -230,7 +230,7 @@ function App(){
   if(!editingRequestId&&photos.length===0){flash("Прикрепи хотя бы одно фото текущих волос");return}if([...photos,...referencePhotos].some(f=>f.size>8*1024*1024)){flash("Каждое фото должно быть до 8 МБ");return}
   setBusy(true);
   try{
-   const phoneDigits=String(form.phone||"").replace(/\\D/g,"").replace(/^[78]/,"").slice(0,10);if(phoneDigits.length!==10){flash("Введи полный номер телефона из 10 цифр");setBusy(false);return}const payload={...form,phone:"+7"+phoneDigits,telegramUsername:user?.username||"",service:form.service||"Не выбрано — нужна консультация"};
+   const phoneDigits=String(form.phone||"").replace(/\D/g,"").replace(/^[78]/,"").slice(0,10);if(phoneDigits.length!==10){flash("Введи полный номер телефона из 10 цифр");setBusy(false);return}const payload={...form,phone:"+7"+phoneDigits,telegramUsername:user?.username||"",service:form.service||"Не выбрано — нужна консультация"};
    if(editingRequestId){
     await jsonFetch("/api/my-requests/"+editingRequestId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     flash("Заявка обновлена");setEditingRequestId(null);
