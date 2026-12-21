@@ -1504,23 +1504,3 @@ nav.bottom-dock .dock-item.active:after{border-radius:inherit!important}
 .finance-period-grid span{font-size:9px;line-height:1.45;color:#777}
 .admin-stats button:last-child strong{font-size:clamp(12px,3vw,17px);letter-spacing:-.3px;overflow-wrap:anywhere}
 @media(min-width:700px){.finance-period-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-
-
-/* Date-by-date availability editor */
-.admin-city-picker{display:grid;gap:8px;margin:12px 0;font-size:9px;letter-spacing:1px;font-weight:800}
-.admin-city-picker select{width:100%;padding:12px;border:1px solid #d8d8d3;background:#fff;color:#171717;font:inherit}
-.admin-availability-month{margin:18px 0 12px}
-.admin-availability-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:1px solid #e3e3df;background:#fff;color:#171717;font:600 12px Manrope}
-.admin-availability-grid button.selected{background:#171717;color:#fff;border-color:#171717;box-shadow:none}
-.admin-availability-grid button.has-slots:not(.selected){border-color:#9caa9e;background:#f2f6f1}
-.admin-availability-grid button small{font-size:8px;line-height:1.1;letter-spacing:0}
-.admin-availability-grid button i{position:absolute;right:5px;top:3px;font-size:7px;color:#b56b4b;font-style:normal}
-.admin-date-editor{margin-top:20px;padding:14px;background:#f4f4f1;border:1px solid #deded9}
-.admin-date-editor .admin-form{margin:0 0 18px;padding:0;background:transparent;border:0}
-.admin-date-editor .two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.admin-date-editor .availability-item{background:#fff}
-.booking-time-picker{margin:14px 0 22px}
-.booking-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.booking-time-grid button{min-height:44px;padding:10px;border:1px solid #d6d6d1;background:#fff;color:#171717;font:700 12px Manrope}
-.booking-time-grid button.selected{background:#171717;border-color:#171717;color:#fff}
-@media(max-width:420px){.admin-availability-grid button{min-height:43px}.admin-date-editor{padding:11px}.booking-time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
