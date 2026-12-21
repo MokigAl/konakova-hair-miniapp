@@ -206,3 +206,16 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 @media(min-width:650px){.app{padding-left:32px;padding-right:32px}.hero{min-height:520px}.booking{grid-template-columns:1fr 1fr}.booking-lead,.booking-section-title,.booking .full,.booking .consent,.booking>label:has(textarea){grid-column:1/-1}}
 @media(max-width:390px){.app{padding-left:16px;padding-right:16px}.hero h1{letter-spacing:-2.8px}.two{gap:9px}.booking label{font-size:8px}.admin-overview{padding:15px}.admin-tabs button{padding:10px}.admin-request,.history-card{padding:13px}.actions button{padding:8px 11px;font-size:7px}.story-bubble{min-width:94px}.story-bubble>span{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Small interface refinements · 21 Dec 2026 */
+.service-card>strong{display:block;margin:10px 0 0}
+.service-card>.line{margin-top:22px}
+.calendar-grid{gap:6px}
+.calendar-grid button{transition:background .16s,border-color .16s,transform .16s}
+.calendar-grid button:not(:disabled):hover{background:#ededed;border-color:#e1e1e1}
+.calendar-grid button:not(:disabled):active{transform:scale(.96)}
+.calendar-grid button.today:not(.selected){border-color:#d6d6d6;background:#fff}
+.profile-refresh{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid #e1e1e1!important;border-radius:var(--pill)!important;background:#f7f7f7!important;color:#222!important;font:800 9px Manrope,Arial,sans-serif;letter-spacing:.6px}
+.profile-refresh svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.profile-refresh:disabled{opacity:.55}
