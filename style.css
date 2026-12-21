@@ -892,3 +892,91 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
  .availability-entry{grid-template-columns:24px minmax(0,1fr);gap:7px;padding:10px 0}
  .availability-entry p{font-size:11px}
 }
+
+
+/* NEW YEAR EDITION — restrained winter details, preserving the original identity */
+.app{
+  --kh-holiday-pine:#30483d;
+  --kh-holiday-gold:#b59a68;
+}
+.app>header{
+  position:relative;
+  border-bottom-color:rgba(48,72,61,.18);
+}
+.app>header::after{
+  content:"NEW YEAR 2027";
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  padding:7px 10px;
+  border:1px solid rgba(48,72,61,.22);
+  border-radius:3px;
+  color:var(--kh-holiday-pine);
+  background:rgba(255,255,255,.72);
+  font:700 7px/1 Manrope,Arial,sans-serif;
+  letter-spacing:1.35px;
+}
+.home-stories .section-head{
+  color:var(--kh-holiday-pine);
+}
+.home-stories .section-head::after{
+  content:"";
+  width:5px;height:5px;flex:0 0 5px;
+  margin-left:auto;margin-right:8px;
+  border-radius:50%;
+  background:var(--kh-holiday-gold);
+  box-shadow:0 0 0 3px rgba(181,154,104,.12);
+}
+.availability-panel{
+  position:relative;
+  border-color:rgba(48,72,61,.2);
+  background:linear-gradient(145deg,#fff 0%,#fbfcfa 100%);
+}
+.availability-panel::before{
+  content:"";
+  position:absolute;
+  top:0;left:16px;right:16px;height:2px;
+  background:linear-gradient(90deg,var(--kh-holiday-pine),var(--kh-holiday-gold),var(--kh-holiday-pine));
+  opacity:.75;
+}
+.availability-panel-head{color:var(--kh-holiday-pine)}
+.availability-panel-mark{
+  border-color:rgba(48,72,61,.2);
+  color:var(--kh-holiday-pine);
+  background:#f7f8f5;
+}
+.story-bubble>span,.folder-card{
+  box-shadow:0 0 0 1px rgba(181,154,104,.12);
+}
+.bottom-dock{
+  border-top-color:rgba(48,72,61,.16);
+}
+.bottom-dock .dock-item.active{
+  background:#e9ede9;
+  color:var(--kh-holiday-pine);
+}
+.bottom-dock .dock-item.active .dock-icon svg{
+  stroke:var(--kh-holiday-pine);
+}
+.app .black,.app button.request-action-primary{
+  background:var(--kh-holiday-pine);
+  border-color:var(--kh-holiday-pine);
+}
+.app .calendar-grid button.selected,.app .calendar-grid button:focus{
+  background:var(--kh-holiday-pine);
+  border-color:var(--kh-holiday-pine);
+}
+@media(max-width:420px){
+  .app>header::after{right:0;font-size:6px;letter-spacing:1px;padding:7px 8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .app>header::before{
+    content:"";
+    position:absolute;right:112px;top:50%;
+    width:4px;height:4px;border-radius:50%;
+    background:var(--kh-holiday-gold);
+    box-shadow:10px -12px 0 -1px rgba(181,154,104,.7),18px 9px 0 -1px rgba(48,72,61,.45);
+    pointer-events:none;
+  }
+}
