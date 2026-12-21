@@ -1130,3 +1130,52 @@ nav.bottom-dock{
 .booking .phone-field input:focus{outline:none!important}
 .booking .phone-hint{display:block;margin-top:1px;color:#999;font-size:9px;font-weight:500;letter-spacing:0;line-height:1.45}
 @media(max-width:390px){.booking .phone-field{min-height:49px}.booking .phone-prefix{padding-left:13px}}
+
+
+/* Unified master workspace, analytics and finance */
+.admin-stats-redesign{gap:9px!important}
+.admin-stats-redesign>button{position:relative;display:grid!important;grid-template-columns:34px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:9px;text-align:left!important;padding:13px!important;border:1px solid #e9e9e6!important;border-radius:16px!important;background:#fff!important;min-width:0}
+.admin-stats-redesign>button>strong{grid-column:2;grid-row:1;font-size:19px!important;line-height:1.2;color:#20201e}
+.admin-stats-redesign>button>span:last-child{grid-column:2;grid-row:2;font-size:9px!important;color:#898982!important;line-height:1.3}
+.admin-stat-icon{grid-column:1;grid-row:1/3;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#f1f1ee;color:#555}
+.admin-stat-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.admin-stats-redesign>button.stat-active{border-color:#bdbdb7!important;background:#fafaf8!important}
+.admin-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 23px}
+.admin-quick-actions>button{display:flex;align-items:center;gap:8px;min-width:0;text-align:left;padding:11px 9px;border:1px solid #e9e9e6;border-radius:14px;background:#fff;color:#252523}
+.quick-action-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#f1f1ee;color:#333;font-size:19px}
+.quick-action-icon svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.admin-quick-actions>button>span:last-child{display:grid;gap:4px;min-width:0}
+.admin-quick-actions b{font-size:9px;line-height:1.25}
+.admin-quick-actions small{font-size:8px;line-height:1.3;color:#999}
+.admin-tabs>button{transition:background .16s,border-color .16s,transform .16s}
+.admin-tabs>button.chosen{background:#f4f4f1!important;border-color:#d8d8d2!important}
+.admin-section-caption{margin-top:22px}
+.analytics-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:24px 0 12px}
+.analytics-section-heading small{font-size:9px;letter-spacing:1px;color:#999;font-weight:750}
+.analytics-section-heading h3{margin:5px 0 0;font-size:16px;letter-spacing:-.4px}
+.analytics-section-heading>span{font-size:8px;letter-spacing:.5px;color:#999}
+.analytics-service{padding:12px 0;border-bottom:1px solid #ededeb}
+.analytics-service>div{display:flex;align-items:center;gap:9px}
+.analytics-service-rank{font-size:9px;color:#aaa;font-weight:700}
+.analytics-service b{font-size:11px;flex:1}
+.analytics-service strong{font-size:11px}
+.analytics-service>i{display:block;height:4px;margin:9px 0 0 26px;background:#f0f0ed;border-radius:10px;overflow:hidden}
+.analytics-service>i em{display:block;height:100%;border-radius:10px;background:#292927}
+.analytics-views-chart{height:142px;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;padding:14px 9px 12px;border:1px solid #e9e9e6;border-radius:16px;background:#fff}
+.analytics-view-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+.analytics-view-track{height:108px;width:100%;display:flex;align-items:flex-end;border-radius:5px;background:#f3f3f0;overflow:hidden}
+.analytics-view-track i{display:block;width:100%;min-height:3px;border-radius:5px 5px 2px 2px;background:#777}
+.analytics-view-col small{font-size:7px;color:#999;white-space:nowrap}
+.finance-bank-head{margin:4px 0 16px}
+.finance-bank-head h2{font-size:25px;letter-spacing:-.8px}
+.finance-balance-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#171717 0%,#30302e 100%);box-shadow:0 14px 30px #00000014}
+.finance-balance-card:after{content:"";position:absolute;right:-42px;top:-65px;width:180px;height:180px;border:1px solid #ffffff12;border-radius:50%;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05;pointer-events:none}
+.finance-balance-top,.finance-balance-card>strong,.finance-balance-card>small,.finance-period-switch{position:relative;z-index:1}
+.finance-kpi-grid article{min-height:105px;align-content:space-between}
+.finance-kpi-grid article>b{font-size:22px}
+.finance-chart-card{box-shadow:0 4px 16px #00000004}
+.finance-bar-track i{background:linear-gradient(180deg,#555 0%,#222 100%)}
+.finance-transaction{gap:12px}
+.finance-transaction-icon{border:1px solid #eaeae6;background:#f7f7f4}
+@media(min-width:700px){.admin-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}.admin-stats-redesign>button{padding:15px!important}.analytics-views-chart{height:170px}.analytics-view-track{height:136px}}
+@media(max-width:420px){.admin-quick-actions{gap:6px}.admin-quick-actions>button{padding:9px 6px;gap:6px;align-items:flex-start}.quick-action-icon{width:25px;height:25px;flex-basis:25px}.admin-quick-actions b{font-size:8px}.admin-quick-actions small{font-size:7px}.admin-stats-redesign>button{padding:10px 8px!important;grid-template-columns:29px 1fr;column-gap:7px}.admin-stat-icon{width:29px;height:29px}}
