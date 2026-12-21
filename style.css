@@ -953,3 +953,50 @@ nav.bottom-dock{
   .review-photo-upload{align-items:flex-start;flex-direction:column}
   .review-photo-button{width:100%}
 }
+
+
+/* Loyalty tier editor */
+.loyalty-admin-heading{padding:4px 0 15px;border-bottom:1px solid var(--line)}
+.loyalty-admin-heading>div{max-width:620px}
+.loyalty-admin-heading small,.tier-editor-heading small,.tier-live-preview>div small{display:block;color:#888;font-size:9px;font-weight:800;letter-spacing:1.15px}
+.loyalty-admin-heading h2{margin:8px 0 5px;font-size:20px;letter-spacing:-.7px}
+.loyalty-admin-heading p{margin:0;color:#777;font-size:12px;line-height:1.65}
+.admin-form.tier-editor{display:grid;gap:17px;margin:17px 0 24px;padding:20px;border:1px solid #e6e6e6;border-radius:17px;background:#fafafa}
+.tier-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tier-editor-heading h3{margin:5px 0 0;font-size:17px;letter-spacing:-.4px}
+.tier-cancel{min-height:36px;padding:8px 13px;border:1px solid #dedede;border-radius:999px;background:#fff;font-size:9px;font-weight:800;letter-spacing:.5px}
+.tier-field{display:grid;gap:7px;min-width:0}
+.tier-field>span{font-size:11px;font-weight:800;color:#222}
+.tier-field>small{font-size:10px;font-weight:400;letter-spacing:0;color:#888;line-height:1.45}
+.tier-fields-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tier-percent-input{position:relative}
+.tier-percent-input input{padding-right:40px!important}
+.tier-percent-input>b{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:13px;color:#777}
+.tier-live-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;padding:16px;border:1px solid #e6e6e6;border-radius:13px;background:#fff}
+.tier-live-preview>div{display:grid;gap:6px;min-width:0}
+.tier-live-preview>div>b{font-size:14px;letter-spacing:.3px;overflow-wrap:anywhere}
+.tier-live-preview>strong{font-size:30px;line-height:1;letter-spacing:-1.5px}
+.tier-live-preview>strong span{font-size:16px;margin-left:2px}
+.tier-live-preview>p{grid-column:1/-1;margin:4px 0 0;color:#777;font-size:10px}
+.tier-save{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px}
+.tier-save span{font-size:17px}
+.tier-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 9px}
+.tier-list-heading h3,.tier-members-divider h3{margin:0;font-size:10px;letter-spacing:1px}
+.tier-list-heading>small{color:#888;font-size:9px;font-weight:800;letter-spacing:.7px}
+.admin-request.tier-item{padding:15px 16px;margin:9px 0;border-radius:14px}
+.tier-item.is-editing{border-color:#999;background:#fafafa}
+.tier-item-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tier-item-name{display:grid;gap:5px;min-width:0}
+.tier-item-name>b{font-size:14px;letter-spacing:.2px}
+.tier-item-name>small{font-size:10px;color:#888}
+.tier-item-discount{display:grid;justify-items:end;gap:2px;flex-shrink:0}
+.tier-item-discount>strong{font-size:21px;letter-spacing:-.7px}
+.tier-item-discount>small{font-size:8px;letter-spacing:.8px;color:#888}
+.tier-item-actions{display:flex;gap:8px;margin-top:13px;padding-top:12px;border-top:1px solid #eee}
+.tier-item-actions button{min-height:36px;padding:8px 12px;border:1px solid #e5e5e5;border-radius:999px;background:#f7f7f7;font-size:8px;font-weight:800;letter-spacing:.45px}
+.tier-item-actions .tier-delete{color:#777}
+.tier-empty{padding:19px;border:1px dashed #ddd;border-radius:13px;color:#888;font-size:11px;line-height:1.55;text-align:center}
+.tier-members-divider{display:grid;gap:5px;margin:30px 0 12px;padding-top:19px;border-top:1px solid var(--line)}
+.tier-members-divider>small{font-size:10px;color:#888}
+@media(max-width:520px){.admin-form.tier-editor{padding:16px;gap:15px}.tier-fields-grid{grid-template-columns:1fr;gap:14px}.tier-live-preview{padding:14px}.tier-editor-heading h3{font-size:16px}}
+@media(min-width:900px){.admin-form.tier-editor{max-width:720px}.tier-fields-grid{max-width:100%}.tier-item{max-width:720px}}
