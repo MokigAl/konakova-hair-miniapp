@@ -110,7 +110,7 @@ app.get("/api/public",async(req,res)=>{
  const [s,p,st,br]=await Promise.all([
   db.from("services").select("id,title,description,price_label,duration_label,photo_paths").eq("active",true).order("sort_order"),
   db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
-  db.from("stories").select("id,title,body,action_label,action_url,media_path,media_type,created_at,expires_at").eq("published",true).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}),
+  db.from("stories").select("id,title,body,action_label,action_url,folder,media_path,media_type,created_at,expires_at").eq("published",true).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("created_at",{ascending:false}),
   db.from("booking_requests").select("service")
  ]);
  if(s.error||p.error||st.error||br.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
