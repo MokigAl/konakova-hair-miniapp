@@ -1570,9 +1570,6 @@ button:not(:disabled):active{transform:scale(.985)}
 .photo-preview img{height:clamp(85px,14vw,145px)!important;aspect-ratio:1/1;object-fit:cover!important}
 .photo-preview small{font-size:8px!important;color:#555!important;padding:0 9px 10px!important}
 
- min-height:46px!important;border:1px solid #e5e5e5!important;border-radius:14px!important;background:#fff!important;
- color:#171717!important;font:600 13px Manrope,Arial,sans-serif!important;padding:0 12px!important
-}
 .confirmation-status-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 .confirmation-status-list p{display:flex;flex-direction:column;gap:5px;margin:0!important;padding:10px;border:1px solid #ededed;border-radius:13px;background:#fafafa;font-size:9px!important;line-height:1.4}
 .confirmation-status-list b{font-size:10px;color:#171717}
