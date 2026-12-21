@@ -1112,3 +1112,10 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .home-stories .section-head{padding-left:17px!important;padding-right:17px!important}
 .home-stories .stories-row{padding-left:17px!important;padding-right:17px!important;margin-left:0!important;margin-right:0!important}
 @media(max-width:350px){.home-stories{margin-left:-14px!important;margin-right:-14px!important;width:calc(100% + 28px)!important}.home-stories .section-head,.home-stories .stories-row{padding-left:14px!important;padding-right:14px!important}}
+
+
+/* STORIES — remove the divider and align labels exactly with preview edges */
+.home-stories .section-head{border:0!important;border-bottom:0!important;padding-left:17px!important;padding-right:17px!important;padding-bottom:8px!important}
+.home-stories .story-bubble>small,.home-stories .folder-front small{left:0!important;right:0!important;bottom:0!important;padding:0 10px 11px!important;text-align:left!important}
+.home-stories .stories-row{padding-left:17px!important;padding-right:17px!important}
+@media(max-width:350px){.home-stories .section-head,.home-stories .stories-row{padding-left:14px!important;padding-right:14px!important}}
