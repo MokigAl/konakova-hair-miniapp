@@ -1255,3 +1255,8 @@ nav.bottom-dock{
 .analytics-range-switch button:active{background:#222;color:#fff;border-color:#222}
 
 .selected-service-note{display:block;margin-top:6px;padding:8px 10px;border-radius:9px;background:#f2f2ef;color:#555;font-size:10px;letter-spacing:0;font-weight:600}
+
+/* Service photo picker: visible and tappable in both create and edit forms. */
+.service-photo-picker{display:grid!important;gap:8px!important;padding:13px;border:1px dashed #c9c9c9;border-radius:12px;background:#fafafa;cursor:pointer}
+.service-photo-picker input[type=file]{display:block!important;width:100%;min-height:48px!important;opacity:1!important;position:static!important;clip:auto!important;cursor:pointer}
+.service-photo-picker .selected-files{overflow-wrap:anywhere}
