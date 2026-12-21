@@ -108,7 +108,8 @@ nav button.active{background:#ececea;border-bottom:0;font-weight:800}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
 .calendar-weekdays{margin-bottom:7px}
 .calendar-weekdays span{font-size:8px;color:#999;font-weight:700;padding:7px 0}
-.calendar-grid button{aspect-ratio:1;border:1px solid transparent;background:transparent;color:#171717;font:600 11px Manrope;cursor:pointer;border-radius:2px}
+/* Rejected calendar numeral styling: condensed, monospaced or decorative digits. Keep calendar numbers in the same clean Manrope family as the rest of the interface. */
+.calendar-grid button{aspect-ratio:1;border:1px solid transparent;background:transparent;color:#171717;font-family:inherit;font-size:12px;font-weight:500;font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.2px;cursor:pointer;border-radius:2px}
 .calendar-grid button:disabled{color:#c7c7c2;text-decoration:line-through;cursor:not-allowed;background:#f0f0ed}
 .calendar-grid button.selected{background:#111;color:#fff;border-color:#111}
 .booking-calendar>.hint{display:block;margin-top:12px;line-height:1.6}
