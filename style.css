@@ -1030,3 +1030,45 @@ nav.bottom-dock{
 .finance-period-grid span{font-size:9px;line-height:1.45;color:#777}
 .admin-stats button:last-child strong{font-size:clamp(12px,3vw,17px);letter-spacing:-.3px;overflow-wrap:anywhere}
 @media(min-width:700px){.finance-period-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* Profile requests: compact, branded empty state */
+.profile-empty{
+  display:grid!important;
+  justify-items:center;
+  align-content:center;
+  gap:0;
+  min-height:0!important;
+  padding:clamp(24px,5vw,38px) clamp(18px,4vw,30px)!important;
+  margin:0!important;
+  border:1px solid #e8e8e5!important;
+  border-radius:22px!important;
+  background:linear-gradient(180deg,#fff 0%,#fafaf8 100%)!important;
+  color:#222!important;
+  text-align:center;
+}
+.profile-empty-art{
+  width:68px;height:68px;margin:0 0 19px;
+  display:grid;place-items:center;
+  border:1px solid #e8e8e4;border-radius:20px;
+  background:#f4f4f1;color:#555;
+}
+.profile-empty-art svg{
+  display:block!important;width:31px!important;height:31px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.55!important;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.profile-empty-copy{max-width:390px}
+.profile-empty-copy>b{display:block;color:#20201e;font-size:clamp(17px,4vw,20px);font-weight:650;letter-spacing:-.45px}
+.profile-empty-copy>p{margin:9px 0 20px!important;color:#858580;font-size:13px;line-height:1.55}
+.profile-empty>button{
+  width:auto!important;min-width:190px;min-height:44px!important;
+  display:inline-flex!important;align-items:center;justify-content:center;gap:12px;
+  padding:0 19px!important;border:0!important;border-radius:13px!important;
+  background:#171717!important;color:#fff!important;
+  font-size:11px!important;font-weight:650;letter-spacing:.25px;
+}
+.profile-empty>button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.profile-empty-hint{margin-top:13px;color:#a0a09a;font-size:10px;line-height:1.4}
+@media(min-width:700px){.profile-empty{max-width:900px;margin:0 auto!important;padding:38px!important}.profile-empty-copy>p{font-size:14px}}
+@media(max-width:699px){.profile-empty{border-radius:18px!important}.profile-empty-art{width:58px;height:58px;border-radius:17px;margin-bottom:16px}.profile-empty-copy>p{font-size:12px;margin-bottom:17px!important}.profile-empty>button{width:100%!important;max-width:280px}}
