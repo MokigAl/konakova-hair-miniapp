@@ -1097,3 +1097,12 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .home-stories .folder-card{
   box-shadow:none!important;
 }
+
+
+/* STORY RAIL — keep cards fully visible at the page edges */
+.home-stories{min-width:0;max-width:100%;overflow:visible}
+.home-stories .stories-row{padding-left:17px;padding-right:17px;scroll-padding-left:17px;scroll-padding-right:17px;overscroll-behavior-x:contain}
+.home-stories .story-bubble,.home-stories .folder-card{flex-shrink:0;box-shadow:none!important}
+.home-stories .story-bubble>span:after{display:none!important}
+.home-stories .folder-front:after{display:none!important}
+@media(max-width:350px){.home-stories .stories-row{padding-left:14px;padding-right:14px;scroll-padding-left:14px;scroll-padding-right:14px}}
