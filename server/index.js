@@ -75,6 +75,9 @@ async function issueInitialConfirmation(request){
 }
 function moscowDate(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));}
 function isDateKey(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;}
+function isMonthKey(value){return typeof value==="string"&&/^\d{4}-\d{2}-01$/.test(value)&&isDateKey(value);}
+async function isBookingMonthOpen(city,date){if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return false;const monthStart=date.slice(0,7)+"-01";const {data,error}=await db.from("booking_month_settings").select("is_open").eq("city",city).eq("month_start",monthStart).maybeSingle();if(error)throw error;return !!data?.is_open;}
+
 async function fetchAllRows(queryFactory,pageSize=1000,maxRows=50000){const rows=[];for(let offset=0;offset<maxRows;offset+=pageSize){const {data,error}=await queryFactory().range(offset,offset+pageSize-1);if(error)return {data:null,error};const page=data||[];rows.push(...page);if(page.length<pageSize)return {data:rows,error:null};}return {data:null,error:{message:"Превышен безопасный лимит выборки. Уточни период."}};}
 function splitTelegramText(value,maxLength=3500){const chars=Array.from(String(value||""));const chunks=[];for(let i=0;i<chars.length;i+=maxLength)chunks.push(chars.slice(i,i+maxLength).join(""));return chunks.length?chunks:[""];}
 async function notify(message,replyMarkup,photoAttachments=[]){
@@ -255,6 +258,8 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
  if([...requiredText,"comment"].some(k=>typeof p[k]==="string"&&p[k].length>(k==="comment"?2000:1500)))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  const {data:service,error:serviceError}=await db.from("services").select("id,title,price_label,base_price,discount_percent,is_free,active,is_available").eq("title",p.service.trim()).eq("active",true).eq("is_available",true).maybeSingle();
  if(serviceError||!service)return res.status(400).json({error:"Выбранная услуга больше недоступна. Обнови список услуг."});
+ const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!isDateKey(preferredDate))throw new Error("Выбери город и желаемую дату");
+ let monthOpen=false;try{monthOpen=await isBookingMonthOpen(city,preferredDate)}catch{throw new Error("Не удалось проверить доступность месяца. Попробуй позже.")}if(!monthOpen)throw new Error("Запись на выбранный месяц закрыта. Выбери другой месяц.");
  const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
  if(currentFiles.length<1)return res.status(400).json({error:"Прикрепи хотя бы одно фото текущих волос"});
  if([...currentFiles,...referenceFiles].some(f=>!isSafeRasterImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Загружай настоящее фото JPG, PNG, WEBP, HEIC или AVIF размером до 8 МБ"});
@@ -269,7 +274,6 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    }
   }
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
-  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!isDateKey(preferredDate))throw new Error("Выбери город и желаемую дату");
   const slotId=String(p.selectedSlotId||"");if(!slotId)throw new Error("Выбери свободное время");
   const {data:slot,error:slotError}=await db.from("booking_slots").select("id,city,start_at,end_at,status").eq("id",slotId).eq("city",city).eq("status","available").maybeSingle();
   if(slotError||!slot)throw new Error("Это время уже занято. Обнови календарь и выбери другой вариант.");
@@ -310,6 +314,8 @@ app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({availableDates:[]});
  const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
  if(!["Москва","Саранск"].includes(city)||!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Некорректный диапазон дат"});
+ if(from.slice(0,7)!==to.slice(0,7))return res.status(400).json({error:"Запрашивай один календарный месяц"});
+ let monthOpen=false;try{monthOpen=await isBookingMonthOpen(city,from)}catch{return res.status(500).json({error:"Не удалось проверить открытие записи на месяц"})}if(!monthOpen)return res.json({availableDates:[]});
  const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
  const [{data:slots,error:slotError},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("start_at,end_at,status").eq("city",city).gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
@@ -323,6 +329,7 @@ app.get("/api/slots",async(req,res)=>{
  if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
  if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return res.status(400).json({error:"Некорректная дата"});
  
+ let monthOpen=false;try{monthOpen=await isBookingMonthOpen(city,date)}catch{return res.status(500).json({error:"Не удалось проверить открытие записи на месяц"})}if(!monthOpen)return res.json([]);
  const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
  const [{data:slots,error},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("id,city,start_at,end_at").eq("city",city).eq("status","available").gte("start_at",start.toISOString()).lt("start_at",end.toISOString()).order("start_at"),
@@ -331,6 +338,8 @@ app.get("/api/slots",async(req,res)=>{
  if(error||appointmentError)return res.status(500).json({error:"Не удалось загрузить время"});
  res.json((slots||[]).filter(s=>!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>new Date(s.start_at))));
 });
+app.get("/api/admin/booking-month",auth,admin,async(req,res)=>{const city=String(req.query.city||""),month=String(req.query.month||"");if(!["Москва","Саранск"].includes(city)||!isMonthKey(month))return res.status(400).json({error:"Укажи корректный город и месяц"});const {data,error}=await db.from("booking_month_settings").select("city,month_start,is_open,updated_at").eq("city",city).eq("month_start",month).maybeSingle();if(error)return res.status(500).json({error:"Не удалось загрузить настройку месяца"});res.json(data||{city,month_start:month,is_open:false});});
+app.put("/api/admin/booking-month",auth,admin,async(req,res)=>{const p=req.body||{},city=String(p.city||""),month=String(p.month||""),isOpen=p.isOpen;if(!["Москва","Саранск"].includes(city)||!isMonthKey(month)||typeof isOpen!=="boolean")return res.status(400).json({error:"Укажи корректный город, месяц и состояние записи"});const {data,error}=await db.from("booking_month_settings").upsert({city,month_start:month,is_open:isOpen,updated_by:String(req.tgUser.id),updated_at:new Date().toISOString()},{onConflict:"city,month_start"}).select("city,month_start,is_open,updated_at").single();if(error)return res.status(500).json({error:"Не удалось сохранить состояние записи"});res.json(data);});
 app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/slots",auth,admin,async(req,res)=>{
  const {city,date,startTime,endTime}=req.body||{};
