@@ -1491,3 +1491,16 @@ nav.bottom-dock .dock-item.active:after{border-radius:inherit!important}
 .review-admin-photos{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .review-admin-photos img{width:88px;height:88px;object-fit:cover;border-radius:14px}
 @media(max-width:420px){.rating-stars{gap:6px!important}.rating-stars button{height:44px!important;padding:9px!important;border-radius:14px!important}.review-photo-upload{align-items:flex-start;flex-direction:column}}
+
+
+/* Booking confirmations and financial overview */
+.confirmation-status-list{display:grid;gap:4px;margin:12px 0;padding:11px 12px;background:#f1f1ee;border:1px solid #deded9}
+.confirmation-status-list p{margin:0!important;font-size:10px!important;line-height:1.55;color:#555}
+.confirmation-status-list b{color:#111}
+.finance-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 22px}
+.finance-period-grid article{min-width:0;display:grid;gap:7px;padding:14px 12px;background:#f1f1ee;border:1px solid #deded9}
+.finance-period-grid small{font-size:8px;font-weight:800;letter-spacing:1px;color:#777}
+.finance-period-grid strong{font-size:clamp(16px,4.2vw,22px);line-height:1.1;letter-spacing:-.7px;overflow-wrap:anywhere}
+.finance-period-grid span{font-size:9px;line-height:1.45;color:#777}
+.admin-stats button:last-child strong{font-size:clamp(12px,3vw,17px);letter-spacing:-.3px;overflow-wrap:anywhere}
+@media(min-width:700px){.finance-period-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
