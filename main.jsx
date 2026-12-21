@@ -68,8 +68,12 @@ function App(){
     
     if(m.admin){setTab("admin");await refreshAdmin();}
     const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);const seen=await jsonFetch("/api/my-story-views").catch(()=>[]);setViewedStories(seen);
-   }catch(e){}
-  }catch(e){}
+   }catch(e){
+    flash("Не удалось загрузить профиль. Попробуй открыть приложение заново.");
+   }
+  }catch(e){
+   flash("Не удалось загрузить данные. Проверь подключение к интернету и обнови приложение.");
+  }
  }
  useEffect(()=>{load()},[]);
  function markStorySeen(story){
