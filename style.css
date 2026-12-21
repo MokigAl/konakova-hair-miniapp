@@ -1017,3 +1017,16 @@ nav.bottom-dock{
 .review-stars svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .review-stars svg.filled{fill:currentColor}
 .tier-save-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Booking confirmation and finance dashboard */
+.confirmation-status-list{display:grid;gap:4px;margin:12px 0;padding:11px 12px;background:#f1f1ee;border:1px solid #deded9}
+.confirmation-status-list p{margin:0!important;font-size:10px!important;line-height:1.55;color:#555}
+.confirmation-status-list b{color:#111}
+.finance-period-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 22px}
+.finance-period-grid article{min-width:0;display:grid;gap:7px;padding:14px 12px;background:#f1f1ee;border:1px solid #deded9}
+.finance-period-grid small{font-size:8px;font-weight:800;letter-spacing:1px;color:#777}
+.finance-period-grid strong{font-size:clamp(16px,4.2vw,22px);line-height:1.1;letter-spacing:-.7px;overflow-wrap:anywhere}
+.finance-period-grid span{font-size:9px;line-height:1.45;color:#777}
+.admin-stats button:last-child strong{font-size:clamp(12px,3vw,17px);letter-spacing:-.3px;overflow-wrap:anywhere}
+@media(min-width:700px){.finance-period-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
