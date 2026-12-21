@@ -277,7 +277,7 @@ app.get("/api/availability",async(req,res)=>{
   db.from("booking_open_months").select("month_start").eq("city",city).eq("opened",true).gte("month_start",from.slice(0,7)+"-01").lte("month_start",to.slice(0,7)+"-01")
  ]);
  if(slotError||blockError||appointmentError||monthError)return res.status(500).json({error:"Не удалось загрузить доступные даты"});
- const valid=(slots||[]).filter(s=>s.status==="available"&&!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))&&!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+3600000))>new Date(s.start_at))));
+ const valid=(slots||[]).filter(s=>s.status==="available"&&!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))&&!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+3600000))>new Date(s.start_at)));
  const available=new Set(valid.map(x=>moscowDate(new Date(x.start_at))));
  const occupiedSlots=new Set((slots||[]).filter(s=>s.status==="booked").map(x=>moscowDate(new Date(x.start_at))));
  const busyDates=[],cursor=new Date(from+"T00:00:00Z"),last=new Date(to+"T00:00:00Z");
