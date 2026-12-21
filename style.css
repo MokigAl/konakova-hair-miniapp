@@ -2354,3 +2354,16 @@ nav.bottom-dock{
  .admin-page .admin-calendar .availability-template-item .actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .admin-page .admin-calendar .two{grid-template-columns:minmax(0,1fr)!important}
 }
+
+/* Month-level booking access in the master calendar. */
+.admin-calendar .booking-month-control{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 16px;padding:13px 14px;border:1px solid #e5e5e5;border-radius:17px;background:#fff}
+.admin-calendar .booking-month-copy{display:flex;align-items:center;gap:11px;min-width:0}
+.admin-calendar .booking-month-indicator{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:#a2a2a2}
+.admin-calendar .booking-month-control.is-open .booking-month-indicator{background:#31845b;box-shadow:0 0 0 4px #31845b18}
+.admin-calendar .booking-month-copy>div{display:grid;gap:4px;min-width:0}
+.admin-calendar .booking-month-copy b{font-size:10px;letter-spacing:.65px;color:#242424}
+.admin-calendar .booking-month-copy small{font-size:10px;line-height:1.45;color:#858585}
+.admin-calendar .booking-month-control>button{flex:0 0 auto;min-height:36px;padding:0 13px;border:1px solid #222;border-radius:999px;background:#202020;color:#fff;font-size:9px;font-weight:800;letter-spacing:.35px}
+.admin-calendar .booking-month-control.is-open>button{background:#fff;color:#222;border-color:#dedede}
+.admin-calendar .booking-month-control>button:disabled{opacity:.55}
+@media(max-width:520px){.admin-calendar .booking-month-control{align-items:flex-start;flex-direction:column;gap:11px;padding:12px}.admin-calendar .booking-month-control>button{width:100%;min-height:38px}}
