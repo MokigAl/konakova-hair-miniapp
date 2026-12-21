@@ -369,7 +369,7 @@ app.post("/api/analytics/view",auth,async(req,res)=>{
  res.json({ok:true});
 });
 app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
- const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
+ const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
  const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
   db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).order("viewed_on",{ascending:true}),
   db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString())
@@ -383,7 +383,7 @@ app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  res.json({from,to,views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
 });
 app.get("/api/admin/finance",auth,admin,async(req,res)=>{
- const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});
+ const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});
  const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
  if(error)return res.status(500).json({error:"Не удалось загрузить финансовую статистику"});
  const toDate=s=>new Date(s+"T00:00:00Z");
