@@ -1078,3 +1078,22 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
   overflow-wrap:break-word;
   writing-mode:horizontal-tb;
 }
+
+/* STORY RAIL FIX — prevent edge clipping and remove preview shadows */
+.home-stories .stories-row{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  margin:0;
+  padding:12px 1px 22px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  box-sizing:border-box;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.home-stories .stories-row::-webkit-scrollbar{display:none}
+.home-stories .story-bubble,
+.home-stories .folder-card{
+  box-shadow:none!important;
+}
