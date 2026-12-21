@@ -1260,3 +1260,5 @@ nav.bottom-dock{
 .service-photo-picker{display:grid!important;gap:8px!important;padding:13px;border:1px dashed #c9c9c9;border-radius:12px;background:#fafafa;cursor:pointer}
 .service-photo-picker input[type=file]{display:block!important;width:100%;min-height:48px!important;opacity:1!important;position:static!important;clip:auto!important;cursor:pointer}
 .service-photo-picker .selected-files{overflow-wrap:anywhere}
+
+.month-opening-panel{margin:14px 0;padding:16px;border:1px solid #e8e8e8;border-radius:16px;background:#fff}.month-opening-panel .actions{display:flex;gap:8px;flex-wrap:wrap}.month-opening-panel .actions button{flex:1;min-width:140px}
