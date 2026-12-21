@@ -2254,3 +2254,28 @@ nav.bottom-dock{
 .booking-city-date>span{font-size:12px;color:#555;line-height:1.45}
 .admin-calendar>.section-head:first-child{margin-bottom:2px}
 @media(max-width:520px){.admin-city-context{grid-template-columns:1fr;padding:14px;gap:12px}.admin-city-context .admin-city-picker{grid-template-columns:1fr}.admin-date-context{align-items:flex-start;flex-direction:column}.booking-city-date{align-items:flex-start;flex-direction:column;gap:6px}}
+
+
+/* Rounded master calendar surfaces and controls */
+.admin-calendar,
+.admin-calendar .admin-city-context,
+.admin-calendar .calendar-head,
+.admin-calendar .calendar-grid,
+.admin-calendar .admin-date-editor,
+.admin-calendar .availability-template-panel,
+.admin-calendar .admin-form,
+.admin-calendar .availability-item,
+.admin-calendar .availability-template-item,
+.admin-calendar .empty{
+  border-radius:22px!important;
+}
+.admin-calendar{padding:clamp(14px,2.4vw,22px)!important;border:1px solid #e8e8e8!important;border-radius:26px!important;background:#fafafa!important;overflow:hidden!important}
+.admin-calendar .admin-availability-grid{gap:7px!important}
+.admin-calendar .admin-availability-grid button{border-radius:14px!important}
+.admin-calendar .admin-availability-month button{border-radius:999px!important}
+.admin-calendar .admin-date-editor{padding:16px!important;background:#f1f1ee!important;border:1px solid #deded9!important}
+.admin-calendar .availability-template-panel{margin:18px 0 0!important;padding:16px!important;background:#fff!important;border:1px solid #e5e5e5!important}
+.admin-calendar .admin-form{padding:15px!important;background:#fff!important;border:1px solid #e7e7e7!important}
+.admin-calendar input,.admin-calendar select,.admin-calendar .admin-form button,.admin-calendar .availability-template-panel button,.admin-calendar .availability-item button{border-radius:999px!important}
+.admin-calendar .availability-item{padding:14px!important;border:1px solid #e7e7e7!important;background:#fff!important}
+@media(max-width:520px){.admin-calendar{padding:12px!important;border-radius:22px!important}.admin-calendar .admin-date-editor,.admin-calendar .availability-template-panel{padding:12px!important;border-radius:18px!important}}
