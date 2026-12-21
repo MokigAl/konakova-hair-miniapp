@@ -172,7 +172,7 @@ app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
 app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
- if(!p.name?.trim()||!p.phone?.trim()||!(p.telegramUsername||req.tgUser.username||"").trim()||!p.service?.trim()||!p.history?.trim()||!p.henna||!p.toners||!p.procedures?.trim()||!p.darkened||!p.condition||!p.desired?.trim()||!p.contactTime?.trim()||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
+ if(!p.name?.trim()||!p.phone?.trim()||!p.service?.trim()||!p.history?.trim()||!p.henna||!p.toners||!p.procedures?.trim()||!p.darkened||!p.condition||!p.desired?.trim()||!p.contactTime?.trim()||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
  if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
  if(currentFiles.length<1)return res.status(400).json({error:"Прикрепи хотя бы одно фото текущих волос"});
