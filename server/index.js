@@ -487,8 +487,8 @@ app.post("/api/admin/services",auth,admin,async(req,res)=>{
  if(!Number.isFinite(discount)||discount<0||discount>100)return res.status(400).json({error:"Скидка должна быть от 0 до 100%"});
  if(discount>0&&(!price||price<=0))return res.status(400).json({error:"Для скидки укажи точную цену"});
  if(promo_start_at&&promo_end_at&&new Date(promo_start_at)>new Date(promo_end_at))return res.status(400).json({error:"Дата окончания акции раньше даты начала"});
- const {error}=await db.from("services").insert({title:title.trim(),description,price_label,is_free:!!is_free,base_price:price,discount_percent:is_free?0:discount,promo_label,promo_start_at:promo_start_at||null,promo_end_at:promo_end_at||null,duration_label,active:true,photo_paths:[]});
- if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+ const {data,error}=await db.from("services").insert({title:title.trim(),description,price_label,is_free:!!is_free,base_price:price,discount_percent:is_free?0:discount,promo_label,promo_start_at:promo_start_at||null,promo_end_at:promo_end_at||null,duration_label,active:true,photo_paths:[]}).select("id").single();
+ if(error)return res.status(500).json({error:error.message});res.json({ok:true,id:data.id});
 });
 app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
  const allowed={};
@@ -557,7 +557,9 @@ app.delete("/api/admin/stories/:id",auth,admin,async(req,res)=>{
 app.post("/api/admin/services/:id/photos",auth,admin,upload.array("photos",10),async(req,res)=>{
  const {data:service,error:readError}=await db.from("services").select("photo_paths").eq("id",req.params.id).maybeSingle();if(readError||!service)return res.status(404).json({error:"Услуга не найдена"});
  const files=req.files||[];if(!files.length)return res.status(400).json({error:"Выбери фотографии"});
- if(files.some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Для услуг можно загружать только фото"});
+ if(files.length>10)return res.status(400).json({error:"Можно загрузить не более 10 фотографий за раз"});
+ if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.mimetype)))return res.status(400).json({error:"Поддерживаются только JPG, PNG и WEBP"});
+ if(files.some(f=>f.size>8*1024*1024))return res.status(400).json({error:"Размер каждого фото не должен превышать 8 МБ"});
  const paths=[];try{for(const f of files){const path="services/"+req.params.id+"/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить одно из фото");paths.push(path);}
  const {error}=await db.from("services").update({photo_paths:[...(service.photo_paths||[]),...paths]}).eq("id",req.params.id);if(error)throw error;res.json({ok:true,added:paths.length});
  }catch(e){if(paths.length)await db.storage.from("public-media").remove(paths);res.status(500).json({error:e.message||"Ошибка сохранения фото"});}
