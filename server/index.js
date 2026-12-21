@@ -347,7 +347,7 @@ app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
 });
 app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  const allowed=["new","reviewing","accepted","rejected","completed","cancelled"];if(!allowed.includes(req.body.status))return res.status(400).json({error:"Некорректный статус"});
- const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date,slot_id").eq("id",req.params.id).maybeSingle();
+ const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date,slot_id,scheduled_at").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
  const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};if(!["accepted","completed"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
