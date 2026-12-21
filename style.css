@@ -1751,3 +1751,122 @@ nav button.active,.dock-item.active{border-radius:999px!important;background:#11
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .service-card:hover,.availability-item:hover,.client-visit:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.055)!important}
 }
+
+
+/* Consistent spacing rhythm, clearer hierarchy and richer motion */
+:root{
+ --space-1:6px;--space-2:10px;--space-3:14px;--space-4:18px;
+ --space-5:24px;--space-6:30px;--space-7:38px;
+}
+.app main{display:flex;flex-direction:column;gap:var(--space-6)}
+.app main>section,.app main>article{margin-top:0;margin-bottom:0}
+.page-title{margin:0 0 var(--space-2);padding:var(--space-5) 0 var(--space-4)}
+.section-head{margin:var(--space-5) 0 var(--space-3);padding:0 0 var(--space-2);min-height:26px}
+.section-head:first-child{margin-top:0}
+.section-head+*,.section-head+form,.section-head+.service-list{margin-top:var(--space-3)}
+.hero{margin:var(--space-2) 0 var(--space-5);border-radius:26px;overflow:hidden}
+.home-stories{padding-top:var(--space-3)}
+.about-intro{margin:var(--space-4) 0!important;padding:var(--space-5) 0!important}
+.service-list{display:grid;gap:var(--space-2)}
+.service-card{margin:0 0 var(--space-3)!important;display:flex;flex-direction:column;gap:var(--space-3)}
+.service-card .section-head{margin:0 0 var(--space-1)}
+.service-card h2,.service-card p{margin:0}
+.service-card>.line{align-self:flex-start;margin-top:var(--space-2)}
+.bk{gap:var(--space-5)!important}
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:var(--space-5) 0 var(--space-4)!important;padding:0 2px}
+.bk-top h1{margin:0!important;line-height:1.15}
+.bk-top>span{flex:0 0 auto;padding:7px 11px;border:1px solid #e8e8e8;border-radius:999px;background:#f7f7f7}
+.bk-bar{display:flex;gap:8px;margin:0 0 var(--space-6)!important;padding:0 2px 3px}
+.bk-bar button{height:5px;border-radius:999px!important;flex:1;background:#e8e8e8!important;transition:background .25s ease,transform .25s ease}
+.bk-bar button.on{background:#111!important}
+.booking{gap:var(--space-5)!important}
+.booking>label,.booking>fieldset,.booking>section{margin:0!important}
+.booking label{gap:9px}
+.booking-calendar{margin-top:var(--space-2)!important}
+.booking-time-section{padding:17px;border:1px solid #e8e8e8;border-radius:20px;background:#fafafa}
+.booking-section-title{margin-bottom:var(--space-3)}
+.bk-nav{display:flex;gap:10px;margin-top:var(--space-5)!important;padding-top:var(--space-4);border-top:1px solid #ededed}
+.bk-nav button{min-height:49px}
+.profile-page,.loyalty-page{gap:var(--space-5)!important}
+.profile-page>.page-title,.loyalty-page>.page-title{margin-bottom:0}
+.profile-identity{margin:0!important;padding:20px}
+.profile-menu-section,.profile-requests{margin:0!important}
+.profile-section-heading{padding:17px 18px}
+.client-request-filters{padding:14px 15px}
+.profile-requests>.client-request-status{margin:10px 14px!important}
+.client-history{margin-top:var(--space-4)!important}
+.admin-page-title{margin-bottom:var(--space-3)!important;padding-bottom:var(--space-4)!important}
+.admin-overview{margin-bottom:var(--space-4)!important}
+.admin-tabs{gap:10px!important;padding:0 0 var(--space-5)!important;margin:0 0 var(--space-2)!important}
+.admin-current-section{margin:var(--space-3) 0 var(--space-4)!important;padding:16px 2px!important}
+.admin-current-section+*{margin-top:var(--space-3)}
+.admin-request-tools,.booking-workspace-tools{margin:var(--space-3) 0 var(--space-5)!important}
+.admin-request,.history-card{margin:0 0 var(--space-3)!important}
+.admin-form{gap:var(--space-3)!important;margin:0 0 var(--space-4)!important}
+.admin-form h2,.admin-form h3{margin:0 0 var(--space-1)}
+.admin-form label{gap:9px}
+.admin-calendar,.admin-bookings,.admin-reviews,.admin-finance,.admin-analytics{display:flex;flex-direction:column;gap:var(--space-4)}
+.admin-calendar .section-head,.admin-bookings .section-head,.admin-reviews .section-head{margin:var(--space-3) 0 var(--space-2)}
+.admin-calendar .schedule-box,.admin-calendar .booking-calendar{margin:0!important}
+.admin-calendar .availability-item{margin:0!important}
+.admin-finance .finance-section-title,.admin-analytics .analytics-section-heading{margin:var(--space-4) 0 var(--space-2)!important}
+.admin-finance .period-custom-controls,.admin-analytics .period-custom-controls{margin:0!important}
+.admin-finance .finance-balance-card{border-radius:22px!important}
+.admin-finance .finance-kpi-grid,.admin-analytics .analytics-overview-grid{gap:10px!important}
+.admin-finance .finance-transaction{border-radius:16px!important;margin:0!important}
+.admin-reviews .rating-summary{margin:0 0 var(--space-2)!important}
+.admin-reviews .admin-request{margin:0!important}
+.story-folder-manager{margin-bottom:var(--space-4)!important}
+.story-folder-list{display:grid;gap:10px}
+.story-folder-card{border-radius:17px!important}
+.loyalty-admin-heading{margin-bottom:var(--space-3)}
+.tier-list-heading,.tier-members-divider{margin:var(--space-5) 0 var(--space-3)!important;padding-top:var(--space-4);border-top:1px solid #e9e9e9}
+.tier-item{margin:0 0 var(--space-3)!important}
+.broadcast-workspace{gap:var(--space-4)!important}
+.broadcast-scenarios,.broadcast-editor,.broadcast-preview-wrap{border-radius:20px!important}
+.broadcast-send-button{margin-top:var(--space-4)!important;border-radius:999px!important;min-height:50px}
+.empty{margin:var(--space-3) 0!important;padding:22px!important;border-radius:18px!important;line-height:1.65}
+.toast{animation:toastEnter .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastEnter{from{opacity:0;transform:translate(-50%,12px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes softCardEnter{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes subtlePulse{0%,100%{box-shadow:0 0 0 0 rgba(17,17,17,0)}50%{box-shadow:0 0 0 4px rgba(17,17,17,.045)}}
+@media(prefers-reduced-motion:no-preference){
+ .admin-tabs button,.admin-stats button,.service-card,.profile-menu-item,.client-request-status,
+ .admin-request,.history-card,.availability-item,.story-folder-card,.tier-item,.finance-transaction{
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .22s ease,background .22s ease!important
+ }
+ .admin-tabs button:hover,.admin-stats button:hover,.profile-menu-item:hover,.story-folder-card:hover,.tier-item:hover{
+  transform:translateY(-2px);border-color:#cfcfcf!important;box-shadow:0 9px 24px rgba(0,0,0,.055)!important
+ }
+ .service-card:hover,.admin-request:hover,.history-card:hover,.availability-item:hover,.finance-transaction:hover{
+  transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.06)!important
+ }
+ .admin-tabs button.chosen:hover,.admin-stats button.stat-active:hover{background:#111!important;color:#fff!important}
+ .booking-time-grid button,.calendar-grid button,.bk-nav button,.actions button,.request-admin-actions button,
+ .admin-request-tools input,.admin-request-tools select,.booking-workspace-tools input,.booking-workspace-tools select{
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease!important
+ }
+ .booking-time-grid button:hover,.calendar-grid button:not(:disabled):hover,.actions button:hover,.request-admin-actions button:hover{
+  transform:translateY(-1px);border-color:#aaa!important
+ }
+ .black:hover,.bk-nav button.next:hover,.broadcast-send-button:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(0,0,0,.12)!important}
+ .bk-bar button.on{animation:subtlePulse 1.8s ease-in-out infinite}
+ .admin-request,.history-card,.service-card{animation:softCardEnter .28s ease both}
+}
+@media(max-width:520px){
+ .app main{gap:var(--space-5)}
+ .page-title{padding:var(--space-4) 0 var(--space-3)}
+ .section-head{margin:var(--space-4) 0 var(--space-2)}
+ .bk-top{margin:var(--space-4) 0 var(--space-4)!important}
+ .bk-bar{margin-bottom:var(--space-5)!important}
+ .booking{gap:var(--space-4)!important}
+ .booking-time-section{padding:14px}
+ .admin-calendar,.admin-bookings,.admin-reviews,.admin-finance,.admin-analytics{gap:var(--space-3)}
+ .admin-tabs{gap:8px!important}
+ .admin-tabs button{min-height:65px}
+ .admin-form{padding:15px!important}
+ .broadcast-workspace{gap:var(--space-3)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .bk-bar button.on{animation:none!important}
+}
