@@ -70,6 +70,19 @@ async function notify(message,replyMarkup,photoAttachments=[]){
  if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
  await Promise.all(chats.map(async chat=>{
   try{
+   const sendMessage=async(text,html=true)=>{
+    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,...(html?{parse_mode:"HTML"}:{}),...(replyMarkup?{reply_markup:replyMarkup}:{})})});
+    const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+    return {ok:response.ok&&result.ok,result,status:response.status};
+   };
+   // Deliver the request details before photos so attachments cannot appear without the request itself.
+   let sent=await sendMessage(message,true);
+   if(!sent.ok){
+    console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
+    const plain=String(message).replace(/<\\/(?:b|i|a|code|pre)>/gi,"").replace(/<(?:b|i|a|code|pre)(?:\\s[^>]*)?>/gi,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+    sent=await sendMessage(plain,false);
+    if(!sent.ok)console.error("Telegram plain-text notification failed:",sent.status,sent.result.description||"unknown error");
+   }
    for(const item of photoAttachments){
     let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
     let photoResult=await photoResponse.json().catch(()=>({ok:false}));
@@ -79,8 +92,6 @@ async function notify(message,replyMarkup,photoAttachments=[]){
     }
     if(!photoResponse.ok||!photoResult.ok)console.error("Telegram photo delivery failed:",photoResponse.status,photoResult.description||item.label);
    }
-   const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:message,parse_mode:"HTML",...(replyMarkup?{reply_markup:replyMarkup}:{})})});
-   if(!response.ok)console.error("Telegram notification failed for one admin:",response.status);
   }catch(e){console.error("Telegram notification failed",e.message)}
  }));
 }
