@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{font-family:Manrope,Arial,sans-serif;color:#111;background:#fff;font-synthesis:none;--ink:#111;--muted:#777;--line:#e8e8e8;--soft:#f6f6f6;--soft2:#f0f0f0;--radius:16px;--pill:999px;color-scheme:light}
 *{box-sizing:border-box}
 html,body,#root{min-height:100%;margin:0;background:#fff}
@@ -266,3 +266,47 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 @media(prefers-reduced-motion:reduce){
  .story-viewer,.story-frame{animation:none!important}
 }
+
+
+/* Editorial story typography, refined media entrance and smooth progress */
+.story-copy{left:22px;right:22px;bottom:calc(38px + var(--story-bottom));max-width:620px;margin:0 auto;padding:18px 18px 16px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:linear-gradient(145deg,rgba(12,12,12,.48),rgba(12,12,12,.16));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-shadow:none;animation:storyTextIn .42s cubic-bezier(.2,.75,.25,1) both}
+.story-copy h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(27px,7vw,38px);font-weight:600;letter-spacing:-.35px;line-height:1.04;margin:0 0 9px}
+.story-copy p{font-family:"DM Sans",Arial,sans-serif;font-size:14px;font-weight:500;line-height:1.55;letter-spacing:.02px;max-width:100%;color:rgba(255,255,255,.94)}
+.story-progress{height:4px;gap:4px}
+.story-progress>span{height:4px;background:rgba(255,255,255,.34);border-radius:99px;overflow:hidden}
+.story-progress i{width:100%;height:100%;transform:scaleX(0);transform-origin:left center;transition:transform .12s linear;will-change:transform;border-radius:99px;background:#fff;box-shadow:0 0 7px rgba(255,255,255,.38)}
+.story-media-enter{animation:storyMediaIn .42s cubic-bezier(.2,.7,.25,1) both}
+.story-frame.held .story-progress i{transition:none}
+.story-close{transition:background .18s ease,transform .18s ease,border-color .18s ease}
+.story-close:active{transform:scale(.92);background:rgba(255,255,255,.2)}
+@keyframes storyTextIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes storyMediaIn{from{opacity:.55;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
+
+/* Premium monochrome client loyalty card */
+.loyalty-card{position:relative;isolation:isolate;min-height:278px;padding:22px 23px 20px;margin:20px 0 17px;border:1px solid #343434;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 92% 8%,rgba(255,255,255,.16),transparent 36%),linear-gradient(135deg,#252525 0%,#090909 58%,#171717 100%);box-shadow:0 16px 38px rgba(0,0,0,.13);color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.loyalty-card:before{content:"";position:absolute;z-index:-1;width:210px;height:210px;right:-84px;bottom:-112px;border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.025),0 0 0 38px rgba(255,255,255,.02)}
+.loyalty-card-top{display:flex;align-items:center;gap:11px}
+.loyalty-brand-mark{width:38px;height:28px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.34);border-radius:8px}
+.loyalty-brand-mark svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.loyalty-card-top>div{display:grid;gap:3px}
+.loyalty-card-top small{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#fff}
+.loyalty-card-caption{font-size:7px;letter-spacing:1.4px;color:#aaa}
+.loyalty-chip{margin-left:auto;padding:6px 9px;border:1px solid rgba(255,255,255,.24);border-radius:99px;color:#cfcfcf;font-size:7px;font-weight:800;letter-spacing:1.5px}
+.loyalty-card-middle{position:relative;margin:23px 0 19px}
+.loyalty-card .tier{font-size:10px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#d1d1d1}
+.loyalty-card .discount{font-family:"Playfair Display",Georgia,serif;font-size:clamp(64px,17vw,82px);font-weight:500;line-height:.98;letter-spacing:-3px;margin-top:3px}
+.loyalty-card .discount sup{font-family:"DM Sans",Arial,sans-serif;font-size:23px;vertical-align:top;letter-spacing:0;margin-left:3px}
+.loyalty-discount-label{display:block;margin-top:5px;font-size:8px;letter-spacing:1.7px;color:#aaa}
+.loyalty-card-bottom{display:flex;align-items:end;justify-content:space-between;gap:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.2)}
+.loyalty-card-bottom>div{display:grid;gap:5px}
+.loyalty-card-bottom small{font-size:7px;letter-spacing:1.3px;color:#999}
+.loyalty-card-bottom b{font-size:11px;font-weight:600;letter-spacing:.6px;color:#f5f5f5}
+.loyalty-id{font-size:11px;letter-spacing:.6px;color:#f5f5f5;margin:0}
+.client-history{margin-top:27px}
+.client-history>.section-head{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.client-visit{padding:17px 0}
+.client-visit-top b{font-size:13px;font-weight:700}
+.client-visit-top small{font-size:10px;color:#777;white-space:nowrap}
+.client-visit p{font-size:11px;line-height:1.55;color:#666;margin:8px 0 0}
+@media(max-width:390px){.story-copy{left:14px;right:14px;padding:15px 15px 14px}.story-copy h2{font-size:27px}.story-copy p{font-size:13px}.loyalty-card{padding:19px;min-height:260px}}
+@media(prefers-reduced-motion:reduce){.story-copy,.story-media-enter{animation:none!important}.story-progress i{transition:none!important}}
