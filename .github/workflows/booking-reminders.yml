@@ -10,12 +10,12 @@ jobs:
     steps:
       - name: Trigger reminder delivery
         env:
-          APP_URL: ${{ secrets.APP_URL }}
+          APP_URL: https://konakova-hair-miniapp.onrender.com
           REMINDER_CRON_SECRET: ${{ secrets.REMINDER_CRON_SECRET }}
         run: |
           set -euo pipefail
           if [ -z "$APP_URL" ] || [ -z "$REMINDER_CRON_SECRET" ]; then
-            echo "Set APP_URL and REMINDER_CRON_SECRET in repository Actions secrets."
+            echo "Set REMINDER_CRON_SECRET in repository Actions secrets."
             exit 1
           fi
           stamp="$(date +%s)"
