@@ -364,7 +364,7 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(request.status!==req.body.status){
   const messages={
    reviewing:`Заявка №${formatRequestNumber(req.params.id)} взята мастером в работу. Скоро вернёмся с ответом.`,
-   accepted:` Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`,
+   accepted:`Заявка №${formatRequestNumber(req.params.id)} принята! Ваша запись подтверждена на ${request.scheduled_at?new Date(request.scheduled_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"})+" МСК":"выбранное время"}.`,
    rejected:`Заявка №${formatRequestNumber(req.params.id)} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`,
    completed:`Спасибо за визит в KONAKOVA HAIR! Ваша запись отмечена как завершённая. Будем рады видеть вас снова.`,
    cancelled:`Запись №${formatRequestNumber(req.params.id)} отменена мастером. Пожалуйста, свяжитесь с мастером, чтобы обсудить новую дату.`
