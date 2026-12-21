@@ -156,7 +156,7 @@ function App(){
    const booking=requests.find(x=>String(x.id)===String(id));
    const entered=window.prompt("Сколько клиент фактически оплатил? Укажи сумму в рублях.",booking?.amount_paid!==null&&booking?.amount_paid!==undefined?String(booking.amount_paid):"");
    if(entered===null)return;
-   const amountPaid=Number(String(entered).replace(/\\s/g,"").replace(",","."));
+   const amountPaid=Number(String(entered).replace(/\s/g,"").replace(",","."));
    if(!Number.isFinite(amountPaid)||amountPaid<0||amountPaid>100000000)return flash("Укажи корректную сумму в рублях");
    payload.amountPaid=amountPaid;
   }
