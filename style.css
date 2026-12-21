@@ -1224,3 +1224,24 @@ nav.bottom-dock{
 .admin-tabs>button.chosen .admin-tab-arrow{color:#242421!important}
 .admin-tabs>button:focus-visible{outline:2px solid #777;outline-offset:2px}
 @media(max-width:699px){.admin-stats-redesign{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.admin-stats-redesign>div{min-height:78px;padding:11px!important;grid-template-columns:30px minmax(0,1fr);column-gap:8px}.admin-stats-redesign>div .admin-stat-icon{width:30px;height:30px}.admin-stats-redesign>div>strong{font-size:20px!important}.admin-stats-redesign>div>span:last-child{font-size:9px!important}.admin-tabs>button{min-height:68px;padding:12px!important}.admin-tab-copy b{font-size:10px!important}.admin-tab-copy small{font-size:8px!important}}
+
+/* Refined controls */
+.booking .phone-field input{font-variant-numeric:tabular-nums;letter-spacing:.35px}
+.admin-calendar .consent input[type=checkbox],.admin-form .service-free-toggle input[type=checkbox],.booking .consent input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;padding:0!important;margin:1px 9px 0 0!important;flex:0 0 18px!important;border:0!important;border-radius:4px!important;accent-color:#171717;transform:none!important;box-shadow:none!important}
+.admin-calendar .consent{display:flex!important;align-items:center!important;gap:0!important;padding:8px 0}
+.finance-bank-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#f0f0ed;color:#333}
+.finance-bank-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.period-custom-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:13px;margin:12px 0 20px;border:1px solid #e9e9e5;border-radius:15px;background:#fafaf8}
+.period-custom-controls label{display:grid;gap:6px;color:#888;font-size:8px;letter-spacing:.7px;font-weight:700}
+.period-custom-controls input{width:100%;min-width:0;min-height:40px;padding:8px;border:1px solid #e3e3df;border-radius:9px;background:#fff;color:#222;font:12px inherit}
+.period-custom-controls button{grid-column:1/-1;min-height:42px;border:0;border-radius:10px;background:#171717;color:#fff;font-size:10px;font-weight:700}
+.price-mode-picker{display:grid;gap:9px;padding:12px;border:1px solid #e8e8e4;border-radius:13px;background:#fafaf8}
+.price-mode-picker>span{font-size:8px;letter-spacing:.8px;color:#777;font-weight:800}
+.price-mode-picker>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.price-mode-picker>div button{min-height:38px;border:1px solid #e2e2de;border-radius:9px;background:#fff;color:#555;font-size:11px;font-weight:700}
+.price-mode-picker>div button.active{border-color:#222;background:#222;color:#fff}
+.price-mode-picker label{display:grid;gap:6px}
+.selected-files{display:block;color:#777;font-size:9px;line-height:1.4;letter-spacing:0;font-weight:500;overflow-wrap:anywhere}
+.admin-form input[type=file],.upload-label input[type=file]{display:block!important;width:100%;min-height:48px!important;padding:10px!important;opacity:1!important;position:static!important;clip:auto!important;cursor:pointer}
+@media(max-width:420px){.period-custom-controls{gap:7px;padding:10px}.period-custom-controls input{font-size:11px}.price-mode-picker{padding:10px}}
+@media(prefers-reduced-motion:no-preference){.admin-tabs>button,.admin-request,.service-card,.finance-kpi-grid article,.availability-item,.admin-form button{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}.admin-tabs>button:active,.admin-form button:active{transform:scale(.985)}.admin-request:hover,.service-card:hover{box-shadow:0 10px 28px #0000000a}.toast{animation:toast-enter .22s ease-out}@keyframes toast-enter{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}}
