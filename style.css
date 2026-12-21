@@ -2224,3 +2224,5 @@ nav.bottom-dock{
 .admin-date-editor .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .admin-date-editor .availability-item{background:#fff}
 @media(max-width:420px){.admin-availability-grid button{min-height:43px}.admin-date-editor{padding:11px}}
+
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button.selected,.admin-availability-grid button.selected{box-shadow:none!important}
