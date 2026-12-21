@@ -589,6 +589,61 @@ app.patch("/api/admin/loyalty-members/:telegramId",auth,admin,async(req,res)=>{
  patch.updated_at=new Date().toISOString();if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("loyalty_members").update(patch).eq("telegram_id",req.params.telegramId);if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
+async function getBroadcastRecipientIds(){
+ const ids=new Set();
+ for(const table of ["profiles","booking_requests"]){
+  let offset=0;
+  while(true){
+   const {data,error}=await db.from(table).select("telegram_id").not("telegram_id","is",null).range(offset,offset+999);
+   if(error)throw new Error("Не удалось получить список клиентов");
+   for(const row of data||[]){const id=String(row.telegram_id||"").trim();if(/^\\d{4,20}$/.test(id))ids.add(id);}
+   if(!data||data.length<1000)break;
+   offset+=1000;
+  }
+ }
+ return [...ids];
+}
+app.get("/api/admin/broadcasts/audience",auth,admin,async(req,res)=>{
+ try{const ids=await getBroadcastRecipientIds();res.json({count:ids.length})}
+ catch(e){res.status(500).json({error:e.message||"Не удалось получить список клиентов"})}
+});
+async function processClientBroadcast(key,content,recipients){
+ let sent=0,failed=0;
+ const token=process.env.TELEGRAM_BOT_TOKEN;
+ if(!token){await db.from("client_broadcasts").update({status:"failed",failed_count:recipients.length,finished_at:new Date().toISOString()}).eq("broadcast_key",key);return;}
+ const markup=content.buttonLabel?{inline_keyboard:[[{text:content.buttonLabel,web_app:{url:appUrl+"/?entry="+(content.buttonTarget==="booking"?"booking":"home")}}]]}:null;
+ for(let i=0;i<recipients.length;i+=20){
+  const batch=recipients.slice(i,i+20);
+  const results=await Promise.all(batch.map(id=>sendClientTelegram(id,content.message,markup)));
+  sent+=results.filter(Boolean).length;failed+=results.filter(x=>!x).length;
+  await db.from("client_broadcasts").update({sent_count:sent,failed_count:failed}).eq("broadcast_key",key);
+  if(i+20<recipients.length)await new Promise(resolve=>setTimeout(resolve,700));
+ }
+ const status=failed===0?"completed":sent===0?"failed":"partial";
+ await db.from("client_broadcasts").update({status,sent_count:sent,failed_count:failed,finished_at:new Date().toISOString()}).eq("broadcast_key",key);
+}
+app.post("/api/admin/broadcasts",auth,admin,async(req,res)=>{
+ const p=req.body||{},key=String(p.broadcastKey||""),title=String(p.title||"").trim(),message=String(p.message||"").trim();
+ const buttonLabel=String(p.buttonLabel||"").trim(),buttonTarget=String(p.buttonTarget||"");
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(key))return res.status(400).json({error:"Некорректный идентификатор рассылки"});
+ if(!message||message.length>4000||title.length>100||buttonLabel.length>40)return res.status(400).json({error:"Проверь текст сообщения и название кнопки"});
+ if(buttonLabel&&!["booking","home"].includes(buttonTarget))return res.status(400).json({error:"Выбери корректное назначение кнопки"});
+ if(!process.env.TELEGRAM_BOT_TOKEN)return res.status(503).json({error:"Telegram-бот не настроен"});
+ let recipients;
+ try{recipients=await getBroadcastRecipientIds()}catch(e){return res.status(500).json({error:e.message})}
+ if(!recipients.length)return res.status(400).json({error:"Пока нет клиентов, которым можно отправить сообщение"});
+ const {error}=await db.from("client_broadcasts").insert({broadcast_key:key,title:title||"Рассылка клиентам",message,button_label:buttonLabel||null,button_target:buttonLabel?buttonTarget:null,recipient_count:recipients.length,status:"sending",created_by:String(req.tgUser.id)});
+ if(error)return res.status(error.code==="23505"?409:500).json({error:error.code==="23505"?"Эта рассылка уже запускалась":"Не удалось создать рассылку"});
+ res.status(202).json({broadcastKey:key,status:"sending",recipient_count:recipients.length});
+ setImmediate(()=>processClientBroadcast(key,{message,buttonLabel,buttonTarget},recipients).catch(async e=>{console.error("Broadcast worker failed:",e.message);await db.from("client_broadcasts").update({status:"failed",finished_at:new Date().toISOString()}).eq("broadcast_key",key)}));
+});
+app.get("/api/admin/broadcasts/:key",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("client_broadcasts").select("broadcast_key,title,recipient_count,sent_count,failed_count,status,created_at,finished_at").eq("broadcast_key",req.params.key).maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось получить статус рассылки"});
+ if(!data)return res.status(404).json({error:"Рассылка не найдена"});
+ res.json(data);
+});
+
 app.post("/api/admin/posts",auth,admin,async(req,res)=>{
  const {kind="NEWS",title,body,published=false}=req.body||{};
  if(!title?.trim()||!body?.trim())return res.status(400).json({error:"Заполни заголовок и текст"});
