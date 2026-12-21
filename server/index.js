@@ -79,7 +79,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
    const status=action==="accept"?"accepted":"rejected";
    const {data:changed,error}=await db.from("booking_requests").update({status}).eq("id",requestId).eq("status","new").select("id").maybeSingle();
    answer=error?"Ошибка обновления заявки":(!changed?"Заявка уже обработана или отменена":(action==="accept"?"Заявка принята":"Заявка отклонена"));
-   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("telegram_id").eq("id",requestId).maybeSingle();const msg=action==="accept"?`🖤 Заявка №${formatRequestNumber(requestId)} принята мастером! Теперь можно обсудить дату и время записи в Telegram. После согласования мастер пришлёт подтверждение.`:`Заявка №${formatRequestNumber(requestId)} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}
+   if(!error&&changed){const {data:client}=await db.from("booking_requests").select("telegram_id").eq("id",requestId).maybeSingle();const msg=action==="accept"?` Заявка №${formatRequestNumber(requestId)} принята мастером! Теперь можно обсудить дату и время записи в Telegram. После согласования мастер пришлёт подтверждение.`:`Заявка №${formatRequestNumber(requestId)} отклонена. Если хотите уточнить детали или обсудить другой вариант, свяжитесь с мастером.`;await sendClientTelegram(client?.telegram_id,msg,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});}
    if(error)console.error("Telegram request action failed:",error.message);
    if(!error&&callback.message?.chat?.id){
     await fetch(`https://api.telegram.org/bot${token}/editMessageReplyMarkup`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:callback.message.chat.id,message_id:callback.message.message_id,reply_markup:{inline_keyboard:[]}})}).catch(()=>{});
@@ -158,15 +158,16 @@ app.patch("/api/my-requests/:id",auth,async(req,res)=>{
  const {data,error}=await db.from("booking_requests").update(patch).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
  if(error)return res.status(500).json({error:"Не удалось изменить заявку"});
  if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она отменена. Изменение недоступно."});
- await notify(`✏️ <b>Клиент изменил заявку №${escapeHtml(req.params.id)}</b>\nИмя: ${escapeHtml(p.name)}\nГород: ${escapeHtml(p.city||"—")}\nЖелаемая дата: ${escapeHtml(p.preferredDate||"—")}\nУслуга: ${escapeHtml(p.service||"Не выбрано")}\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
+ await notify(`️ <b>Клиент изменил заявку №${escapeHtml(req.params.id)}</b>\nИмя: ${escapeHtml(p.name)}\nГород: ${escapeHtml(p.city||"—")}\nЖелаемая дата: ${escapeHtml(p.preferredDate||"—")}\nУслуга: ${escapeHtml(p.service||"Не выбрано")}\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
  res.json({ok:true});
 });
 app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
- const {data,error}=await db.from("booking_requests").update({status:"cancelled"}).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
+ const {data,error}=await db.from("booking_requests").update({status:"cancelled"}).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id,slot_id").maybeSingle();
  if(error)return res.status(500).json({error:"Не удалось отменить заявку"});
  if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она уже отменена. Самостоятельная отмена недоступна."});
- await notify(`⛔ <b>Клиент отменил заявку №${escapeHtml(req.params.id)}</b>\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
+ if(data.slot_id)await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",data.slot_id);
+ await notify(`Клиент отменил заявку №${escapeHtml(req.params.id)}\nTelegram ID: ${escapeHtml(req.tgUser.id)}`);
  res.json({ok:true});
 });
 app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
@@ -189,9 +190,16 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   }
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
   const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");
-  const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,status:"new"};
+  const slotId=String(p.selectedSlotId||"");if(!slotId)throw new Error("Выбери свободное время");
+  const {data:slot,error:slotError}=await db.from("booking_slots").select("id,city,start_at,end_at,status").eq("id",slotId).eq("city",city).eq("status","available").maybeSingle();
+  if(slotError||!slot)throw new Error("Это время уже занято. Обнови календарь и выбери другой вариант.");
+  if(moscowDate(new Date(slot.start_at))!==preferredDate)throw new Error("Выбранное время не относится к выбранной дате");
+  const {data:reserved,error:reserveError}=await db.from("booking_slots").update({status:"booked"}).eq("id",slotId).eq("status","available").select("id").maybeSingle();
+  if(reserveError||!reserved)throw new Error("Это время только что заняли. Выбери другое.");
+  const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,scheduled_at:slot.start_at,scheduled_end_at:slot.end_at,slot_id:slot.id,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id,created_at").single();
-  if(error)throw new Error("Не удалось сохранить заявку");
+  if(error){await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",slot.id);throw new Error("Не удалось сохранить заявку");}
+  await db.from("booking_slots").update({booking_request_id:data.id}).eq("id",slot.id);
   const photoItems=[...links.map((path,i)=>({path,label:`Фото волос ${i+1}`})),...referenceLinks.map((path,i)=>({path,label:`Референс ${i+1}`}))];
   const photoLines=[],photoAttachments=[];
   for(const item of photoItems){
@@ -203,12 +211,12 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   }
   const contact=clientUsername?`<a href="https://t.me/${encodeURIComponent(clientUsername)}">@${escapeHtml(clientUsername)}</a>`:`<a href="tg://user?id=${encodeURIComponent(String(req.tgUser.id))}">Открыть профиль Telegram</a>`;
   const submittedAt=new Date(data.created_at||Date.now()).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"2-digit",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const message=`✦ <b>KONAKOVA HAIR</b>\n━━━━━━━━━━━━━━━━━━\n🖤 <b>НОВАЯ ЗАЯВКА №${formatRequestNumber(data.id)}</b>\n<i>Получена ${escapeHtml(submittedAt)} · МСК</i>\n\n<b>01 / ЗАПИСЬ</b>\n📍 ${escapeHtml(city)}\n🗓 ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}))}\n✧ ${escapeHtml(p.service||"Нужна консультация")}\n\n<b>02 / КЛИЕНТ</b>\n👤 ${escapeHtml(p.name)}\n☎️ ${escapeHtml(p.phone)}\n✉️ ${contact}\n\n<b>03 / ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\n• Хна: ${escapeHtml(p.henna)}\n• Тонирующие средства: ${escapeHtml(p.toners)}\n• Процедуры: ${escapeHtml(p.procedures||"Не указано")}\n• Затемнение: ${escapeHtml(p.darkened||"Не указано")}\n• Состояние: ${escapeHtml(p.condition)}\n\n<b>04 / ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\n\n<b>ДОПОЛНИТЕЛЬНО</b>\nУдобное время связи: ${escapeHtml(p.contactTime||"—")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b>📎 ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\n<i>Фото не прикреплены</i>"}\n\n━━━━━━━━━━━━━━━━━━\n<i>KONAKOVA HAIR · ЗАЯВКА №${formatRequestNumber(data.id)}</i>`;
+  const message=`✦ <b>KONAKOVA HAIR</b>\n━━━━━━━━━━━━━━━━━━\n <b>НОВАЯ ЗАЯВКА №${formatRequestNumber(data.id)}</b>\n<i>Получена ${escapeHtml(submittedAt)} · МСК</i>\n\n<b>01 / ЗАПИСЬ</b>\n ${escapeHtml(city)}\n ${escapeHtml(new Date(preferredDate+"T12:00:00+03:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"}))}\n✧ ${escapeHtml(p.service||"Нужна консультация")}\n\n<b>02 / КЛИЕНТ</b>\n ${escapeHtml(p.name)}\n️ ${escapeHtml(p.phone)}\n️ ${contact}\n\n<b>03 / ИСТОРИЯ ВОЛОС</b>\n${escapeHtml(p.history)}\n• Хна: ${escapeHtml(p.henna)}\n• Тонирующие средства: ${escapeHtml(p.toners)}\n• Процедуры: ${escapeHtml(p.procedures||"Не указано")}\n• Затемнение: ${escapeHtml(p.darkened||"Не указано")}\n• Состояние: ${escapeHtml(p.condition)}\n\n<b>04 / ЖЕЛАЕМЫЙ РЕЗУЛЬТАТ</b>\n${escapeHtml(p.desired)}\n\n<b>ДОПОЛНИТЕЛЬНО</b>\nУдобное время связи: ${escapeHtml(p.contactTime||"—")}\nКомментарий: ${escapeHtml(p.comment||"—")}${photoLines.length?"\n\n<b> ФОТО И РЕФЕРЕНСЫ</b>\n"+photoLines.join("\n"):"\n\n<i>Фото не прикреплены</i>"}\n\n━━━━━━━━━━━━━━━━━━\n<i>KONAKOVA HAIR · ЗАЯВКА №${formatRequestNumber(data.id)}</i>`;
   const writeUrl=clientUsername?`https://t.me/${encodeURIComponent(clientUsername)}`:`tg://user?id=${encodeURIComponent(String(req.tgUser.id))}`;
   const keyboard={inline_keyboard:[[
    {text:"✕ Отклонить",callback_data:`req:reject:${data.id}`},
    {text:"✓ Принять заявку",callback_data:`req:accept:${data.id}`},
-   {text:"↗ Клиент",url:writeUrl}
+   {text:" Клиент",url:writeUrl}
   ]]};
   await notify(message,keyboard,photoAttachments);
   res.json({ok:true,id:data.id});
@@ -220,17 +228,48 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 });
 
 app.get("/api/availability",async(req,res)=>{
- if(!db)return res.json({busyDates:[]});const city=String(req.query.city||"");if(!["Москва","Саранск"].includes(city))return res.status(400).json({error:"Выбери город"});
- const from=String(req.query.from||moscowDate(new Date())),to=String(req.query.to||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
+ if(!db)return res.json({busyDates:[]});const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
+ if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
  const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
- const [{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
-  db.from("availability_blocks").select("start_at,end_at,all_day").eq("city",city).lt("start_at",rangeEnd.toISOString()).gt("end_at",rangeStart.toISOString()),
-  db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",rangeEnd.toISOString()).gte("scheduled_at",rangeStart.toISOString())
+ const [{data:slots,error:slotError},{data:blocks,error:blockError}]=await Promise.all([
+  db.from("booking_slots").select("start_at").eq("city",city).eq("status","available").gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
+  db.from("availability_blocks").select("start_at,end_at").eq("city",city).eq("all_day",true).lt("start_at",rangeEnd.toISOString()).gt("end_at",rangeStart.toISOString())
  ]);
- if(blockError||appointmentError)return res.status(500).json({error:"Не удалось загрузить занятое время"});
- const intervals=[...(blocks||[]),...(appointments||[]).map(x=>({start_at:x.scheduled_at,end_at:x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000).toISOString()}))];
- const busyDates=new Set();for(const item of intervals){const first=moscowDate(new Date(item.start_at)),last=moscowDate(new Date(new Date(item.end_at).getTime()-1));const cursor=new Date(first+"T00:00:00Z"),lastDate=new Date(last+"T00:00:00Z");for(;cursor<=lastDate;cursor.setUTCDate(cursor.getUTCDate()+1)){const key=cursor.toISOString().slice(0,10);if(key>=from&&key<=to)busyDates.add(key);}}
- res.json({busyDates:[...busyDates]});
+ if(slotError||blockError)return res.status(500).json({error:"Не удалось загрузить доступные даты"});
+ const available=new Set((slots||[]).map(x=>moscowDate(new Date(x.start_at)))),blocked=new Set();
+ for(const x of blocks||[]){const first=moscowDate(new Date(x.start_at)),last=moscowDate(new Date(new Date(x.end_at).getTime()-1)),d=new Date(first+"T00:00:00Z"),lastD=new Date(last+"T00:00:00Z");for(;d<=lastD;d.setUTCDate(d.getUTCDate()+1))blocked.add(d.toISOString().slice(0,10));}
+ const busyDates=[],cursor=new Date(from+"T00:00:00Z"),last=new Date(to+"T00:00:00Z");for(;cursor<=last;cursor.setUTCDate(cursor.getUTCDate()+1)){const key=cursor.toISOString().slice(0,10);if(!available.has(key)||blocked.has(key))busyDates.push(key);}
+ res.json({busyDates});
+});
+app.get("/api/slots",async(req,res)=>{
+ if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
+ if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
+ const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
+ const [{data:slots,error},{data:blocks,error:blockError}]=await Promise.all([
+  db.from("booking_slots").select("id,city,start_at,end_at").eq("city",city).eq("status","available").gte("start_at",start.toISOString()).lt("start_at",end.toISOString()).order("start_at"),
+  db.from("availability_blocks").select("start_at,end_at").eq("city",city).lt("start_at",end.toISOString()).gt("end_at",start.toISOString())
+ ]);
+ if(error||blockError)return res.status(500).json({error:"Не удалось загрузить время"});
+ res.json((slots||[]).filter(s=>!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))));
+});
+app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
+app.post("/api/admin/slots",auth,admin,async(req,res)=>{
+ const {city,date,startTime,endTime}=req.body||{};
+ if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(startTime||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
+ const startAt=new Date(date+"T"+startTime+":00+03:00"),endAt=new Date(date+"T"+endTime+":00+03:00");
+ if(startAt<=new Date()||endAt<=startAt)return res.status(400).json({error:"Укажи будущее время и корректное окончание"});
+ const [{data:existing,error:existingError},{data:blocks,error:blockError}]=await Promise.all([
+  db.from("booking_slots").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1),
+  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1)
+ ]);
+ if(existingError||blockError)return res.status(500).json({error:"Не удалось проверить расписание"});
+ if(existing?.length||blocks?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем или блокировкой"});
+ const {data,error}=await db.from("booking_slots").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),status:"available",created_by:String(req.tgUser.id)}).select("*").single();
+ if(error)return res.status(500).json({error:error.message});res.json(data);
+});
+app.delete("/api/admin/slots/:id",auth,admin,async(req,res)=>{
+ const {data,error}=await db.from("booking_slots").delete().eq("id",req.params.id).eq("status","available").select("id").maybeSingle();
+ if(error)return res.status(500).json({error:error.message});if(!data)return res.status(409).json({error:"Забронированное время удалить нельзя"});res.json({ok:true});
 });
 app.get("/api/admin/availability",auth,admin,async(req,res)=>{const {data,error}=await db.from("availability_blocks").select("*").order("start_at",{ascending:true}).limit(300);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/availability",auth,admin,async(req,res)=>{
@@ -252,7 +291,7 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const overlap=(appointments||[]).some(x=>new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>scheduledAt);
  if(overlap)return res.status(409).json({error:"На это время уже назначена другая запись."});
  const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,reminder_24h_sent:false,reminder_2h_sent:false,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
- const when=scheduledAt.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});await sendClientTelegram(request.telegram_id,`🖤 Ваша запись подтверждена!\nГород: ${city}\nДата и время: ${when} (МСК).\n\nБудем ждать вас!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});res.json({ok:true,scheduled_at:scheduledAt.toISOString()});
+ const when=scheduledAt.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});await sendClientTelegram(request.telegram_id,` Ваша запись подтверждена!\nГород: ${city}\nДата и время: ${when} (МСК).\n\nБудем ждать вас!`,{inline_keyboard:[[{text:"СВЯЗАТЬСЯ С МАСТЕРОМ",url:"https://t.me/konakova_hair"}]]});res.json({ok:true,scheduled_at:scheduledAt.toISOString()});
 });
 app.post("/api/internal/reminders",async(req,res)=>{
  const secret=process.env.REMINDER_CRON_SECRET,stamp=String(req.get("x-reminder-timestamp")||""),signature=String(req.get("x-reminder-signature")||"");
@@ -311,7 +350,7 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,status,loyalty_visit_counted,city,preferred_date").eq("id",req.params.id).maybeSingle();
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
- const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};
+ const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};\n if(request.slot_id&&!["accepted","completed"].includes(req.body.status))await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id);
  if(!["accepted","completed"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
  const {error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});
@@ -325,7 +364,7 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(request.status!==req.body.status){
   const messages={
    reviewing:`Заявка №${formatRequestNumber(req.params.id)} взята мастером в работу. Скоро вернёмся с ответом.`,
-   accepted:`🖤 Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`,
+   accepted:` Заявка №${formatRequestNumber(req.params.id)} принята мастером! Напишите мастеру в Telegram, чтобы согласовать дату и время записи.`,
    rejected:`Заявка №${formatRequestNumber(req.params.id)} отклонена. Если хотите обсудить другой вариант, свяжитесь с мастером.`,
    completed:`Спасибо за визит в KONAKOVA HAIR! Ваша запись отмечена как завершённая. Будем рады видеть вас снова.`,
    cancelled:`Запись №${formatRequestNumber(req.params.id)} отменена мастером. Пожалуйста, свяжитесь с мастером, чтобы обсудить новую дату.`
