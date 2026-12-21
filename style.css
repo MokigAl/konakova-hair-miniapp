@@ -43,7 +43,7 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .service-gallery{display:flex;gap:9px;overflow:auto;margin:12px 0}.service-gallery img{width:145px;height:175px;flex:0 0 auto;object-fit:cover;border-radius:12px}
 .booking{display:grid;gap:17px;padding:10px 0 28px}
 .booking label,.admin-form label,.upload-label{display:grid;gap:8px;font-size:9px;letter-spacing:.8px;font-weight:800;color:#555}
-.booking input:not([type=checkbox]),.booking textarea,.booking select,.admin-form input,.admin-form textarea,.admin-form select,.admin-search input,.admin-filter select,.admin-calendar .admin-form input,.admin-calendar .admin-form select,.schedule-box input,.schedule-box select{
+.booking input:not([type=checkbox]),.booking textarea,.booking select,.admin-form input,.admin-form textarea,.admin-form select,.admin-search input,.admin-filter select,.admin-calendar .admin-form input,.admin-calendar .admin-form select{
  width:100%;min-width:0;min-height:47px;padding:12px 14px;border:1px solid #e4e4e4!important;border-radius:11px!important;background:#fafafa!important;color:#111;font:400 13px Manrope,Arial,sans-serif;outline:none;transition:border-color .18s,background .18s
 }
 .booking textarea,.admin-form textarea{min-height:90px;resize:vertical}
@@ -65,7 +65,7 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .reference-picker{flex:0 0 112px;align-self:stretch;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:10px;border:1px solid #ddd!important;border-radius:11px!important;background:#f7f7f7;color:#222;font-size:8px!important;letter-spacing:.5px!important;line-height:1.4;cursor:pointer}
 .reference-picker input{display:none}.service-popularity{font-size:8px!important;letter-spacing:.7px;color:#888!important;margin:8px 0}
 .calendar-selected{display:grid;gap:7px;align-content:center;padding:11px 13px;min-height:47px;border:1px solid var(--line);border-radius:11px;background:#fafafa}
-.calendar-selected small,.schedule-box>small{font-size:8px;color:#888;letter-spacing:.8px}.calendar-selected strong{font-size:12px}
+.calendar-selected small,.calendar-selected strong{font-size:12px}
 .booking-calendar{padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:#fafafa}
 .calendar-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.calendar-head strong{font-size:13px;text-transform:capitalize}
 .calendar-head button{width:36px;height:36px;border:1px solid #e1e1e1;border-radius:50%!important;background:#fff;font-size:19px}
@@ -135,7 +135,7 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .actions button,.request-actions button,.request-admin-actions button,.availability-item button{min-height:39px;padding:9px 14px;font:800 8px Manrope,Arial,sans-serif;letter-spacing:.45px}
 .actions button:hover,.request-actions button:hover,.request-admin-actions button:hover,.availability-item button:hover{background:#ededed}
 .request-actions,.request-admin-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-.request-actions button:first-child,.request-admin-actions .request-action-primary,.schedule-box>button.request-action-primary{background:#111!important;color:#fff!important;border-color:#111!important}
+.request-actions button:first-child,.request-admin-actions .request-action-primary{background:#111!important;color:#fff!important;border-color:#111!important}
 .request-admin-actions .request-action-danger{background:#fff!important;color:#555!important;border-color:#ddd!important}
 .accepted-client-actions{display:flex;flex-wrap:wrap;gap:8px}.request-client-contact,.request-master-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid #111;border-radius:var(--pill);background:#111;color:#fff;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.5px}
 .request-details{padding:12px 0;border-top:1px solid #eee}.request-details p{margin:6px 0}
@@ -145,9 +145,6 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .client-visit{padding:15px 0;border-bottom:1px solid var(--line)}.client-visit-top{display:flex;justify-content:space-between;gap:10px}
 .availability-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;background:#fff}
 .availability-item b{font-size:11px}.availability-item p{font-size:10px;color:#666;margin:5px 0}.availability-item small{font-size:8px;color:#999}
-.schedule-box{display:grid;gap:12px;padding:15px;margin-top:13px;background:#f7f7f7;border:1px solid var(--line);border-radius:var(--radius)}
-.schedule-box label{display:grid;gap:7px;font-size:8px;letter-spacing:.7px;font-weight:800}
-.schedule-box>button{width:100%;min-height:44px;border:1px solid #ddd;border-radius:var(--pill);background:#fff;font-size:9px;font-weight:800}
 .admin-calendar{padding-bottom:25px}
 .booking-location{align-items:end}
 .loyalty-card{min-height:230px;padding:23px;margin:18px 0;display:flex;flex-direction:column;justify-content:space-between;border-radius:18px;background:#111;color:#fff}
@@ -532,7 +529,6 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
   .admin-form h2,.admin-form textarea,.admin-form button,.admin-form .upload-label{grid-column:1/-1}
   .admin-calendar .admin-form{display:grid}
   .request-admin-actions,.request-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .schedule-box{padding:20px}
   .story-viewer{padding:24px}
   .story-frame{width:min(42vw,520px);height:88dvh;border-radius:14px}
 }
@@ -633,7 +629,6 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
   .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.admin-stats button{min-width:0;padding:8px 6px}.admin-stats button strong{font-size:clamp(19px,6vw,25px)}.admin-stats button span{font-size:7px;white-space:normal;line-height:1.3}
   .admin-request-tools{grid-template-columns:minmax(0,1fr)}.admin-result-count{grid-column:1}
   .request-admin-actions,.request-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.request-admin-actions button,.request-actions button{min-width:0}
-  .schedule-box,.schedule-box .two{min-width:0}.schedule-box .two{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-box input,.schedule-box select{width:100%;min-width:0;font-size:16px}
   .availability-item{min-width:0;align-items:flex-start;flex-wrap:wrap}.availability-item>div{min-width:0;flex:1 1 150px}
   .request-photos{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
@@ -847,7 +842,6 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
   .admin-form h2, .admin-form textarea, .admin-form button, .admin-form .upload-label { grid-column: 1 / -1; }
   .admin-calendar .admin-form { display: grid; }
   .request-admin-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .schedule-box { padding: 20px; }
 }
 @media (min-width: 700px) and (pointer: fine) and (max-width: 1180px) {
   .app { width: calc(100% - 252px); margin-left: 252px; padding-left: 32px; padding-right: 32px; }
@@ -1489,9 +1483,8 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .admin-request>.section-head,.history-card>.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.admin-request>.section-head b,.history-card>.section-head b{font-size:16px;letter-spacing:-.02em}.admin-request>.section-head span,.history-card>.section-head span{font-size:10px;font-weight:750;letter-spacing:.07em;padding:7px 10px;border-radius:999px;background:#f1f0ee;color:#4e4b47;white-space:nowrap}
 .request-details{margin:14px 0;padding:12px 14px;border:1px solid var(--line,#e8e5e1);border-radius:13px;background:#faf9f7}.request-details summary{cursor:pointer;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;list-style:none}.request-details summary::-webkit-details-marker{display:none}.request-details summary span{font-size:11px;font-weight:450;color:#85817b}.request-details[open] summary{padding-bottom:10px;border-bottom:1px solid #e8e5e1}.request-details p{font-size:13px;line-height:1.55;margin:9px 0}
 button.photo-preview{appearance:none;display:flex;flex-direction:column;gap:7px;min-width:0;padding:0;border:1px solid var(--line,#e8e5e1);border-radius:13px;overflow:hidden;background:#f7f6f4;text-align:left;cursor:zoom-in}.photo-preview img{display:block;width:100%;height:124px;object-fit:cover}.photo-preview small{padding:0 9px 9px;font-size:9px;font-weight:750;letter-spacing:.07em;color:#5f5a54}
-.request-admin-actions,.accepted-client-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.request-admin-actions button,.accepted-client-actions button,.schedule-box>button{flex:1 1 125px;min-height:42px;border-radius:12px;font-size:11px;font-weight:750;letter-spacing:.035em}.schedule-box{margin-top:14px;padding:15px;border:1px solid var(--line,#e8e5e1);border-radius:15px;background:#f8f7f5}.schedule-box>small{display:block;margin-bottom:12px;font-weight:800;font-size:10px;letter-spacing:.08em}.schedule-box .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.schedule-box label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#716d67}.schedule-box input,.schedule-box select{width:100%;min-width:0;min-height:42px;border:1px solid #dedbd6;border-radius:10px;padding:8px 10px;background:#fff;color:#252321}
 .request-photo-viewer{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:22px;background:rgba(12,12,12,.92);backdrop-filter:blur(8px)}.request-photo-content{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(900px,100%);max-height:90vh}.request-photo-content img{display:block;max-width:100%;max-height:82vh;object-fit:contain;border-radius:12px}.request-photo-content span{color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em}.request-photo-close{position:fixed;top:18px;right:18px;width:42px;height:42px;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:28px;line-height:1;cursor:pointer}.completed-history-card{background:#fbfaf8}
-@media(max-width:600px){.admin-request-tools{grid-template-columns:1fr}.admin-request-tools .admin-result-count{grid-column:auto}.admin-request,.history-card{padding:14px;border-radius:15px}.schedule-box .two{grid-template-columns:1fr 1fr}.photo-preview img{height:110px}}
+@media(max-width:600px){.admin-request-tools{grid-template-columns:1fr}.admin-request-tools .admin-result-count{grid-column:auto}.admin-request,.history-card{padding:14px;border-radius:15px}.photo-preview img{height:110px}}
 
 /* Schedule templates and booking spacing */
 .bk .bk-top{margin-bottom:20px}.bk .bk-bar{margin-top:0;margin-bottom:26px}
@@ -1576,14 +1569,10 @@ button:not(:disabled):active{transform:scale(.985)}
 .photo-preview{display:inline-flex!important;vertical-align:top;width:calc(33.333% - 7px)!important;margin:8px 8px 0 0!important;border:1px solid #e8e8e8!important;border-radius:16px!important;background:#f7f7f7!important}
 .photo-preview img{height:clamp(85px,14vw,145px)!important;aspect-ratio:1/1;object-fit:cover!important}
 .photo-preview small{font-size:8px!important;color:#555!important;padding:0 9px 10px!important}
-.schedule-box{padding:17px!important;border:1px solid #e8e8e8!important;border-radius:20px!important;background:#f7f7f7!important;margin-top:14px!important}
-.schedule-box>small{font-size:9px!important;letter-spacing:.09em!important;color:#777!important}
-.schedule-box label{font-size:9px!important;color:#777!important;letter-spacing:.04em}
-.schedule-box input,.schedule-box select{
+
  min-height:46px!important;border:1px solid #e5e5e5!important;border-radius:14px!important;background:#fff!important;
  color:#171717!important;font:600 13px Manrope,Arial,sans-serif!important;padding:0 12px!important
 }
-.schedule-box>button{min-height:46px!important;margin-top:5px;border-radius:999px!important;background:#171717!important;color:#fff!important;font-size:10px!important;letter-spacing:.05em}
 .confirmation-status-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
 .confirmation-status-list p{display:flex;flex-direction:column;gap:5px;margin:0!important;padding:10px;border:1px solid #ededed;border-radius:13px;background:#fafafa;font-size:9px!important;line-height:1.4}
 .confirmation-status-list b{font-size:10px;color:#171717}
@@ -1797,7 +1786,7 @@ nav button.active,.dock-item.active{border-radius:999px!important;background:#11
 .admin-form label{gap:9px}
 .admin-calendar,.admin-bookings,.admin-reviews,.admin-finance,.admin-analytics{display:flex;flex-direction:column;gap:var(--space-4)}
 .admin-calendar .section-head,.admin-bookings .section-head,.admin-reviews .section-head{margin:var(--space-3) 0 var(--space-2)}
-.admin-calendar .schedule-box,.admin-calendar .booking-calendar{margin:0!important}
+.admin-calendar .booking-calendar{margin:0!important}
 .admin-calendar .availability-item{margin:0!important}
 .admin-finance .finance-section-title,.admin-analytics .analytics-section-heading{margin:var(--space-4) 0 var(--space-2)!important}
 .admin-finance .period-custom-controls,.admin-analytics .period-custom-controls{margin:0!important}
