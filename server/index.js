@@ -358,7 +358,7 @@ app.post("/api/admin/slots",auth,admin,async(req,res)=>{
  if(existingError||blockError)return res.status(500).json({error:"Не удалось проверить расписание"});
  if(existing?.length||blocks?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем или блокировкой"});
  const {data,error}=await db.from("booking_slots").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),status:"available",created_by:String(req.tgUser.id)}).select("*").single();
- if(error)return res.status(500).json({error:error.message});res.json(data);
+ if(error){if(error.code==="23P01")return res.status(409).json({error:"Это время пересекается с уже созданным интервалом."});return res.status(500).json({error:"Не удалось сохранить время"});}res.json(data);
 });
 app.delete("/api/admin/slots/:id",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_slots").delete().eq("id",req.params.id).eq("status","available").select("id").maybeSingle();
@@ -490,8 +490,8 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(req.body.status==="completed"){statusPatch.amount_paid=paid;statusPatch.completed_at=request.completed_at||new Date().toISOString();}
  else if(request.status==="completed"){statusPatch.completed_at=null;statusPatch.amount_paid=null;}
  if(!["accepted","completed"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
- const {error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id);
- if(error)return res.status(500).json({error:error.message});
+ const {data:changed,error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id).eq("status",request.status).select("id").maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось обновить заявку"});if(!changed)return res.status(409).json({error:"Заявка уже изменилась. Обнови список и повтори действие."});
  if(request.slot_id&&!["accepted","completed"].includes(req.body.status))await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id);
  if(countVisit){
   const {data:member}=await db.from("loyalty_members").select("visits,activated_at").eq("telegram_id",request.telegram_id).maybeSingle();
