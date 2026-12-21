@@ -72,7 +72,9 @@ header{height:74px;display:flex;align-items:center;justify-content:space-between
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}.calendar-weekdays{margin-bottom:7px}.calendar-weekdays span{font-size:8px;color:#999;font-weight:700;padding:7px 0}
 .booking-calendar .calendar-grid:not(.calendar-weekdays) button{appearance:none;-webkit-appearance:none;aspect-ratio:1;border:1px solid transparent;border-radius:10px!important;background:transparent;color:#171717;font-family:'Manrope',sans-serif!important;font-size:11px!important;font-style:normal!important;font-weight:600!important;font-variant:normal!important;font-feature-settings:normal!important;letter-spacing:0!important;line-height:1!important;cursor:pointer}
 .calendar-grid button:disabled{color:#c7c7c7;background:#f0f0f0;cursor:not-allowed;text-decoration:line-through}
-.calendar-grid button.selected{background:#111;color:#fff;border-color:#111}
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button.selected{position:relative;z-index:1;background:#111!important;color:#fff!important;border:1px solid #111!important;border-radius:12px!important;font-weight:800!important;box-shadow:0 0 0 2px #fafafa,0 0 0 3px #111!important;transform:scale(.94)}
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button.selected:hover{background:#292929!important;color:#fff!important;border-color:#111!important}
+.booking-calendar .calendar-grid:not(.calendar-weekdays) button.today:not(.selected){border:1px solid #999!important;background:#fff!important;font-weight:800!important}
 .booking-calendar>.hint{display:block;margin-top:12px}
 .calendar-selected{border-bottom:0}
 .profile-page>.page-title{padding-bottom:18px}
