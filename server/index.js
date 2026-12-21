@@ -309,8 +309,8 @@ app.post("/api/admin/availability",auth,admin,async(req,res)=>{
 });
 app.delete("/api/admin/availability/:id",auth,admin,async(req,res)=>{const {error}=await db.from("availability_blocks").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});res.json({ok:true});});
 app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
- const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
- const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
+ const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
+ const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,service,service_price_snapshot,status,slot_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});if(request.status!=="accepted")return res.status(409).json({error:"Сначала прими заявку, затем назначай дату и время."});
  const conflictEnd=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);
  const {data:blocks,error:blockError}=await db.from("availability_blocks").select("id").eq("city",city).lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString()).limit(1);
@@ -324,14 +324,16 @@ app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
  const priceSnapshot=request.service_price_snapshot||(service?.is_free?"Бесплатно":service?.price_label)||"Цена уточняется";
  const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,service_price_snapshot:priceSnapshot,reminder_24h_sent:false,reminder_2h_sent:false,confirmation_initial_status:"not_sent",confirmation_24h_status:"not_sent",confirmation_2h_status:"not_sent",confirmation_initial_sent_at:null,confirmation_24h_sent_at:null,confirmation_2h_sent_at:null,confirmation_initial_answered_at:null,confirmation_24h_answered_at:null,confirmation_2h_answered_at:null,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
  const updated={...request,city,scheduled_at:scheduledAt.toISOString()};
+ const sentAt=new Date().toISOString();
+ await db.from("booking_requests").update({confirmation_initial_status:"pending",confirmation_initial_sent_at:sentAt}).eq("id",req.params.id);
  const sent=await sendConfirmationRequest(updated,"initial");
- if(sent){await db.from("booking_requests").update({confirmation_initial_status:"pending",confirmation_initial_sent_at:new Date().toISOString()}).eq("id",req.params.id);}
+ if(!sent)await db.from("booking_requests").update({confirmation_initial_status:"not_sent",confirmation_initial_sent_at:null}).eq("id",req.params.id);
  await notify(`<b>KONAKOVA HAIR · ЗАПРОС ПОДТВЕРЖДЕНИЯ</b>\nЗаявка №${formatRequestNumber(req.params.id)} · ${escapeHtml(request.name)}\nКлиенту отправлен первый запрос: ${sent?"ожидаем ответ":"не удалось доставить сообщение"}.`);
  res.json({ok:true,scheduled_at:scheduledAt.toISOString(),confirmation_sent:sent});
 });
 app.post("/api/internal/reminders",async(req,res)=>{
  const secret=process.env.REMINDER_CRON_SECRET,stamp=String(req.get("x-reminder-timestamp")||""),signature=String(req.get("x-reminder-signature")||"");
- if(!secret||!/^\\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
+ if(!secret||!/^\d+$/.test(stamp)||Math.abs(Date.now()/1000-Number(stamp))>300)return res.sendStatus(401);
  const expected=crypto.createHmac("sha256",secret).update(stamp+"."+JSON.stringify(req.body||{})).digest("hex");
  if(!/^[a-f0-9]{64}$/i.test(signature)||!crypto.timingSafeEqual(Buffer.from(expected,"hex"),Buffer.from(signature,"hex")))return res.sendStatus(401);
  if(!db)return res.status(503).json({error:"База не настроена"});
