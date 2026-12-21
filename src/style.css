@@ -1218,3 +1218,38 @@ nav.bottom-dock .dock-item{width:100%;min-width:0;display:flex;flex-direction:co
   color:#222;
   font:700 10px Manrope,sans-serif;
 }
+
+
+/* Client profile: redesigned empty request history */
+.client-empty-state{
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
+  align-items:center;
+  gap:clamp(18px,4vw,34px);
+  margin:22px 0 30px;
+  padding:clamp(22px,4vw,38px);
+  border:1px solid #e6e5e1;
+  border-radius:18px;
+  background:linear-gradient(145deg,#fff 0%,#f8f8f6 100%);
+}
+.client-empty-icon{
+  width:104px;height:104px;
+  display:grid;place-items:center;
+  border-radius:16px;
+  background:#f0f0ed;
+  color:#242424;
+}
+.client-empty-icon svg{width:48px;height:48px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.client-empty-copy{min-width:0}
+.client-empty-copy>small{display:block;margin-bottom:12px;color:#8b8b86;font-size:10px;font-weight:700;letter-spacing:.14em}
+.client-empty-copy h3{margin:0 0 10px;font-size:clamp(20px,3vw,27px);font-weight:600;letter-spacing:-.04em}
+.client-empty-copy p{max-width:520px;margin:0 0 20px;color:#777;font-size:14px;line-height:1.65}
+.client-empty-copy .black{min-height:48px;padding:0 21px;border-radius:999px;font-size:11px}
+@media(max-width:600px){
+ .client-empty-state{grid-template-columns:1fr;gap:18px;margin:18px 0 24px;padding:22px;border-radius:15px}
+ .client-empty-icon{width:58px;height:58px;border-radius:12px}
+ .client-empty-icon svg{width:30px;height:30px}
+ .client-empty-copy>small{margin-bottom:8px}
+ .client-empty-copy h3{font-size:23px}
+ .client-empty-copy p{font-size:13px;line-height:1.55}
+}
