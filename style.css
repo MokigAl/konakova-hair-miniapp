@@ -366,3 +366,53 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 }
 .home-stories .story-bubble{font-size:11px}
 .home-stories .story-bubble small{font-size:10px;font-weight:600}
+
+
+/* Final stories layout polish */
+.home-stories .story-menu-heading{
+ justify-content:flex-start;
+ margin:0 0 8px;
+ padding:0;
+ border:0;
+}
+.home-stories .story-menu-heading span{
+ font-size:10px;
+ letter-spacing:1.35px;
+ font-weight:750;
+}
+@media(max-width:390px){
+ .home-stories .story-menu-heading{margin-bottom:7px;padding:0}
+ .home-stories .story-menu-heading span{font-size:9px}
+}
+/* Keep story title and caption low in the viewer, with a calmer panel */
+.story-copy{
+ left:18px;
+ right:18px;
+ bottom:calc(env(safe-area-inset-bottom) + 22px);
+ max-width:560px;
+ padding:16px 17px 15px;
+ border:1px solid rgba(255,255,255,.13);
+ border-radius:16px;
+ background:linear-gradient(155deg,rgba(10,10,10,.64),rgba(10,10,10,.36));
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+}
+.story-copy h2{
+ font-size:clamp(23px,6vw,31px);
+ line-height:1.08;
+ letter-spacing:-.7px;
+ margin:0 0 7px;
+}
+.story-copy p{
+ font-size:13px;
+ line-height:1.48;
+}
+.story-frame.has-action .story-copy{
+ bottom:calc(env(safe-area-inset-bottom) + 76px);
+ max-height:32%;
+}
+@media(max-width:390px){
+ .story-copy{left:13px;right:13px;padding:14px 14px 13px}
+ .story-copy h2{font-size:24px}
+ .story-copy p{font-size:12px}
+}
