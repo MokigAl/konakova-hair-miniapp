@@ -52,7 +52,7 @@ function App(){
     const m=await jsonFetch("/api/me");
     setProfile(m.profile);setLoyalty(m.loyalty||{name:"NEW",discount:0,visits:0});setAdmin(!!m.admin);
     jsonFetch("/api/analytics/view",{method:"POST"}).catch(()=>{});
-    const publicReviews=await jsonFetch("/api/reviews").catch(()=>[]);setReviews(publicReviews);
+    const ownReviews=await jsonFetch("/api/my-reviews").catch(()=>[]);setReviews(ownReviews);
     
     if(m.admin){setTab("admin");await refreshAdmin();}
     const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);const seen=await jsonFetch("/api/my-story-views").catch(()=>[]);setViewedStories(seen);
@@ -141,7 +141,7 @@ function App(){
  async function addService(e){e.preventDefault();if(await saveAdmin("/api/admin/services","POST",draftService))setDraftService(emptyService)}
  async function addPost(e){e.preventDefault();if(await saveAdmin("/api/admin/posts","POST",draftPost))setDraftPost(emptyPost)}
  async function addTier(e){e.preventDefault();if(await saveAdmin("/api/admin/loyalty-tiers","POST",draftTier))setDraftTier(emptyTier)}
- async function submitReview(request){const draft=ratingDrafts[request.id]||{rating:5,comment:""};if(!draft.rating)return flash("Выбери оценку");try{await jsonFetch("/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingId:request.id,rating:Number(draft.rating),comment:draft.comment||""})});const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);const next=await jsonFetch("/api/reviews").catch(()=>[]);setReviews(next);flash("Спасибо за отзыв!");}catch(e){flash(e.message)}}
+ async function submitReview(request){const draft=ratingDrafts[request.id]||{rating:5,comment:""};if(!draft.rating)return flash("Выбери оценку");try{await jsonFetch("/api/reviews",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({bookingId:request.id,rating:Number(draft.rating),comment:draft.comment||""})});const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);const next=await jsonFetch("/api/my-reviews").catch(()=>[]);setReviews(next);flash("Спасибо за отзыв!");}catch(e){flash(e.message)}}
  const nav=[["home","Главная"],["services","Услуги"],["booking","Запись"],["loyalty","Карта"],["profile","Профиль"]];
  return <div className="app">
   <header><div className="brand">KONAKOVA<br/>HAIR</div></header>
