@@ -76,31 +76,30 @@ async function issueInitialConfirmation(request){
 function moscowDate(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));}
 function isDateKey(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;}
 async function fetchAllRows(queryFactory,pageSize=1000,maxRows=50000){const rows=[];for(let offset=0;offset<maxRows;offset+=pageSize){const {data,error}=await queryFactory().range(offset,offset+pageSize-1);if(error)return {data:null,error};const page=data||[];rows.push(...page);if(page.length<pageSize)return {data:rows,error:null};}return {data:null,error:{message:"Превышен безопасный лимит выборки. Уточни период."}};}
+function splitTelegramText(value,maxLength=3500){const chars=Array.from(String(value||""));const chunks=[];for(let i=0;i<chars.length;i+=maxLength)chunks.push(chars.slice(i,i+maxLength).join(""));return chunks.length?chunks:[""];}
 async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
  if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
  await Promise.all(chats.map(async chat=>{
   try{
-   const sendMessage=async(text,html=true)=>{
-    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,...(html?{parse_mode:"HTML"}:{}),...(replyMarkup?{reply_markup:replyMarkup}:{})})});
+   const sendMessage=async(text,html=true,withButtons=true)=>{
+    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,...(html?{parse_mode:"HTML"}:{}),...(withButtons&&replyMarkup?{reply_markup:replyMarkup}:{})})});
     const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
     return {ok:response.ok&&result.ok,result,status:response.status};
    };
-   // Deliver the request details before photos so attachments cannot appear without the request itself.
-   let sent=await sendMessage(message,true);
-   if(!sent.ok){
-    console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
-    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
-    sent=await sendMessage(plain,false);
-   }
-   // A restricted client-profile button must never block the actual request message.
-   if(!sent.ok&&replyMarkup){
-    console.error("Telegram notification retry without buttons:",sent.status,sent.result.description||"unknown error");
-    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
-    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:plain})});
-    const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
-    sent={ok:response.ok&&result.ok,result,status:response.status};
+   // Long request details are sent as plain-text chunks so Telegram's message limit cannot drop the notification.
+   const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
+   let sent=message.length<=3900?await sendMessage(message,true,true):null;
+   if(!sent?.ok){
+    if(sent)console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
+    const chunks=splitTelegramText(plain);
+    sent=await sendMessage(chunks[0],false,true);
+    if(!sent.ok&&replyMarkup)sent=await sendMessage(chunks[0],false,false);
+    for(const chunk of chunks.slice(1)){
+     const part=await sendMessage(chunk,false,false);
+     if(!part.ok){sent=part;break;}
+    }
    }
    if(!sent.ok){console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");return;}
    for(const item of photoAttachments){
