@@ -1253,3 +1253,5 @@ nav.bottom-dock{
 .analytics-range-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 10px}
 .analytics-range-switch button{min-height:36px;border:1px solid #e6e6e2;border-radius:9px;background:#fff;color:#555;font-size:9px;font-weight:700}
 .analytics-range-switch button:active{background:#222;color:#fff;border-color:#222}
+
+.selected-service-note{display:block;margin-top:6px;padding:8px 10px;border-radius:9px;background:#f2f2ef;color:#555;font-size:10px;letter-spacing:0;font-weight:600}
