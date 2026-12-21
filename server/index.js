@@ -348,7 +348,7 @@ app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>
   const path="stories/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");
  const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});
  if(up.error)return res.status(500).json({error:"Не удалось загрузить медиа"});
- const {error}=await db.from("stories").insert({title,body,action_label,action_url,media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true,expires_at:expiresAt});
+ const {error}=await db.from("stories").insert({title,body,action_label,action_url,folder:String(req.body.folder||"").trim().slice(0,60)||null,media_path:path,media_type:f.mimetype.startsWith("video/")?"video":"image",published:true,expires_at:expiresAt});
  if(error){await db.storage.from("public-media").remove([path]);return res.status(500).json({error:error.message});}
  res.json({ok:true});
 });
