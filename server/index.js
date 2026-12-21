@@ -227,7 +227,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    }
   }
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
-  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");
+  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");const monthStart=preferredDate.slice(0,7)+"-01";const {data:monthOpen,error:monthError}=await db.from("booking_open_months").select("opened").eq("city",city).eq("month_start",monthStart).eq("opened",true).maybeSingle();if(monthError||!monthOpen)throw new Error("Запись на этот месяц пока закрыта");
   const slotId=String(p.selectedSlotId||"");if(!slotId)throw new Error("Выбери свободное время");
   const {data:slot,error:slotError}=await db.from("booking_slots").select("id,city,start_at,end_at,status").eq("id",slotId).eq("city",city).eq("status","available").maybeSingle();
   if(slotError||!slot)throw new Error("Это время уже занято. Обнови календарь и выбери другой вариант.");
@@ -294,6 +294,7 @@ app.get("/api/availability",async(req,res)=>{
 app.get("/api/slots",async(req,res)=>{
  if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
  if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
+ const monthStart=date.slice(0,7)+"-01";const {data:monthOpen,error:monthError}=await db.from("booking_open_months").select("opened").eq("city",city).eq("month_start",monthStart).eq("opened",true).maybeSingle();if(monthError)return res.status(500).json({error:"Не удалось проверить открытие месяца"});if(!monthOpen)return res.json([]);
  const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
  const [{data:slots,error},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("id,city,start_at,end_at").eq("city",city).eq("status","available").gte("start_at",start.toISOString()).lt("start_at",end.toISOString()).order("start_at"),
