@@ -166,7 +166,7 @@ app.post("/api/loyalty/activate",auth,async(req,res)=>{
  if(existing?.activated_at)return res.status(409).json({error:"Карта уже активирована"});
  const activatedAt=new Date().toISOString();
  if(existing){const {error}=await db.from("loyalty_members").update({activated_at:activatedAt,updated_at:activatedAt}).eq("telegram_id",telegramId);if(error)return res.status(500).json({error:"Не удалось активировать карту"});}
- else {const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",0).order("visits_required",{ascending:false}).limit(1).maybeSingle();const {error}=await db.from("loyalty_members").insert({telegram_id:telegramId,card_number:"PC-"+telegramId,visits:0,tier_id:tier?.id||null,activated_at:activatedAt,updated_at:activatedAt});if(error)return res.status(500).json({error:"Не удалось создать карту"});}
+ else {const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",0).order("visits_required",{ascending:false}).limit(1).maybeSingle();const {error}=await db.from("loyalty_members").insert({telegram_id:telegramId,visits:0,tier_id:tier?.id||null,activated_at:activatedAt,updated_at:activatedAt});if(error)return res.status(500).json({error:"Не удалось создать карту"});}
  const {data:member}=await db.from("loyalty_members").select("visits,card_number,loyalty_tiers(name,discount_percent)").eq("telegram_id",telegramId).single();
  res.json({ok:true,loyalty:{visits:member.visits,card_number:member.card_number,activated:true,name:member.loyalty_tiers?.name||"NEW",discount:member.loyalty_tiers?.discount_percent||0}});
 });
@@ -182,7 +182,7 @@ app.post("/api/stories/:id/view",auth,async(req,res)=>{
 });
 app.get("/api/my-requests",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
- const {data,error}=await db.from("booking_requests").select("id,telegram_id,telegram_username,name,phone,service,status,created_at,history,henna,toners,procedures,darkened,hair_condition,desired_result,contact_time,comment,photo_paths,reference_photo_paths,city,preferred_date,scheduled_at,scheduled_end_at").eq("telegram_id",String(req.tgUser.id)).order("created_at",{ascending:false}).limit(30);
+ const {data,error}=await db.from("booking_requests").select("id,telegram_id,telegram_username,name,phone,service,status,created_at,history,henna,toners,procedures,darkened,hair_condition,desired_result,contact_time,comment,photo_paths,reference_photo_paths,city,preferred_date,scheduled_at,scheduled_end_at,amount_paid").eq("telegram_id",String(req.tgUser.id)).order("created_at",{ascending:false}).limit(30);
  if(error)return res.status(500).json({error:"Не удалось загрузить историю"});
  const rows=await Promise.all((data||[]).map(async row=>{
   const paths=[...(row.photo_paths||[]).map((path,i)=>({path,kind:"hair",label:`Фото волос ${i+1}`})),...(row.reference_photo_paths||[]).map((path,i)=>({path,kind:"reference",label:`Референс ${i+1}`}))];
@@ -594,7 +594,7 @@ app.get("/api/admin/loyalty-members",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("loyalty_members").select("telegram_id,card_number,visits,activated_at,loyalty_tiers(name,discount_percent)").not("activated_at","is",null).order("telegram_id");
  if(error)return res.status(500).json({error:error.message});
  const ids=(data||[]).map(x=>x.telegram_id);const {data:profiles}=ids.length?await db.from("profiles").select("telegram_id,name,telegram_username").in("telegram_id",ids):{data:[]};const byId=new Map((profiles||[]).map(p=>[p.telegram_id,p]));
- res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||("PC-"+x.telegram_id),visits:x.visits,name:byId.get(x.telegram_id)?.name||byId.get(x.telegram_id)?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
+ res.json((data||[]).map(x=>({telegram_id:x.telegram_id,card_number:x.card_number||"—",visits:x.visits,name:byId.get(x.telegram_id)?.name||byId.get(x.telegram_id)?.telegram_username||"Клиент",tier_name:x.loyalty_tiers?.name||"NEW",discount_percent:x.loyalty_tiers?.discount_percent||0})));
 });
 app.patch("/api/admin/loyalty-members/:telegramId",auth,admin,async(req,res)=>{
  const patch={};if(Number.isInteger(Number(req.body.visits))&&Number(req.body.visits)>=0){patch.visits=Number(req.body.visits);const {data:tier}=await db.from("loyalty_tiers").select("id").lte("visits_required",patch.visits).order("visits_required",{ascending:false}).limit(1).maybeSingle();patch.tier_id=tier?.id||null;}
