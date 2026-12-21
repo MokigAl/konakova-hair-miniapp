@@ -79,7 +79,7 @@ async function notify(message,replyMarkup,photoAttachments=[]){
    let sent=await sendMessage(message,true);
    if(!sent.ok){
     console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
-    const plain=String(message).replace(/<\\/(?:b|i|a|code|pre)>/gi,"").replace(/<(?:b|i|a|code|pre)(?:\\s[^>]*)?>/gi,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
     sent=await sendMessage(plain,false);
     if(!sent.ok)console.error("Telegram plain-text notification failed:",sent.status,sent.result.description||"unknown error");
    }
@@ -259,7 +259,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   if(reserveError||!reserved)throw new Error("Это время только что заняли. Выбери другое.");
   const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:service.title,history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,scheduled_at:slot.start_at,scheduled_end_at:slot.end_at,slot_id:slot.id,status:"new",service_price_snapshot:service.is_free?"Бесплатно":(service.price_label||"Цена уточняется")};
   const {data,error}=await db.from("booking_requests").insert(row).select("id,created_at").single();
-  if(error){await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",slot.id);throw new Error("Не удалось сохранить заявку");}
+  if(error){console.error("Booking request insert failed:",JSON.stringify({code:error.code,message:error.message,details:error.details,hint:error.hint}));await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",slot.id);throw new Error("Не удалось сохранить заявку. Попробуй ещё раз или сообщи мастеру.");}
   await db.from("booking_slots").update({booking_request_id:data.id}).eq("id",slot.id);
   const photoItems=[...links.map((path,i)=>({path,label:`Фото волос ${i+1}`})),...referenceLinks.map((path,i)=>({path,label:`Референс ${i+1}`}))];
   const photoLines=[],photoAttachments=[];
