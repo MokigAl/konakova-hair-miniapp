@@ -231,26 +231,28 @@ app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({busyDates:[]});const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
  if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
  const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
- const [{data:slots,error:slotError},{data:blocks,error:blockError}]=await Promise.all([
-  db.from("booking_slots").select("start_at").eq("city",city).eq("status","available").gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
-  db.from("availability_blocks").select("start_at,end_at").eq("city",city).eq("all_day",true).lt("start_at",rangeEnd.toISOString()).gt("end_at",rangeStart.toISOString())
+ const [{data:slots,error:slotError},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
+  db.from("booking_slots").select("start_at,end_at").eq("city",city).eq("status","available").gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
+  db.from("availability_blocks").select("start_at,end_at").eq("city",city).lt("start_at",rangeEnd.toISOString()).gt("end_at",rangeStart.toISOString()),
+  db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",rangeEnd.toISOString()).gte("scheduled_at",rangeStart.toISOString())
  ]);
- if(slotError||blockError)return res.status(500).json({error:"Не удалось загрузить доступные даты"});
- const available=new Set((slots||[]).map(x=>moscowDate(new Date(x.start_at)))),blocked=new Set();
- for(const x of blocks||[]){const first=moscowDate(new Date(x.start_at)),last=moscowDate(new Date(new Date(x.end_at).getTime()-1)),d=new Date(first+"T00:00:00Z"),lastD=new Date(last+"T00:00:00Z");for(;d<=lastD;d.setUTCDate(d.getUTCDate()+1))blocked.add(d.toISOString().slice(0,10));}
- const busyDates=[],cursor=new Date(from+"T00:00:00Z"),last=new Date(to+"T00:00:00Z");for(;cursor<=last;cursor.setUTCDate(cursor.getUTCDate()+1)){const key=cursor.toISOString().slice(0,10);if(!available.has(key)||blocked.has(key))busyDates.push(key);}
+ if(slotError||blockError||appointmentError)return res.status(500).json({error:"Не удалось загрузить доступные даты"});
+ const valid=(slots||[]).filter(s=>!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))&&!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>new Date(s.start_at)));
+ const available=new Set(valid.map(x=>moscowDate(new Date(x.start_at))));
+ const busyDates=[],cursor=new Date(from+"T00:00:00Z"),last=new Date(to+"T00:00:00Z");for(;cursor<=last;cursor.setUTCDate(cursor.getUTCDate()+1)){const key=cursor.toISOString().slice(0,10);if(!available.has(key))busyDates.push(key);}
  res.json({busyDates});
 });
 app.get("/api/slots",async(req,res)=>{
  if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
  if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
  const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
- const [{data:slots,error},{data:blocks,error:blockError}]=await Promise.all([
+ const [{data:slots,error},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("id,city,start_at,end_at").eq("city",city).eq("status","available").gte("start_at",start.toISOString()).lt("start_at",end.toISOString()).order("start_at"),
-  db.from("availability_blocks").select("start_at,end_at").eq("city",city).lt("start_at",end.toISOString()).gt("end_at",start.toISOString())
+  db.from("availability_blocks").select("start_at,end_at").eq("city",city).lt("start_at",end.toISOString()).gt("end_at",start.toISOString()),
+  db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",end.toISOString()).gte("scheduled_at",start.toISOString())
  ]);
- if(error||blockError)return res.status(500).json({error:"Не удалось загрузить время"});
- res.json((slots||[]).filter(s=>!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))));
+ if(error||blockError||appointmentError)return res.status(500).json({error:"Не удалось загрузить время"});
+ res.json((slots||[]).filter(s=>!(blocks||[]).some(x=>new Date(x.start_at)<new Date(s.end_at)&&new Date(x.end_at)>new Date(s.start_at))&&!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>new Date(s.start_at))));
 });
 app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/slots",auth,admin,async(req,res)=>{
