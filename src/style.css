@@ -804,3 +804,63 @@ nav.bottom-dock .dock-item{width:100%;min-width:0;display:flex;flex-direction:co
     white-space:nowrap!important;
   }
 }
+
+
+/* Compact desktop navigation rail — final sizing pass */
+@media (min-width:700px) and (pointer:fine){
+  .app{
+    width:calc(100% - 224px)!important;
+    max-width:1360px!important;
+    margin-left:208px!important;
+    margin-right:16px!important;
+  }
+  nav.bottom-dock{
+    left:14px!important;
+    top:50%!important;
+    right:auto!important;
+    bottom:auto!important;
+    width:178px!important;
+    min-width:178px!important;
+    max-width:178px!important;
+    height:auto!important;
+    max-height:calc(100vh - 48px)!important;
+    min-height:0!important;
+    padding:9px!important;
+    gap:4px!important;
+    border-radius:12px!important;
+    overflow-y:auto!important;
+    transform:translateY(-50%)!important;
+  }
+  nav.bottom-dock .dock-item,
+  nav.bottom-dock button.dock-item{
+    flex:0 0 42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    padding:0 10px!important;
+    gap:9px!important;
+    border-radius:8px!important;
+    font-size:12px!important;
+  }
+  nav.bottom-dock .dock-icon{
+    flex-basis:18px!important;
+    width:18px!important;
+    height:18px!important;
+  }
+  nav.bottom-dock .dock-icon svg{width:18px!important;height:18px!important}
+  nav.bottom-dock .dock-label{font-size:12px!important}
+}
+@media (min-width:700px) and (max-width:950px) and (pointer:fine){
+  .app{
+    width:calc(100% - 208px)!important;
+    margin-left:194px!important;
+    padding-left:22px!important;
+    padding-right:22px!important;
+  }
+  nav.bottom-dock{
+    left:10px!important;
+    width:170px!important;
+    min-width:170px!important;
+    max-width:170px!important;
+  }
+}
