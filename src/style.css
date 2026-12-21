@@ -469,3 +469,67 @@ nav.bottom-dock{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
   .app { width: 100%; margin: 0 auto; }
   main:has(> .admin-tabs) { display: block; }
 }
+
+
+/* Mobile phone compatibility: 320px–899px */
+@media(max-width:899px){
+html,body,#root{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+body{min-height:100dvh}
+.app{width:100%;max-width:760px;min-width:0;margin:0 auto;padding:0 clamp(12px,4vw,26px) calc(108px + env(safe-area-inset-bottom))}
+header{height:calc(66px + env(safe-area-inset-top));min-height:66px;padding-top:env(safe-area-inset-top)}
+main{width:100%;min-width:0}main>*{min-width:0;max-width:100%}
+img,video{max-width:100%}
+.hero{min-height:clamp(390px,72svh,560px);padding:clamp(40px,8vh,66px) 0 28px;margin-top:0}
+.hero h1{max-width:100%;font-size:clamp(38px,10.5vw,70px);line-height:.96;letter-spacing:-.055em;margin:26px 0 18px}
+.page-title{padding:34px 0 22px}.page-title h1{font-size:clamp(38px,10vw,58px);line-height:1;letter-spacing:-.05em}
+.section-head{gap:10px;font-size:8px;letter-spacing:1px}.section-head>*{min-width:0}
+.about-intro{margin:22px 0 28px}.about-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.about-facts>div{min-width:0;padding:8px 6px}
+.service-list{display:block}.service-row{gap:10px}.service-row>div{min-width:0}.service-row>span{max-width:38%;white-space:normal;text-align:right}
+.service-card{display:block;min-width:0}.service-gallery{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.booking{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;max-width:100%;padding:12px 0 32px}
+.booking>* ,.booking label{min-width:0;max-width:100%}
+.booking .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.booking label:has(textarea),.booking .full,.booking .consent,.booking .two{grid-column:1}
+.booking input:not([type=checkbox]),.booking textarea,.booking select{width:100%;min-width:0;max-width:100%;font-size:16px}
+.booking-calendar{width:100%;min-width:0;padding:clamp(10px,3vw,16px)}
+.calendar-grid{gap:clamp(2px,1vw,6px)}.calendar-grid button{width:100%;min-width:0;max-width:none;aspect-ratio:1;font-size:clamp(11px,3.2vw,14px)}
+.calendar-weekdays span{font-size:clamp(7px,2vw,9px)}.calendar-head{gap:8px}.calendar-head strong{text-align:center;font-size:12px}
+.desired-field-row{min-width:0;gap:8px}.desired-field-row textarea{width:100%;min-width:0}.reference-picker{flex-basis:clamp(88px,25vw,116px);min-width:0}
+.profilebox{width:100%;max-width:100%;min-width:0}.loyalty-card{width:100%;max-width:100%;min-height:210px;padding:clamp(16px,5vw,24px)}.discount{font-size:clamp(54px,16vw,76px)}.loyalty-foot{gap:10px;flex-wrap:wrap}
+.history-card,.admin-request{min-width:0;overflow-wrap:anywhere}
+.admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:100%;overflow:visible;padding:0 0 16px;border:0}
+.admin-tabs button{width:100%;min-width:0;min-height:62px}
+main:has(>.admin-tabs){display:block;width:100%}main:has(>.admin-tabs)>*{min-width:0;max-width:100%}
+.admin-form{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+.admin-form input,.admin-form textarea,.admin-form select{width:100%;min-width:0;max-width:100%;font-size:16px}
+.admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.admin-stats button{min-width:0;padding:8px 6px}.admin-stats button strong{font-size:clamp(19px,6vw,25px)}.admin-stats button span{font-size:7px;white-space:normal;line-height:1.3}
+.request-admin-actions,.request-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.request-admin-actions button,.request-actions button{min-width:0}
+.schedule-box,.schedule-box .two{min-width:0}.schedule-box .two{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-box input,.schedule-box select{width:100%;min-width:0;font-size:16px}
+.availability-item{min-width:0;align-items:flex-start;flex-wrap:wrap}.availability-item>div{min-width:0;flex:1 1 150px}
+.request-photos{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+nav.bottom-dock{position:fixed;left:50%;right:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;height:auto;min-height:62px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;transform:translateX(-50%);border:1px solid #deded9;border-radius:12px;overflow:visible}
+nav.bottom-dock .dock-item{width:100%;min-width:0;min-height:48px;padding:5px 1px;gap:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+nav.bottom-dock .dock-icon{width:19px;height:19px}nav.bottom-dock .dock-icon svg{width:18px;height:18px}
+nav.bottom-dock .dock-label{display:block;max-width:100%;font-size:clamp(6px,1.9vw,8px);line-height:1.15;letter-spacing:0;white-space:normal;text-align:center;overflow-wrap:normal}
+.story-viewer{padding:0}.story-frame{width:100vw;height:100dvh;max-height:none;border-radius:0}
+}
+@media(max-width:599px){
+.booking .two,.schedule-box .two{grid-template-columns:minmax(0,1fr)}
+.request-admin-actions,.request-actions{grid-template-columns:minmax(0,1fr)}
+.request-admin-actions button,.request-actions button{width:100%}
+.story-copy{left:18px;right:18px}.story-copy p{font-size:13px}
+}
+@media(max-width:359px){
+.app{padding-left:12px;padding-right:12px}.brand{font-size:13px}
+.hero h1{font-size:clamp(35px,10.5vw,40px);letter-spacing:-.05em}
+.admin-tabs{gap:5px}.admin-tabs button{padding:7px 6px;grid-template-columns:16px minmax(0,1fr) 9px}
+.admin-tab-copy b{font-size:8px}.admin-tab-copy small{font-size:6.5px}
+nav.bottom-dock{width:calc(100% - 12px)}
+}
+@media(max-width:899px) and (orientation:landscape){.hero{min-height:420px}}
+@media(max-width:950px) and (pointer:coarse){
+.app{width:100%;max-width:760px;margin:0 auto}
+nav.bottom-dock{position:fixed;left:50%;right:auto;top:auto;width:calc(100% - 20px);height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex-direction:initial;transform:translateX(-50%);border:1px solid #deded9;border-radius:12px;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.bottom-dock .dock-item{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+}
