@@ -1106,3 +1106,9 @@ body{overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .home-stories .story-bubble>span:after{display:none!important}
 .home-stories .folder-front:after{display:none!important}
 @media(max-width:350px){.home-stories .stories-row{padding-left:14px;padding-right:14px;scroll-padding-left:14px;scroll-padding-right:14px}}
+
+/* Align the stories rail with the page's top/header edge */
+.home-stories{margin-left:-17px!important;margin-right:-17px!important;width:calc(100% + 34px)!important;max-width:none!important}
+.home-stories .section-head{padding-left:17px!important;padding-right:17px!important}
+.home-stories .stories-row{padding-left:17px!important;padding-right:17px!important;margin-left:0!important;margin-right:0!important}
+@media(max-width:350px){.home-stories{margin-left:-14px!important;margin-right:-14px!important;width:calc(100% + 28px)!important}.home-stories .section-head,.home-stories .stories-row{padding-left:14px!important;padding-right:14px!important}}
