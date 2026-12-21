@@ -592,3 +592,137 @@ nav.bottom-dock .dock-item{width:100%;min-width:0;display:flex;flex-direction:co
   .admin-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
   .story-frame{width:min(42vw,480px);height:88dvh}
 }
+
+
+/* KONAKOVA HAIR · corrective UI pass 2026-12 */
+.service-card{
+  padding:24px;
+  margin:18px 0;
+  border:1px solid #dededb;
+  border-radius:6px;
+  background:#fff;
+}
+.service-card>.section-head{margin-top:0;padding-top:0}
+.consent input[type="checkbox"],
+.admin-form .consent input[type="checkbox]{
+  appearance:auto;
+  -webkit-appearance:checkbox;
+  display:inline-block;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  min-height:18px;
+  margin:2px 8px 0 0;
+  padding:0;
+  border:0;
+  accent-color:#111;
+  cursor:pointer;
+}
+.admin-form .consent{
+  display:flex!important;
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  line-height:1.45;
+}
+.rating-stars,.review-stars{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  color:#111;
+  font-family:Arial,sans-serif;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+}
+.rating-stars button{
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-grid;
+  place-items:center;
+  width:36px;
+  min-width:36px;
+  height:42px;
+  min-height:42px;
+  margin:0;
+  padding:0;
+  border:0!important;
+  border-radius:4px;
+  background:transparent!important;
+  color:#c9c9c9;
+  font:400 30px/1 Arial,sans-serif;
+  letter-spacing:0;
+  box-shadow:none;
+  cursor:pointer;
+}
+.rating-stars button.selected{color:#111}
+.rating-stars button:focus-visible{outline:2px solid #777;outline-offset:2px}
+.review-stars{font-size:21px;letter-spacing:1px;white-space:nowrap}
+.rating-summary{min-width:0}
+.rating-summary>div{min-width:0}
+@media(min-width:700px) and (pointer:fine){
+  .app{
+    width:calc(100% - 300px);
+    max-width:1360px;
+    margin:0 0 0 276px;
+  }
+  nav.bottom-dock{
+    position:fixed;
+    z-index:30;
+    left:18px;
+    right:auto;
+    top:50%;
+    bottom:auto;
+    width:232px;
+    height:auto;
+    min-height:0;
+    transform:translateY(-50%);
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:6px;
+    padding:12px;
+    border:1px solid #dededb;
+    border-radius:14px;
+    background:rgba(247,247,245,.96);
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+  }
+  nav.bottom-dock .dock-item{
+    width:100%;
+    min-width:0;
+    min-height:50px;
+    display:flex;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    gap:12px;
+    padding:0 14px;
+    border:0;
+    border-radius:9px;
+    background:transparent;
+    color:#777;
+    font:600 10px Manrope,sans-serif;
+    letter-spacing:.2px;
+    text-align:left;
+  }
+  nav.bottom-dock .dock-item.active{
+    color:#111;
+    background:#ececea;
+    font-weight:800;
+  }
+  nav.bottom-dock .dock-item.active:after{display:none}
+  nav.bottom-dock .dock-icon{width:20px;height:20px;flex:0 0 20px}
+  nav.bottom-dock .dock-icon svg{width:20px;height:20px}
+  nav.bottom-dock .dock-label{display:block;font-size:10px;line-height:1.2;letter-spacing:.2px;white-space:nowrap}
+}
+@media(min-width:700px) and (max-width:950px) and (pointer:fine){
+  .app{width:calc(100% - 278px);margin-left:260px;padding-left:28px;padding-right:28px}
+  nav.bottom-dock{left:14px;width:220px}
+}
+@media(max-width:699px){
+  .service-card{padding:20px 16px}
+}
