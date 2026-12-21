@@ -1870,3 +1870,22 @@ nav button.active,.dock-item.active{border-radius:999px!important;background:#11
 @media(prefers-reduced-motion:reduce){
  .bk-bar button.on{animation:none!important}
 }
+
+
+/* Fix selected master navigation contrast: keep labels readable on the dark tab. */
+.admin-tabs>button.chosen,
+.admin-tabs>button.chosen:hover,
+.admin-tabs>button.chosen:focus-visible{
+ background:#111!important;
+ border-color:#111!important;
+ color:#fff!important;
+}
+.admin-tabs>button.chosen .admin-tab-copy b,
+.admin-tabs>button.chosen .admin-tab-arrow,
+.admin-tabs>button.chosen .admin-tab-arrow svg{
+ color:#fff!important;
+ stroke:currentColor!important;
+}
+.admin-tabs>button.chosen .admin-tab-copy small{
+ color:#d0d0d0!important;
+}
