@@ -308,7 +308,7 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  const countVisit=req.body.status==="completed"&&!request.loyalty_visit_counted;
  const statusPatch={status:req.body.status,loyalty_visit_counted:request.loyalty_visit_counted||countVisit};
- if(["rejected","cancelled"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
+ if(!["accepted","completed"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
  const {error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});
  if(countVisit){
