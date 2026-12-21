@@ -540,7 +540,29 @@ app.listen(port,"0.0.0.0",async()=>{
    });
    const menuResult=await menuResponse.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
    if(!menuResponse.ok||!menuResult.ok)console.error("Telegram menu button setup failed:",menuResult.description||menuResponse.status);
+
    else console.log("Telegram Mini App menu button configured.");
+
+   const botSettings=[
+    ["setMyName",{name:"Konakova Hair"}],
+    ["setMyDescription",{description:"KONAKOVA HAIR — запись на окрашивание и консультацию. Расскажи о своих волосах, прикрепи фотографии и выбери удобную дату. Мастер свяжется с тобой в Telegram."}],
+    ["setMyShortDescription",{short_description:"Запись на окрашивание, фото волос и связь с мастером."}],
+    ["setMyCommands",{commands:[
+     {command:"start",description:"Открыть KONAKOVA HAIR"},
+     {command:"help",description:"Помощь и список команд"},
+     {command:"id",description:"Показать Telegram ID"}
+    ]}]
+   ];
+   for(const [method,payload] of botSettings){
+    try{
+     const configured=await fetch(`https://api.telegram.org/bot${token}/${method}`,{
+      method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)
+     });
+     const answer=await configured.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+     if(!configured.ok||!answer.ok)console.error(`Telegram ${method} failed:`,answer.description||configured.status);
+     else console.log(`Telegram ${method} configured.`);
+    }catch(error){console.error(`Telegram ${method} failed:`,error.message);}
+   }
   }
  }catch(error){console.error("Telegram webhook setup failed:",error.message);}
 });
