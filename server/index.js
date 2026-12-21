@@ -229,7 +229,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 
 app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({busyDates:[]});const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
- if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
+ if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to))return res.status(400).json({error:"Некорректный диапазон дат"});
  const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
  const [{data:slots,error:slotError},{data:blocks,error:blockError}]=await Promise.all([
   db.from("booking_slots").select("start_at").eq("city",city).eq("status","available").gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
@@ -243,7 +243,7 @@ app.get("/api/availability",async(req,res)=>{
 });
 app.get("/api/slots",async(req,res)=>{
  if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
- if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
+ if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
  const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
  const [{data:slots,error},{data:blocks,error:blockError}]=await Promise.all([
   db.from("booking_slots").select("id,city,start_at,end_at").eq("city",city).eq("status","available").gte("start_at",start.toISOString()).lt("start_at",end.toISOString()).order("start_at"),
@@ -255,7 +255,7 @@ app.get("/api/slots",async(req,res)=>{
 app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/slots",auth,admin,async(req,res)=>{
  const {city,date,startTime,endTime}=req.body||{};
- if(!["Москва","Саранск"].includes(city)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(date||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(startTime||"")||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
+ if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
  const startAt=new Date(date+"T"+startTime+":00+03:00"),endAt=new Date(date+"T"+endTime+":00+03:00");
  if(startAt<=new Date()||endAt<=startAt)return res.status(400).json({error:"Укажи будущее время и корректное окончание"});
  const [{data:existing,error:existingError},{data:blocks,error:blockError}]=await Promise.all([
