@@ -129,12 +129,14 @@
 - Rescheduling an accepted booking clears its former slot association and releases the previous reserved slot.
 - Schedule updates are guarded against concurrent status changes, database overlap conflicts, and other pending requests' reserved slots.
 - Admin request, finance, analytics, and rating queries use bounded pagination instead of silently stopping at the first PostgREST page.
+- Telegram request photos are sent only after the request message itself is delivered, preventing photo-only bot notifications.
 - Analytics and finance date filters validate actual calendar dates, including the end date when the start date is omitted.
 
 ### Applied to the live Supabase project and recorded as migrations in this branch
 - Hardened the loyalty-card trigger function's `search_path`.
 - Added an index for the loyalty member tier foreign key.
 - Added database exclusion constraints to prevent overlapping slots and overlapping accepted appointments.
+- Updated private and public Storage bucket MIME allowlists for the supported image formats.
 - Verified both exclusion constraints are validated and the tier index exists.
 - Security review: the mutable-search-path warning was cleared. The remaining `rls_enabled_no_policy` notices are intentional for this server-only access model; the `anon` and `authenticated` roles have no SELECT or INSERT privilege on the public application tables. The backend uses the server-side service-role key and validates Telegram init data before private routes.
 
