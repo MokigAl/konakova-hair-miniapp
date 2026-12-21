@@ -465,3 +465,189 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 .service-price-promo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}.service-price-promo del{color:#929292;font-size:.82em;font-weight:400}.service-price-promo b{color:#171717}.service-price-promo small{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#777}.service-free-toggle{display:flex;align-items:center;gap:9px;padding:12px 0;font-size:11px;letter-spacing:.06em}.service-free-toggle input{width:18px;height:18px;accent-color:#171717}
 
 .service-unavailable{margin-top:14px;padding:13px 15px;border:1px solid #d8d8d8;border-radius:10px;color:#777;font-size:11px;font-weight:700;letter-spacing:.08em;text-align:center;background:#f7f7f7}.actions button.danger{color:#8b2929;border-color:#e4caca}
+
+
+/* Responsive layouts for the actual entry point (index.html -> /main.jsx). */
+@media (min-width:700px) and (pointer:fine) {
+  html,body,#root{min-height:100%;width:100%;overflow-x:clip}
+  .app{width:min(calc(100% - 276px),1360px);max-width:1360px;min-height:100vh;margin:0 0 0 252px;padding:0 48px 72px}
+  header{height:88px}
+  .app>main{width:100%;max-width:1180px;margin:0 auto}
+  .hero{min-height:min(650px,calc(100vh - 120px));padding:88px 0 54px;justify-content:center}
+  .hero h1{max-width:1050px;font-size:clamp(72px,7.3vw,112px);line-height:.94;letter-spacing:-.065em;margin:38px 0 26px}
+  .hero p,.page-title p{max-width:560px;font-size:15px}
+  .hero-num{padding-top:70px}
+  .home-stories{padding-top:26px}
+  .stories-row{gap:20px;padding:22px 0 28px}
+  .story-bubble{min-width:116px}
+  .story-bubble>span{width:100px;height:100px}
+  .section-head{padding:17px 0;font-size:10px}
+  .about-intro{margin:70px 0}
+  .about-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .service-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .service-row{align-items:flex-start;min-width:0;padding:22px 0}
+  .service-row>span{white-space:normal;text-align:right}
+  .page-title{padding:64px 0 36px}
+  .page-title h1{font-size:clamp(56px,5vw,76px)}
+  .service-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.7fr);column-gap:48px;align-items:start;padding:30px 0}
+  .service-card>.section-head{grid-column:1/-1}
+  .service-card>h2,.service-card>p,.service-card>strong,.service-card>.line{grid-column:1}
+  .service-card>.service-gallery{grid-column:2;grid-row:2/span 5;margin:0}
+  .service-gallery img{width:190px;height:230px}
+  .booking{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;row-gap:26px;max-width:1040px;padding:28px 0 60px}
+  .booking label{font-size:10px}
+  .booking .booking-lead,.booking .booking-section-title,.booking label:has(textarea),.booking .full,.booking .consent,.booking .two,.booking .booking-calendar{grid-column:1/-1}
+  .booking .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+  .booking-calendar{padding:24px}
+  .calendar-grid{gap:8px}
+  .calendar-grid button{max-width:62px;width:100%;justify-self:center;font-size:14px}
+  .profile-page{max-width:1000px}
+  .profile-identity{padding:28px}
+  .profile-menu-section,.profile-requests{max-width:1000px}
+  .profile-menu-item{min-height:78px}
+  .loyalty-card{max-width:620px;min-height:290px;padding:32px}
+  .history-card,.admin-request{padding:22px;margin:16px 0}
+  .request-photos{flex-wrap:wrap;overflow:visible}
+  .request-photos a,.photo-preview{flex-basis:130px}
+  .request-photos img,.photo-preview img{width:130px;height:148px}
+  .toast{bottom:28px}
+  nav.bottom-dock{position:fixed;inset:0 auto 0 0;width:220px;height:100vh;transform:none;border:0;border-right:1px solid #dededb;border-radius:0;box-shadow:none;background:#f7f7f5;backdrop-filter:none;padding:112px 20px 28px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}
+  nav.bottom-dock button{width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-start;gap:13px;padding:0 15px;border-radius:8px!important;text-align:left;font-size:11px}
+  nav.bottom-dock button.active{background:#e9e9e6!important;border:0!important}
+  nav.bottom-dock .dock-icon{width:19px;height:19px;display:grid;place-items:center;flex:0 0 19px}
+  nav.bottom-dock .dock-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  nav.bottom-dock .dock-label{font-size:11px;letter-spacing:.1px}
+  main:has(>.admin-tabs){display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:34px;align-items:start;max-width:1360px}
+  main:has(>.admin-tabs)>.admin-page-title,main:has(>.admin-tabs)>.admin-overview{grid-column:1/-1}
+  main:has(>.admin-tabs)>.admin-section-caption{grid-column:1;grid-row:3}
+  main:has(>.admin-tabs)>.admin-tabs{grid-column:1;grid-row:4;position:sticky;top:20px;display:flex;flex-direction:column;align-items:stretch;max-height:calc(100vh - 40px);overflow:auto;padding:0 14px 20px 0;border-right:1px solid #dededb}
+  main:has(>.admin-tabs)>.admin-tabs button{width:100%;min-height:48px;text-align:left;padding:12px 14px;font-size:10px}
+  main:has(>.admin-tabs)>.admin-current-section{grid-column:2;grid-row:3}
+  main:has(>.admin-tabs)>:nth-child(n+6){grid-column:2;min-width:0}
+  .admin-overview{padding:28px}
+  .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .admin-stats button{min-height:92px;padding:18px}
+  .admin-stats button strong{font-size:28px}
+  .admin-form{max-width:900px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-items:end}
+  .admin-form h2,.admin-form textarea,.admin-form button,.admin-form .upload-label{grid-column:1/-1}
+  .admin-calendar .admin-form{display:grid}
+  .request-admin-actions,.request-actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .schedule-box{padding:20px}
+  .story-viewer{padding:24px}
+  .story-frame{width:min(42vw,520px);height:88dvh;border-radius:14px}
+}
+@media (min-width:700px) and (max-width:1180px) and (pointer:fine){
+  .app{width:calc(100% - 252px);margin-left:252px;padding-left:32px;padding-right:32px}
+  main:has(>.admin-tabs){grid-template-columns:180px minmax(0,1fr);column-gap:22px}
+  .hero h1{font-size:clamp(64px,7vw,88px)}
+}
+@media (min-width:700px) and (max-width:1199px) and (pointer:coarse){
+  html,body,#root{min-width:0;width:100%;overflow-x:clip}
+  .app{width:100%;max-width:980px;margin:0 auto;padding:0 clamp(28px,5vw,64px) calc(112px + env(safe-area-inset-bottom))}
+  header{height:82px}
+  .app>main{width:100%;max-width:100%;margin:0 auto}
+  .hero{min-height:clamp(500px,65svh,680px);padding:clamp(64px,9vh,100px) 0 48px}
+  .hero h1{font-size:clamp(68px,8.5vw,104px);max-width:100%;line-height:.94;letter-spacing:-.065em}
+  .hero p,.page-title p{max-width:560px;font-size:15px}
+  .page-title{padding:58px 0 32px}
+  .page-title h1{font-size:clamp(54px,7vw,76px)}
+  .stories-row{gap:22px;padding:22px 0 28px}
+  .story-bubble{min-width:112px}
+  .story-bubble>span{width:100px;height:100px}
+  .about-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
+  .service-row{min-width:0;align-items:flex-start}
+  .service-row>span{white-space:normal;text-align:right}
+  .service-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,.8fr);column-gap:36px;align-items:start;padding:28px 0}
+  .service-card>.section-head{grid-column:1/-1}
+  .service-card>.service-gallery{grid-column:2;grid-row:2/span 5;margin:0;flex-wrap:wrap}
+  .service-gallery img{width:clamp(120px,14vw,170px);height:clamp(150px,18vw,210px)}
+  .booking{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:30px;row-gap:24px;max-width:100%;padding:24px 0 48px}
+  .booking .booking-lead,.booking .booking-section-title,.booking label:has(textarea),.booking .full,.booking .consent,.booking .two,.booking .booking-calendar{grid-column:1/-1}
+  .booking .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  .booking input:not([type=checkbox]),.booking textarea,.booking select{font-size:16px}
+  .booking-calendar{padding:22px}
+  .calendar-grid{gap:8px}
+  .calendar-grid button{max-width:72px;width:100%;justify-self:center;aspect-ratio:1}
+  .profile-page{max-width:100%}
+  .profile-identity{padding:26px}
+  .profile-menu-section,.profile-requests{max-width:100%}
+  .loyalty-card{max-width:700px;min-height:270px;padding:30px}
+  .admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow:visible;padding:8px 0 20px}
+  .admin-tabs button{min-width:0;min-height:58px;padding:12px 10px;white-space:normal}
+  .admin-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-items:end}
+  .admin-form h2,.admin-form textarea,.admin-form button,.admin-form .upload-label{grid-column:1/-1}
+  .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .admin-request,.history-card{padding:20px;margin:16px 0}
+  .request-photos{flex-wrap:wrap;overflow:visible}
+  nav.bottom-dock{position:fixed;left:50%;right:auto;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 40px),760px);height:auto;min-height:70px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;transform:translateX(-50%);border:1px solid #deded9;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+  nav.bottom-dock .dock-item{width:100%;min-width:0;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  nav.bottom-dock .dock-icon{width:21px;height:21px}
+  nav.bottom-dock .dock-icon svg{width:20px;height:20px}
+  nav.bottom-dock .dock-label{display:block;font-size:9px;line-height:1.2;white-space:normal;text-align:center;letter-spacing:0}
+  .toast{bottom:calc(100px + env(safe-area-inset-bottom))}
+  .story-viewer{padding:24px}
+  .story-frame{width:min(56vw,480px);height:min(88dvh,850px);border-radius:14px}
+}
+@media (min-width:700px) and (max-width:1199px) and (pointer:coarse) and (orientation:landscape){
+  .app{max-width:1120px;padding-left:clamp(36px,5vw,72px);padding-right:clamp(36px,5vw,72px)}
+  .hero{min-height:470px;padding-top:54px}
+  .hero h1{font-size:clamp(64px,7vw,88px)}
+  .service-list{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+  .booking{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .admin-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .story-frame{width:min(42vw,480px);height:88dvh}
+}
+@media (max-width:699px){
+  html,body,#root{width:100%;min-width:0;max-width:100%;overflow-x:clip}
+  body{min-height:100dvh}
+  .app{width:100%;max-width:760px;min-width:0;margin:0 auto;padding:0 clamp(12px,4vw,26px) calc(108px + env(safe-area-inset-bottom))}
+  header{height:calc(66px + env(safe-area-inset-top));min-height:66px;padding-top:env(safe-area-inset-top)}
+  main{width:100%;min-width:0}main>*{min-width:0;max-width:100%}
+  img,video{max-width:100%}
+  .hero{min-height:clamp(390px,72svh,560px);padding:clamp(40px,8vh,66px) 0 28px;margin-top:0}
+  .hero h1{max-width:100%;font-size:clamp(38px,10.5vw,70px);line-height:.96;letter-spacing:-.055em;margin:26px 0 18px}
+  .page-title{padding:34px 0 22px}.page-title h1{font-size:clamp(38px,10vw,58px);line-height:1;letter-spacing:-.05em}
+  .section-head{gap:10px;font-size:8px;letter-spacing:1px}.section-head>*{min-width:0}
+  .about-intro{margin:22px 0 28px}.about-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.about-facts>div{min-width:0;padding:8px 6px}
+  .service-list{display:block}.service-row{gap:10px}.service-row>div{min-width:0}.service-row>span{max-width:38%;white-space:normal;text-align:right}
+  .service-card{display:block;min-width:0}.service-gallery{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .booking{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;max-width:100%;padding:12px 0 32px}
+  .booking>*,.booking label{min-width:0;max-width:100%}
+  .booking .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .booking .booking-lead,.booking .booking-section-title,.booking label:has(textarea),.booking .full,.booking .consent,.booking .two,.booking .booking-calendar{grid-column:1}
+  .booking input:not([type=checkbox]),.booking textarea,.booking select{width:100%;min-width:0;max-width:100%;font-size:16px}
+  .booking-calendar{width:100%;min-width:0;padding:clamp(10px,3vw,16px)}
+  .calendar-grid{gap:clamp(2px,1vw,6px)}.calendar-grid button{width:100%;min-width:0;max-width:none;aspect-ratio:1;font-size:clamp(11px,3.2vw,14px)}
+  .calendar-weekdays span{font-size:clamp(7px,2vw,9px)}.calendar-head{gap:8px}.calendar-head strong{text-align:center;font-size:12px}
+  .desired-field-row{min-width:0;gap:8px}.desired-field-row textarea{width:100%;min-width:0}.reference-picker{flex-basis:clamp(88px,25vw,116px);min-width:0}
+  .profile-page{width:100%;max-width:100%;min-width:0}.profile-identity{padding:16px}.profile-loyalty-summary{gap:5px}.profile-loyalty-summary small{font-size:6.5px}
+  .profile-menu-item{gap:9px;padding:11px}.profile-menu-copy small{overflow-wrap:anywhere}
+  .loyalty-card{width:100%;max-width:100%;min-height:210px;padding:clamp(16px,5vw,24px)}.discount{font-size:clamp(54px,16vw,76px)}.loyalty-foot{gap:10px;flex-wrap:wrap}
+  .history-card,.admin-request{min-width:0;overflow-wrap:anywhere}
+  .admin-overview{padding:15px}.admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%;max-width:100%;overflow:visible;padding:0 0 16px;border:0}
+  .admin-tabs button{width:100%;min-width:0;min-height:62px}.admin-tabs button{padding:10px}
+  main:has(>.admin-tabs){display:block;width:100%}main:has(>.admin-tabs)>*{min-width:0;max-width:100%}
+  .admin-form{width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+  .admin-form input,.admin-form textarea,.admin-form select{width:100%;min-width:0;max-width:100%;font-size:16px}
+  .admin-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.admin-stats button{min-width:0;padding:8px 6px}.admin-stats button strong{font-size:clamp(19px,6vw,25px)}.admin-stats button span{font-size:7px;white-space:normal;line-height:1.3}
+  .admin-request-tools{grid-template-columns:minmax(0,1fr)}.admin-result-count{grid-column:1}
+  .request-admin-actions,.request-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.request-admin-actions button,.request-actions button{min-width:0}
+  .schedule-box,.schedule-box .two{min-width:0}.schedule-box .two{grid-template-columns:repeat(2,minmax(0,1fr))}.schedule-box input,.schedule-box select{width:100%;min-width:0;font-size:16px}
+  .availability-item{min-width:0;align-items:flex-start;flex-wrap:wrap}.availability-item>div{min-width:0;flex:1 1 150px}
+  .request-photos{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+  nav.bottom-dock{position:fixed;left:50%;right:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 20px);max-width:540px;height:auto;min-height:62px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;transform:translateX(-50%);border:1px solid #deded9;border-radius:12px;overflow:visible}
+  nav.bottom-dock .dock-item{width:100%;min-width:0;min-height:48px;padding:5px 1px;gap:4px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  nav.bottom-dock .dock-icon{width:19px;height:19px}nav.bottom-dock .dock-icon svg{width:18px;height:18px}
+  nav.bottom-dock .dock-label{display:block;max-width:100%;font-size:clamp(6px,1.9vw,8px);line-height:1.15;letter-spacing:0;white-space:normal;text-align:center;overflow-wrap:normal}
+  .story-viewer{padding:0}.story-frame{width:100vw;height:100dvh;max-height:none;border-radius:0}
+}
+@media(max-width:359px){
+  .app{padding-left:12px;padding-right:12px}.brand{font-size:13px}
+  .hero h1{font-size:clamp(35px,10.5vw,40px);letter-spacing:-.05em}
+  .admin-tabs{gap:5px}.admin-tabs button{padding:7px 6px}
+  .admin-tab-copy b{font-size:8px}.admin-tab-copy small{font-size:6.5px}
+  nav.bottom-dock{width:calc(100% - 12px)}
+}
+@media(max-width:699px) and (orientation:landscape){.hero{min-height:420px}}
