@@ -100,7 +100,7 @@ async function notify(message,replyMarkup,photoAttachments=[]){
     const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
     sent={ok:response.ok&&result.ok,result,status:response.status};
    }
-   if(!sent.ok)console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");
+   if(!sent.ok){console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");return;}
    for(const item of photoAttachments){
     let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
     let photoResult=await photoResponse.json().catch(()=>({ok:false}));
