@@ -677,3 +677,189 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 }
 
 .completed-bookings-heading{margin-top:30px;padding-top:22px;border-top:1px solid #e8e8e8}.completed-history-card{opacity:.82}
+
+
+/* Client review form and photo attachments */
+.review-compose{margin-top:22px;padding:clamp(18px,4vw,26px);border:1px solid #e9e9e6;border-radius:26px;background:#fafaf9;display:grid;gap:22px}
+.review-compose-head .review-eyebrow{font-size:10px;letter-spacing:1.6px;font-weight:700;color:#92928d}
+.review-compose-head h3{font-size:clamp(22px,4vw,28px);letter-spacing:-.7px;margin:9px 0 6px;font-weight:600}
+.review-compose-head p{margin:0;color:#777;font-size:14px;line-height:1.5}
+.review-rating-control{padding:17px;border-radius:20px;background:#fff;border:1px solid #ededeb}
+.review-rating-label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px;font-size:13px;color:#777}
+.review-rating-label b{color:#111;font-size:12px}
+.rating-stars{gap:9px!important;flex-wrap:nowrap!important}
+.rating-stars button{width:48px!important;height:48px!important;min-width:0!important;min-height:0!important;flex:1 1 0!important;max-width:58px!important;border-radius:16px!important;background:#f1f1ef!important;color:#c5c5c0!important;display:grid!important;place-items:center!important;padding:10px!important;transition:background .18s ease,color .18s ease,transform .18s ease!important}
+.rating-stars button svg{width:100%;height:100%;fill:currentColor;stroke:none}
+.rating-stars button.selected{background:#151515!important;color:#fff!important}
+.rating-stars button:active{transform:scale(.94)}
+.review-comment-label{display:grid;gap:10px;font-size:13px;font-weight:600}
+.review-comment-label>span{display:flex;align-items:center;gap:8px}
+.review-comment-label small{font-weight:400;color:#92928d}
+.review-comment-label textarea{margin:0!important;min-height:112px!important;border-radius:18px!important;padding:16px!important;background:#fff!important;border:1px solid #e7e7e4!important;resize:vertical!important;font:inherit!important;font-size:15px!important}
+.review-photo-upload{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px;border-radius:18px;background:#fff;border:1px solid #e9e9e6}
+.review-photo-upload>div{display:grid;gap:5px}
+.review-photo-upload b{font-size:13px}
+.review-photo-upload small{font-size:11px;color:#888}
+.review-photo-button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 15px;border-radius:999px;background:#151515;color:#fff;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.review-photo-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.review-photo-preview{display:flex;gap:10px;flex-wrap:wrap}
+.review-photo-preview>div{position:relative;width:76px;height:76px;border-radius:16px;overflow:hidden}
+.review-photo-preview img{width:100%;height:100%;object-fit:cover}
+.review-photo-preview button{position:absolute;right:4px;top:4px;width:24px;height:24px;border:0;border-radius:50%;background:#111;color:#fff;font-size:17px;line-height:1}
+.review-submit{min-height:54px;border:0;border-radius:999px;background:#111;color:#fff;padding:0 22px;font-size:13px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.review-submit span{font-size:19px}
+.review-admin-photos{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.review-admin-photos img{width:88px;height:88px;object-fit:cover;border-radius:14px}
+@media(max-width:420px){.rating-stars{gap:6px!important}
+
+
+/* DESKTOP ADAPTATION · KONAKOVA HAIR */
+@media (min-width: 700px) and (pointer: fine) {
+  body { min-width: 320px; }
+  .app {
+    width: min(100% - 276px, 1360px);
+    max-width: 1360px;
+    min-height: 100vh;
+    margin: 0 0 0 252px;
+    padding: 0 48px 72px;
+  }
+  header {
+    height: 88px;
+    position: relative;
+    z-index: 2;
+  }
+  nav.bottom-dock {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 220px;
+    height: 100vh;
+    transform: none;
+    border-top: 0;
+    border-right: 1px solid #dededb;
+    box-shadow: none;
+    background: #f7f7f5;
+    backdrop-filter: none;
+    padding: 112px 20px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  nav.bottom-dock button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 13px;
+    padding: 0 15px;
+    border-radius: 4px;
+    text-align: left;
+    font-size: 11px;
+  }
+  nav.bottom-dock button.active {
+    background: #e9e9e6;
+    border: 0;
+  }
+  nav.bottom-dock .dock-icon { width: 19px; height: 19px; display: grid; place-items: center; flex: 0 0 19px; }
+  nav.bottom-dock .dock-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  nav.bottom-dock .dock-label { font-size: 11px; letter-spacing: .1px; }
+  .app > main { width: 100%; max-width: 1180px; margin: 0 auto; }
+  .hero {
+    min-height: min(650px, calc(100vh - 120px));
+    padding: 88px 0 54px;
+    justify-content: center;
+  }
+  .hero h1 {
+    max-width: 1050px;
+    font-size: clamp(72px, 7.3vw, 112px);
+    line-height: .94;
+    letter-spacing: -6px;
+    margin: 38px 0 26px;
+  }
+  .hero p, .page-title p { max-width: 560px; font-size: 15px; }
+  .hero-num { padding-top: 70px; }
+  .home-stories { padding-top: 26px; }
+  .stories-row { gap: 20px; padding: 22px 0 28px; }
+  .story-bubble { min-width: 116px; }
+  .story-bubble > span { width: 100px; height: 100px; }
+  .section-head { padding: 17px 0; font-size: 10px; }
+  .about-intro { margin: 70px 0; }
+  .about-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+  .service-row { align-items: flex-start; min-width: 0; padding: 22px 0; }
+  .service-row > span { white-space: normal; text-align: right; }
+  .post { padding: 28px 0; }
+  .post h2, .service-card h2 { font-size: 27px; }
+  .page-title { padding: 64px 0 36px; }
+  .page-title h1 { font-size: clamp(56px, 5vw, 76px); }
+  .service-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .7fr); column-gap: 48px; align-items: start; padding: 30px 0; }
+  .service-card > .section-head { grid-column: 1 / -1; }
+  .service-card > h2, .service-card > p, .service-card > strong, .service-card > .line { grid-column: 1; }
+  .service-card > .service-gallery { grid-column: 2; grid-row: 2 / span 5; margin: 0; }
+  .service-gallery img { width: 190px; height: 230px; }
+  .booking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 36px;
+    row-gap: 26px;
+    max-width: 1040px;
+    padding: 28px 0 60px;
+  }
+  .booking label { font-size: 10px; }
+  .booking label:has(textarea), .booking .full, .booking .consent, .booking .two { grid-column: 1 / -1; }
+  .booking .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; }
+  .booking-calendar { padding: 24px; }
+  .calendar-grid { gap: 8px; }
+  .calendar-grid button { max-width: 62px; width: 100%; justify-self: center; font-size: 14px; }
+  .profilebox { max-width: 900px; padding: 40px 0; }
+  .loyalty-card { max-width: 620px; min-height: 290px; padding: 32px; }
+  .history-card, .admin-request { padding: 22px; margin: 16px 0; }
+  .request-photos { flex-wrap: wrap; overflow: visible; }
+  .request-photos a, .photo-preview { flex-basis: 130px; }
+  .request-photos img, .photo-preview img { width: 130px; height: 148px; }
+  .toast { bottom: 28px; }
+  .admin-tabs {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100vh - 40px);
+    overflow: auto;
+    padding: 0 16px 20px 0;
+    border-right: 1px solid #dededb;
+  }
+  .admin-tabs button { width: 100%; min-height: 44px; text-align: left; padding: 12px 14px; font-size: 9px; }
+  main:has(> .admin-tabs) {
+    display: grid;
+    grid-template-columns: 205px minmax(0, 1fr);
+    column-gap: 34px;
+    align-items: start;
+    max-width: 1360px;
+  }
+  main:has(> .admin-tabs) > .admin-tabs { grid-column: 1; grid-row: 1 / span 30; }
+  main:has(> .admin-tabs) > :not(.admin-tabs) { grid-column: 2; min-width: 0; }
+  main:has(> .admin-tabs) > .admin-tabs + * { grid-column: 2; }
+  .admin-request, .history-card, .availability-item { break-inside: avoid; }
+  .admin-analytics .admin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .admin-form { max-width: 900px; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; align-items: end; }
+  .admin-form h2, .admin-form textarea, .admin-form button, .admin-form .upload-label { grid-column: 1 / -1; }
+  .admin-calendar .admin-form { display: grid; }
+  .request-admin-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .schedule-box { padding: 20px; }
+}
+@media (min-width: 700px) and (pointer: fine) and (max-width: 1180px) {
+  .app { width: calc(100% - 252px); margin-left: 252px; padding-left: 32px; padding-right: 32px; }
+  main:has(> .admin-tabs) { grid-template-columns: 175px minmax(0, 1fr); column-gap: 22px; }
+  .hero h1 { font-size: clamp(64px, 7vw, 88px); }
+}
+@media (min-width: 1500px) and (pointer: fine) {
+  .app { margin-left: 280px; width: min(calc(100% - 320px), 1420px); }
+  nav.bottom-dock { width: 248px; padding-left: 24px; padding-right: 24px; }
+}
+@media (max-width: 699px) {
+  .app { width: 100%; margin: 0 auto; }
+  main:has(> .admin-tabs) { display: block; }
+}
