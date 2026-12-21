@@ -371,7 +371,7 @@ app.post("/api/analytics/view",auth,async(req,res)=>{
 app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
  const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
-  db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).order("viewed_on",{ascending:true}),
+  db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).lte("viewed_on",to).order("viewed_on",{ascending:true}),
   db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString())
  ]);
  if(viewError||requestError){console.error("Admin analytics query failed:",viewError?.message||"",requestError?.message||"");return res.status(500).json({error:"Не удалось загрузить статистику. Проверь подключение базы данных."});}
