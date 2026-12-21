@@ -463,3 +463,5 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 
 /* Service price promotions */
 .service-price-promo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px}.service-price-promo del{color:#929292;font-size:.82em;font-weight:400}.service-price-promo b{color:#171717}.service-price-promo small{font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:#777}.service-free-toggle{display:flex;align-items:center;gap:9px;padding:12px 0;font-size:11px;letter-spacing:.06em}.service-free-toggle input{width:18px;height:18px;accent-color:#171717}
+
+.service-unavailable{margin-top:14px;padding:13px 15px;border:1px solid #d8d8d8;border-radius:10px;color:#777;font-size:11px;font-weight:700;letter-spacing:.08em;text-align:center;background:#f7f7f7}.actions button.danger{color:#8b2929;border-color:#e4caca}
