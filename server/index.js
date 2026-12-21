@@ -383,14 +383,15 @@ app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
  res.json({from,to,views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
 });
 app.get("/api/admin/finance",auth,admin,async(req,res)=>{
- const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});\n const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
+ const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\\d{4}-\\d{2}-\\d{2}$/.test(from)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});
+ const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
  if(error)return res.status(500).json({error:"Не удалось загрузить финансовую статистику"});
- const today=moscowDate(new Date());
  const toDate=s=>new Date(s+"T00:00:00Z");
  const addDays=(s,n)=>{const d=toDate(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
  const dow=(toDate(today).getUTCDay()+6)%7,weekStart=addDays(today,-dow),monthStart=today.slice(0,7)+"-01",yearStart=today.slice(0,4)+"-01-01";
  const periods={day:today,week:weekStart,month:monthStart,year:yearStart};
- const selectedFrom=from||monthStart,selectedTo=to;\n const totals={};
+ const selectedFrom=from||monthStart,selectedTo=to;
+ const totals={};
  for(const [key,start] of Object.entries(periods)){
   const rangeStart=from?selectedFrom:start;const rangeEnd=from?selectedTo:today;const rows=(data||[]).filter(x=>{const day=moscowDate(new Date(x.completed_at));return day>=rangeStart&&day<=rangeEnd;});
   const revenue=rows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0);
