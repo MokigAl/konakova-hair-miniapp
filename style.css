@@ -1889,3 +1889,62 @@ nav button.active,.dock-item.active{border-radius:999px!important;background:#11
 .admin-tabs>button.chosen .admin-tab-copy small{
  color:#d0d0d0!important;
 }
+
+
+/* Contrast guard: every dark action keeps readable foreground, including nested SVGs. */
+.black,.black:hover,.black:focus-visible,
+button.black,a.black,
+.story-action,.request-action-primary,
+.bk-nav button.next,
+.booking-time-grid button.selected,
+.bk .bk-chips button[aria-pressed=true],
+.client-request-filters button.selected,
+.admin-tabs>button.chosen,
+nav.bottom-dock .dock-item.active{
+ color:#fff!important;
+}
+.black *,button.black *,a.black *,
+.story-action *, .request-action-primary *,
+.bk-nav button.next *,
+.booking-time-grid button.selected *,
+.bk .bk-chips button[aria-pressed=true] *,
+.client-request-filters button.selected *,
+.admin-tabs>button.chosen *,
+nav.bottom-dock .dock-item.active *{
+ color:#fff!important;
+ fill:currentColor!important;
+ stroke:currentColor;
+}
+.admin-tabs>button.chosen .admin-tab-copy small{color:#d6d6d6!important}
+button:disabled{cursor:not-allowed}
+button{min-width:0}
+button:not(.calendar-grid button):not(.bk-bar button){overflow-wrap:anywhere}
+
+/* Compact home layout without squeezing or overlapping controls. */
+.app main:has(>.hero){
+ gap:18px!important;
+}
+.app main:has(>.hero)>.hero{
+ margin:0!important;
+}
+.app main:has(>.hero)>section{
+ margin:0!important;
+}
+.app main:has(>.hero)>.hero+section{
+ margin-top:0!important;
+}
+.app main:has(>.hero) .hero{
+ padding:clamp(22px,5vw,38px)!important;
+}
+.app main:has(>.hero) .hero button{
+ max-width:100%;
+ white-space:normal;
+}
+.app main:has(>.hero) .section-head{
+ margin:8px 0 12px!important;
+}
+@media(max-width:520px){
+ .app main:has(>.hero){gap:14px!important}
+ .app main:has(>.hero) .hero{padding:22px 18px!important}
+ .app main:has(>.hero) .hero button{min-height:46px;padding:0 18px}
+}
