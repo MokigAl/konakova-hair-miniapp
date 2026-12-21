@@ -328,3 +328,30 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 .dock-item{font-size:9px;font-weight:700;letter-spacing:.05px;}
 .dock-label{font-size:9px;font-weight:700;letter-spacing:.05px;}
 .story-copy h2{font-family:"Onest",Arial,sans-serif;font-size:clamp(25px,6.8vw,36px);font-weight:700;letter-spacing:-1.1px;line-height:1.04;}
+
+
+/* Stories menu refresh · title anchored below the story previews */
+.home-stories{padding-top:18px;padding-bottom:4px}
+.home-stories .story-menu-heading{
+ display:flex;align-items:center;justify-content:flex-end;
+ margin-top:7px;padding:12px 0 0;border-top:1px solid #e9e9e9;
+}
+.home-stories .story-menu-heading span{
+ font-family:"Onest",Arial,sans-serif;font-size:11px;font-weight:800;
+ letter-spacing:1.8px;line-height:1;text-transform:uppercase;color:#171717;
+}
+.home-stories .stories-row{gap:14px;padding:8px 0 10px}
+.home-stories .story-bubble{
+ font-family:"Onest",Arial,sans-serif;font-size:10px;font-weight:650;
+ letter-spacing:0;gap:7px;
+}
+.home-stories .story-bubble small{
+ font-family:"Onest",Arial,sans-serif;font-size:10px;font-weight:600;
+ letter-spacing:0;color:#555;
+}
+.home-stories .folder-card{font-family:"Onest",Arial,sans-serif}
+.home-stories .empty{font-family:"Onest",Arial,sans-serif;letter-spacing:.6px}
+@media(max-width:390px){
+ .home-stories .story-menu-heading{margin-top:5px;padding-top:11px}
+ .home-stories .story-menu-heading span{font-size:10px}
+}
