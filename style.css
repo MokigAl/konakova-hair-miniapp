@@ -1336,3 +1336,29 @@ nav.bottom-dock{
 .loyalty-progress-card p,.loyalty-note{margin:0;color:#777;font-size:10px;line-height:1.55}
 .loyalty-note{margin:13px 2px}
 @media(max-width:390px){.loyalty-onboarding{padding:19px}.loyalty-card{min-height:230px;padding:18px}.loyalty-card .discount{font-size:61px}}
+
+
+/* Final client-card refinement: restore the original clean, solid dark card. */
+.loyalty-card{min-height:230px!important;padding:23px!important;border:1px solid #303030!important;border-radius:18px!important;background:#111!important;box-shadow:0 8px 22px rgba(0,0,0,.08)!important;overflow:hidden}
+.loyalty-card:before{display:none!important}
+.loyalty-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.loyalty-card-brand{display:grid;gap:5px}
+.loyalty-card-brand b{font-family:inherit;font-size:13px;font-weight:750;letter-spacing:1.6px;color:#fff}
+.loyalty-card-brand small{font-size:7px;letter-spacing:1.1px;color:#aaa}
+.loyalty-chip{margin-left:auto;white-space:nowrap}
+.loyalty-card-middle{margin:23px 0 20px}
+.loyalty-card .tier{font-family:inherit;font-size:11px;font-weight:650;letter-spacing:1.6px;color:#ddd}
+.loyalty-card .discount{font-family:inherit!important;font-size:clamp(54px,15vw,66px)!important;font-weight:650!important;line-height:1!important;letter-spacing:-2px!important;margin-top:5px!important;color:#fff}
+.loyalty-card .discount sup{font-family:inherit!important;font-size:.42em!important;font-weight:650!important;vertical-align:super!important;letter-spacing:0!important;margin-left:3px!important}
+.loyalty-card-bottom{border-top:1px solid #444;padding-top:13px}
+.loyalty-card-bottom small{font-size:7px;letter-spacing:1.1px;color:#999}
+.loyalty-card-bottom b{font-family:inherit;font-size:11px;font-weight:600;color:#f5f5f5}
+.loyalty-card-bottom .loyalty-id{font-size:10px;letter-spacing:.7px;color:#fff}
+.client-visit{padding:15px 0;border-bottom:1px solid var(--line)}
+.client-visit-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.client-visit-top>div{display:grid;gap:5px;min-width:0}
+.client-visit-top b{font-size:12px;font-weight:700;line-height:1.4}
+.client-visit-top small{font-size:10px;color:#888}
+.client-visit-top strong{flex:0 0 auto;font-size:11px;font-weight:650;color:#333}
+.client-visit p{margin:7px 0 0;font-size:10px;line-height:1.5;color:#888}
+@media(max-width:390px){.loyalty-card{min-height:220px!important;padding:19px!important}.loyalty-card .discount{font-size:56px!important}}
