@@ -355,3 +355,14 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
  .home-stories .story-menu-heading{margin-top:5px;padding-top:11px}
  .home-stories .story-menu-heading span{font-size:10px}
 }
+
+
+/* Story names in the main menu */
+.home-stories .story-bubble,
+.home-stories .story-bubble small{
+ font-family:"DM Sans",Arial,sans-serif;
+ font-weight:650;
+ letter-spacing:-.12px;
+}
+.home-stories .story-bubble{font-size:11px}
+.home-stories .story-bubble small{font-size:10px;font-weight:600}
