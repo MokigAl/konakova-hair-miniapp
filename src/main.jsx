@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
-import "./style.css?dockfix=20261221b";
+import "./style.css?reviewui=20261221c";
 
 const api = import.meta.env.VITE_API_URL || "";
 const tg = window.Telegram?.WebApp;
