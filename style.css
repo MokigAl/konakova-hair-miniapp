@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Onest:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{font-family:Manrope,Arial,sans-serif;color:#111;background:#fff;font-synthesis:none;--ink:#111;--muted:#777;--line:#e8e8e8;--soft:#f6f6f6;--soft2:#f0f0f0;--radius:16px;--pill:999px;color-scheme:light}
 *{box-sizing:border-box}
 html,body,#root{min-height:100%;margin:0;background:#fff}
@@ -321,3 +321,10 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 .loyalty-card .discount sup{font-family:inherit;font-size:21px;vertical-align:super;}
 .loyalty-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #555;padding-top:12px;font-size:8px;letter-spacing:.6px;}
 .loyalty-id{font-size:9px;letter-spacing:1px;color:#999;margin-top:14px;}
+
+
+/* Fresh typography for the bottom navigation and story headlines */
+.dock-item,.dock-label,nav.bottom-dock button{font-family:"Onest",Arial,sans-serif;}
+.dock-item{font-size:9px;font-weight:700;letter-spacing:.05px;}
+.dock-label{font-size:9px;font-weight:700;letter-spacing:.05px;}
+.story-copy h2{font-family:"Onest",Arial,sans-serif;font-size:clamp(25px,6.8vw,36px);font-weight:700;letter-spacing:-1.1px;line-height:1.04;}
