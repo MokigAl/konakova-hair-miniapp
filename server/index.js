@@ -41,7 +41,7 @@ function isSafeRasterImage(file){
  if(file.mimetype==="image/jpeg")return b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
  if(file.mimetype==="image/png")return b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
  if(file.mimetype==="image/webp")return b.toString("ascii",0,4)==="RIFF"&&b.toString("ascii",8,12)==="WEBP";
- if(["image/heic","image/heif","image/avif"].includes(file.mimetype)){const brand=b.toString("ascii",8,12);return b.toString("ascii",4,8)==="ftyp"&&["heic","heix","hevc","hevx","heim","heis","hevm","hevs","mif1","msf1","avif","avis"].includes(brand);}
+ if(["image/heic","image/heif","image/avif"].includes(file.mimetype)){const brand=b.toString("ascii",8,12);if(b.toString("ascii",4,8)!=="ftyp")return false;if(file.mimetype==="image/avif")return ["avif","avis"].includes(brand);return ["heic","heix","hevc","hevx","heim","heis","hevm","hevs","mif1","msf1"].includes(brand);}
  return false;
 }
 function isSafePublicImage(file){return ["image/jpeg","image/png","image/webp","image/avif"].includes(file?.mimetype)&&isSafeRasterImage(file);}
