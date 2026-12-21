@@ -345,11 +345,11 @@ app.post("/api/internal/reminders",async(req,res)=>{
   const at=new Date(item.scheduled_at),formatted=at.toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"});
   if(!item.reminder_24h_sent&&at>twoHours&&at<=twentyFour){
    const {data:claimed}=await db.from("booking_requests").update({reminder_24h_sent:true,confirmation_24h_status:"pending",confirmation_24h_sent_at:now.toISOString(),confirmation_24h_answered_at:null}).eq("id",item.id).eq("reminder_24h_sent",false).select("id").maybeSingle();
-   if(claimed){const ok=await sendConfirmationRequest(item,"24h");if(ok)sent24++;else await db.from("booking_requests").update({reminder_24h_sent:false,confirmation_24h_status:"not_sent",confirmation_24h_sent_at:null}).eq("id",item.id);}
+   if(claimed){const ok=await sendConfirmationRequest(item,"24h");if(ok){sent24++;await notify(`<b>KONAKOVA HAIR · НАПОМИНАНИЕ КЛИЕНТУ</b>\nЗаявка №${formatRequestNumber(item.id)} · ${escapeHtml(item.name)}\nОтправлен запрос подтверждения за 24 часа. Ожидаем ответ клиента.`);}else await db.from("booking_requests").update({reminder_24h_sent:false,confirmation_24h_status:"not_sent",confirmation_24h_sent_at:null}).eq("id",item.id);}
   }
   if(!item.reminder_2h_sent&&at<=twoHours){
    const {data:claimed}=await db.from("booking_requests").update({reminder_2h_sent:true,confirmation_2h_status:"pending",confirmation_2h_sent_at:now.toISOString(),confirmation_2h_answered_at:null}).eq("id",item.id).eq("reminder_2h_sent",false).select("id").maybeSingle();
-   if(claimed){const ok=await sendConfirmationRequest(item,"2h");if(ok)sent2++;else await db.from("booking_requests").update({reminder_2h_sent:false,confirmation_2h_status:"not_sent",confirmation_2h_sent_at:null}).eq("id",item.id);}
+   if(claimed){const ok=await sendConfirmationRequest(item,"2h");if(ok){sent2++;await notify(`<b>KONAKOVA HAIR · НАПОМИНАНИЕ КЛИЕНТУ</b>\nЗаявка №${formatRequestNumber(item.id)} · ${escapeHtml(item.name)}\nОтправлен запрос подтверждения за 2 часа. Ожидаем ответ клиента.`);}else await db.from("booking_requests").update({reminder_2h_sent:false,confirmation_2h_status:"not_sent",confirmation_2h_sent_at:null}).eq("id",item.id);}
   }
  }
  res.json({ok:true,sent24,sent2});
