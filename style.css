@@ -1454,3 +1454,32 @@ button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .bk-list em{font-style:normal;text-align:right}
 
 .bk select{display:block;width:100%;margin-top:8px;border:0;border-radius:14px;background-color:#f2f2ef;padding:14px 16px;font-size:16px}
+
+/* Единая типографика и ритм нового экрана записи */
+.bk{max-width:760px;margin:0 auto;padding:0 0 112px}
+.bk .bk-top{margin:4px 0 14px;align-items:center}
+.bk .bk-top h1{font-family:Manrope,Arial,sans-serif;font-size:clamp(26px,6vw,34px);font-weight:700;letter-spacing:-.045em;line-height:1.12}
+.bk .bk-top span{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.bk-bar{gap:7px;margin:0 0 26px}
+.bk .bk-bar button{height:4px;border-radius:999px;background:var(--soft2)}
+.bk .bk form.booking{gap:20px}
+.bk fieldset,.bk form.booking>label{min-width:0}
+.bk legend,.bk label{font-family:Manrope,Arial,sans-serif;font-weight:600;line-height:1.4}
+.bk .bk-chips{gap:8px}
+.bk .bk-chips button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:var(--pill);background:var(--soft);font-size:14px;font-weight:600;transition:background .18s,border-color .18s,color .18s}
+.bk .bk-chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.bk textarea,.bk input:not([type=checkbox]):not([type=file]){min-height:52px;border:1px solid var(--line);border-radius:var(--radius);background:var(--soft);padding:14px 16px;font-family:Manrope,Arial,sans-serif;font-size:15px;line-height:1.5;box-shadow:none}
+.bk textarea{min-height:116px;resize:vertical}
+.bk textarea:focus,.bk input:focus{outline:2px solid rgba(17,17,17,.16);outline-offset:1px;border-color:#aaa}
+.bk .bk-drop{min-height:112px;border:1px dashed #c9c9c9;border-radius:var(--radius);background:var(--soft);padding:24px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.bk .bk-drop b{font-size:14px}
+.bk .bk-drop small{font-size:12px;line-height:1.5}
+.bk .bk-nav{gap:10px;padding-top:4px}
+.bk .bk-nav button{min-height:50px;border-radius:var(--pill);font-family:Manrope,Arial,sans-serif;font-size:14px;font-weight:700;letter-spacing:.01em}
+.bk .bk-nav button.next{background:var(--ink);border-color:var(--ink)}
+.bk .bk-nav button:not(.next){background:var(--soft);border-color:var(--line)}
+.bk .bk-nav button:focus-visible,.bk .bk-chips button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.bk-phone{min-width:0}
+.bk-phone span{font-weight:700}
+.bk-phone input{min-width:0}
+@media(min-width:700px){.bk{padding-left:0;padding-right:0}.bk form.booking{gap:22px}}
