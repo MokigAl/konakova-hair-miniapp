@@ -675,3 +675,5 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
  .admin-analytics>.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .rating-summary{padding:16px}.rating-summary>strong{font-size:42px}
 }
+
+.completed-bookings-heading{margin-top:30px;padding-top:22px;border-top:1px solid #e8e8e8}.completed-history-card{opacity:.82}
