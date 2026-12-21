@@ -117,3 +117,29 @@
 7. Проверка production-сайта и Telegram Mini App.
 
 Каждая задача закрывается только после проверки результата в опубликованной версии.
+
+
+## Implementation log — 2026-12-22
+
+### Completed in the working branch (pending review and merge)
+- Booking, review, service, and story image uploads now validate raster file signatures rather than trusting MIME alone; SVG and mismatched payloads are rejected.
+- iPhone HEIC/HEIF and AVIF image signatures are supported for photo uploads; image size is capped at 8 MB on photo routes.
+- Manually created time slots are checked against accepted appointments as well as existing slots and calendar blocks.
+- The master workspace counts accepted bookings separately from new/reviewing requests; completed visits remain in the history list.
+- Rescheduling an accepted booking clears its former slot association and releases the previous reserved slot.
+- Schedule updates are guarded against concurrent status changes and database overlap conflicts.
+- Analytics and finance date filters validate actual calendar dates, including the end date when the start date is omitted.
+
+### Applied to the live Supabase project and recorded as migrations in this branch
+- Hardened the loyalty-card trigger function's `search_path`.
+- Added an index for the loyalty member tier foreign key.
+- Added database exclusion constraints to prevent overlapping slots and overlapping accepted appointments.
+- Verified both exclusion constraints are validated and the tier index exists.
+- Security review: the mutable-search-path warning was cleared. The remaining `rls_enabled_no_policy` notices are intentional for this server-only access model; the `anon` and `authenticated` roles have no SELECT or INSERT privilege on the public application tables. The backend uses the server-side service-role key and validates Telegram init data before private routes.
+
+### Still required before calling the stages complete
+- Complete end-to-end testing in the Telegram Mini App and ordinary browser, including real Telegram notification delivery and photo viewing.
+- Review all status transitions, cancellation, rescheduling, loyalty visit counting, and payment calculations against live test scenarios.
+- Test finance and analytics for short and long custom date ranges and verify displayed totals against database queries.
+- Consolidate the active stylesheet incrementally. The current CSS audit is in `DESIGN_AUDIT.md`; no mass CSS rewrite has been made.
+- Verify desktop and mobile layouts at the documented viewport sizes, then merge and publish only after CI and production smoke checks pass.
