@@ -108,7 +108,7 @@ app.post("/api/telegram/webhook",async(req,res)=>{
 app.get("/api/public",async(req,res)=>{
  if(!db)return res.json({services:[],posts:[],stories:[]});
  const [s,p,st,br]=await Promise.all([
-  db.from("services").select("id,title,description,price_label,duration_label,photo_paths,base_price,discount_percent,promo_label,promo_start_at,promo_end_at,is_free").eq("active",true).order("sort_order"),
+  db.from("services").select("id,title,description,price_label,duration_label,photo_paths,base_price,discount_percent,promo_label,promo_start_at,promo_end_at,is_free,is_available").eq("active",true).order("sort_order"),
   db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
   db.from("stories").select("id,title,body,action_label,action_url,folder,media_path,media_type,created_at,expires_at").eq("published",true).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("created_at",{ascending:false}),
   db.from("booking_requests").select("service")
@@ -373,9 +373,19 @@ app.patch("/api/admin/services/:id",auth,admin,async(req,res)=>{
  for(const k of ["promo_start_at","promo_end_at"])if(req.body[k]!==undefined)allowed[k]=req.body[k]||null;
  if(typeof req.body.is_free==="boolean"){allowed.is_free=req.body.is_free;if(req.body.is_free)allowed.discount_percent=0;}
  if(typeof req.body.active==="boolean")allowed.active=req.body.active;
+ if(typeof req.body.is_available==="boolean")allowed.is_available=req.body.is_available;
  if(!Object.keys(allowed).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("services").update(allowed).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
+});
+app.delete("/api/admin/services/:id",auth,admin,async(req,res)=>{
+ const {data:service,error:readError}=await db.from("services").select("id,photo_paths").eq("id",req.params.id).maybeSingle();
+ if(readError)return res.status(500).json({error:readError.message});
+ if(!service)return res.status(404).json({error:"Услуга не найдена"});
+ const {error}=await db.from("services").delete().eq("id",req.params.id);
+ if(error)return res.status(500).json({error:error.message});
+ if(service.photo_paths?.length)await db.storage.from("public-media").remove(service.photo_paths);
+ res.json({ok:true});
 });
 app.get("/api/admin/stories",auth,admin,async(req,res)=>{const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false});if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>{
