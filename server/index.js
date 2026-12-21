@@ -445,6 +445,10 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});
  let paid=request.amount_paid;
  if(req.body.status==="completed"){
+  if(request.status!=="accepted")return res.status(409).json({error:"Завершить можно только принятую запись"});
+  if(!request.scheduled_at)return res.status(409).json({error:"Нельзя завершить запись без назначенных даты и времени"});
+  const scheduledTime=new Date(request.scheduled_at).getTime();
+  if(!Number.isFinite(scheduledTime)||scheduledTime>Date.now())return res.status(409).json({error:"Запись ещё не состоялась. Завершить её можно только после назначенных даты и времени"});
   if(req.body.amountPaid!==undefined){paid=Number(req.body.amountPaid);if(!Number.isFinite(paid)||paid<0||paid>100000000)return res.status(400).json({error:"Укажи корректную сумму оплаты"});}
   if(paid===null||paid===undefined)return res.status(400).json({error:"Перед завершением записи укажи фактически полученную сумму"});
  }
