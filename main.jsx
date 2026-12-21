@@ -160,13 +160,25 @@ function App(){
  function storyAge(iso){if(!iso)return"";const m=Math.max(0,(Date.now()-new Date(iso).getTime())/60000);if(m<60)return"ТОЛЬКО ЧТО";if(m<1440)return Math.floor(m/60)+" Ч НАЗАД";return Math.floor(m/1440)+" Д НАЗАД"}
  function openStoryLink(e,url){e.stopPropagation();if(tg?.openTelegramLink&&/^https:\/\/t\.me\//i.test(url)){e.preventDefault();tg.openTelegramLink(url)}}
  async function refreshAdmin(){
-  try{
-   const [r,s,t,p,st,mem,blocks,a,rv]=await Promise.all([
-    jsonFetch("/api/admin/requests"),jsonFetch("/api/admin/services"),
-    jsonFetch("/api/admin/loyalty-tiers"),jsonFetch("/api/admin/posts"),jsonFetch("/api/admin/stories"),jsonFetch("/api/admin/loyalty-members"),jsonFetch("/api/admin/availability"),jsonFetch("/api/admin/analytics"),jsonFetch("/api/admin/reviews")
-   ]);
-   setRequests(r);setServices(s);setTiers(t);setAdminPosts(p);setAdminStories(st);setMembers(mem);setAvailabilityBlocks(blocks||[]);setAnalytics(a);setReviews(rv||[]);
-  }catch(e){flash(e.message)}
+  const jobs=[
+   ["/api/admin/requests",setRequests,[],"заявки"],
+   ["/api/admin/services",setServices,[],"услуги"],
+   ["/api/admin/loyalty-tiers",setTiers,[],"уровни лояльности"],
+   ["/api/admin/posts",setAdminPosts,[],"публикации"],
+   ["/api/admin/stories",setAdminStories,[],"истории"],
+   ["/api/admin/loyalty-members",setMembers,[],"клиенты"],
+   ["/api/admin/availability",setAvailabilityBlocks,[],"календарь"],
+   ["/api/admin/analytics",setAnalytics,null,"статистика"],
+   ["/api/admin/reviews",setReviews,[],"отзывы"]
+  ];
+  const results=await Promise.allSettled(jobs.map(([url])=>jsonFetch(url)));
+  const failed=[];
+  results.forEach((result,index)=>{
+   const [url,setter,fallback,label]=jobs[index];
+   if(result.status==="fulfilled")setter(result.value??fallback);
+   else if(index===0||index===7||index===8)failed.push(label);
+  });
+  if(failed.length)flash("Не удалось загрузить: "+failed.join(", "));
  }
  async function saveAdmin(path,method,payload){
   try{await jsonFetch(path,{method,headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});await refreshAdmin();const publicData=await jsonFetch("/api/public");setStories(publicData.stories||[]);flash("Сохранено");return true}
