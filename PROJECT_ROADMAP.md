@@ -127,7 +127,8 @@
 - Manually created time slots are checked against accepted appointments as well as existing slots and calendar blocks.
 - The master workspace counts accepted bookings separately from new/reviewing requests; completed visits remain in the history list.
 - Rescheduling an accepted booking clears its former slot association and releases the previous reserved slot.
-- Schedule updates are guarded against concurrent status changes and database overlap conflicts.
+- Schedule updates are guarded against concurrent status changes, database overlap conflicts, and other pending requests' reserved slots.
+- Admin request, finance, analytics, and rating queries use bounded pagination instead of silently stopping at the first PostgREST page.
 - Analytics and finance date filters validate actual calendar dates, including the end date when the start date is omitted.
 
 ### Applied to the live Supabase project and recorded as migrations in this branch
@@ -141,5 +142,5 @@
 - Complete end-to-end testing in the Telegram Mini App and ordinary browser, including real Telegram notification delivery and photo viewing.
 - Review all status transitions, cancellation, rescheduling, loyalty visit counting, and payment calculations against live test scenarios.
 - Test finance and analytics for short and long custom date ranges and verify displayed totals against database queries.
-- Consolidate the active stylesheet incrementally. The current CSS audit is in `DESIGN_AUDIT.md`; no mass CSS rewrite has been made.
+- Consolidate the active stylesheet incrementally. Shared neutral design tokens are now established in the active stylesheet; the current CSS audit is in `DESIGN_AUDIT.md`. No mass CSS rewrite has been made.
 - Verify desktop and mobile layouts at the documented viewport sizes, then merge and publish only after CI and production smoke checks pass.
