@@ -81,8 +81,16 @@ async function notify(message,replyMarkup,photoAttachments=[]){
     console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
     const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
     sent=await sendMessage(plain,false);
-    if(!sent.ok)console.error("Telegram plain-text notification failed:",sent.status,sent.result.description||"unknown error");
    }
+   // A restricted client-profile button must never block the actual request message.
+   if(!sent.ok&&replyMarkup){
+    console.error("Telegram notification retry without buttons:",sent.status,sent.result.description||"unknown error");
+    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
+    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:plain})});
+    const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
+    sent={ok:response.ok&&result.ok,result,status:response.status};
+   }
+   if(!sent.ok)console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");
    for(const item of photoAttachments){
     let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
     let photoResult=await photoResponse.json().catch(()=>({ok:false}));
@@ -276,8 +284,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   const writeUrl=clientUsername?`https://t.me/${encodeURIComponent(clientUsername)}`:`tg://user?id=${encodeURIComponent(String(req.tgUser.id))}`;
   const keyboard={inline_keyboard:[[
    {text:"ОТКЛОНИТЬ",callback_data:`req:reject:${data.id}`},
-   {text:"ПРИНЯТЬ ЗАЯВКУ",callback_data:`req:accept:${data.id}`},
-   {text:" Клиент",url:writeUrl}
+   {text:"ПРИНЯТЬ ЗАЯВКУ",callback_data:`req:accept:${data.id}`}
   ]]};
   await notify(message,keyboard,photoAttachments);
   res.json({ok:true,id:data.id});
