@@ -30,7 +30,7 @@ function verifyTelegram(raw){
  const secret=crypto.createHmac("sha256","WebAppData").update(process.env.TELEGRAM_BOT_TOKEN).digest();
  const check=crypto.createHmac("sha256",secret).update(data).digest("hex");
  if(!/^[a-f0-9]{64}$/i.test(hash)||!crypto.timingSafeEqual(Buffer.from(check,"hex"),Buffer.from(hash,"hex")))return null;
- const authDate=Number(p.get("auth_date"));if(!authDate||Date.now()/1000-authDate>86400)return null;
+ const authDate=Number(p.get("auth_date")),nowSeconds=Date.now()/1000;if(!Number.isFinite(authDate)||authDate<=0||authDate>nowSeconds+60||nowSeconds-authDate>86400)return null;
  try{return JSON.parse(p.get("user")||"{}")}catch{return null}
 }
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
@@ -173,8 +173,11 @@ app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
 app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
- if(!p.name?.trim()||!p.phone?.trim()||!p.service?.trim()||!p.history?.trim()||!p.henna||!p.toners||!p.procedures?.trim()||!p.darkened||!p.condition||!p.desired?.trim()||!p.contactTime?.trim()||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
- if([p.name,p.phone,p.service,p.history,p.desired,p.procedures,p.comment].some(v=>typeof v==="string"&&v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
+ const requiredText=["name","phone","service","history","procedures","desired","contactTime"];
+ if(requiredText.some(k=>typeof p[k]!=="string"||!p[k].trim())||!p.henna||!p.toners||!p.darkened||!p.condition||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
+ if([...requiredText,"comment"].some(k=>typeof p[k]==="string"&&p[k].length>(k==="comment"?2000:1500)))return res.status(400).json({error:"Слишком длинное поле анкеты"});
+ const {data:service,error:serviceError}=await db.from("services").select("id,title,active,is_available").eq("title",p.service.trim()).eq("active",true).eq("is_available",true).maybeSingle();
+ if(serviceError||!service)return res.status(400).json({error:"Выбранная услуга больше недоступна. Обнови список услуг."});
  const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
  if(currentFiles.length<1)return res.status(400).json({error:"Прикрепи хотя бы одно фото текущих волос"});
  if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
@@ -196,7 +199,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
   if(moscowDate(new Date(slot.start_at))!==preferredDate)throw new Error("Выбранное время не относится к выбранной дате");
   const {data:reserved,error:reserveError}=await db.from("booking_slots").update({status:"booked"}).eq("id",slotId).eq("status","available").select("id").maybeSingle();
   if(reserveError||!reserved)throw new Error("Это время только что заняли. Выбери другое.");
-  const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:p.service?.trim()||"Не выбрано — нужна консультация",history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,scheduled_at:slot.start_at,scheduled_end_at:slot.end_at,slot_id:slot.id,status:"new"};
+  const row={telegram_id:String(req.tgUser.id),telegram_username:clientUsername,name:p.name,phone:p.phone,service:service.title,history:p.history,henna:p.henna,toners:p.toners,procedures:p.procedures,darkened:p.darkened,hair_condition:p.condition,desired_result:p.desired,contact_time:p.contactTime,comment:p.comment,photo_paths:links,reference_photo_paths:referenceLinks,city,preferred_date:preferredDate,scheduled_at:slot.start_at,scheduled_end_at:slot.end_at,slot_id:slot.id,status:"new"};
   const {data,error}=await db.from("booking_requests").insert(row).select("id,created_at").single();
   if(error){await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",slot.id);throw new Error("Не удалось сохранить заявку");}
   await db.from("booking_slots").update({booking_request_id:data.id}).eq("id",slot.id);
@@ -519,8 +522,10 @@ app.get("/api/admin/loyalty-tiers",auth,admin,async(req,res)=>{
 });
 app.post("/api/admin/loyalty-tiers",auth,admin,async(req,res)=>{
  const {name,discount_percent=0,visits_required=0}=req.body||{};
- if(!name?.trim())return res.status(400).json({error:"Укажи название уровня"});
- const {error}=await db.from("loyalty_tiers").insert({name:name.trim(),discount_percent:Number(discount_percent),visits_required:Number(visits_required)});
+ if(typeof name!=="string"||!name.trim()||name.trim().length>40)return res.status(400).json({error:"Укажи название уровня (до 40 символов)"});
+ const discount=Number(discount_percent),visits=Number(visits_required);
+ if(!Number.isInteger(discount)||discount<0||discount>100||!Number.isInteger(visits)||visits<0||visits>100000)return res.status(400).json({error:"Скидка должна быть целым числом от 0 до 100%, количество посещений — от 0 до 100 000"});
+ const {error}=await db.from("loyalty_tiers").insert({name:name.trim(),discount_percent:discount,visits_required:visits});
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
 });
 
@@ -528,9 +533,9 @@ app.post("/api/admin/loyalty-tiers",auth,admin,async(req,res)=>{
 
 app.patch("/api/admin/loyalty-tiers/:id",auth,admin,async(req,res)=>{
  const patch={};
- if(typeof req.body.name==="string"&&req.body.name.trim())patch.name=req.body.name.trim();
- if(Number.isFinite(Number(req.body.discount_percent)))patch.discount_percent=Math.max(0,Math.min(100,Number(req.body.discount_percent)));
- if(Number.isFinite(Number(req.body.visits_required)))patch.visits_required=Math.max(0,Number(req.body.visits_required));
+ if(typeof req.body.name==="string"){const name=req.body.name.trim();if(!name||name.length>40)return res.status(400).json({error:"Название уровня должно содержать до 40 символов"});patch.name=name;}
+ if(req.body.discount_percent!==undefined){const n=Number(req.body.discount_percent);if(!Number.isInteger(n)||n<0||n>100)return res.status(400).json({error:"Скидка должна быть целым числом от 0 до 100%"});patch.discount_percent=n;}
+ if(req.body.visits_required!==undefined){const n=Number(req.body.visits_required);if(!Number.isInteger(n)||n<0||n>100000)return res.status(400).json({error:"Количество посещений должно быть целым числом от 0 до 100 000"});patch.visits_required=n;}
  if(!Object.keys(patch).length)return res.status(400).json({error:"Нет изменений"});
  const {error}=await db.from("loyalty_tiers").update(patch).eq("id",req.params.id);
  if(error)return res.status(500).json({error:error.message});res.json({ok:true});
