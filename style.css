@@ -1204,3 +1204,23 @@ nav.bottom-dock{
 .client-confirmed-time{padding:12px 13px;border-radius:12px;background:#f5f5f2;color:#777;font-size:9px;line-height:1.6}
 .client-confirmed-time b{display:inline-block;margin-top:3px;color:#20201e;font-size:13px}
 @media(max-width:390px){.client-request-filters{padding:8px}.client-request-filters button{font-size:9px;gap:4px}.booking .phone-field{min-height:52px}}
+
+/* Master workspace navigation consistency */
+.admin-stats-redesign>div{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:9px;text-align:left;padding:13px;border:1px solid #e9e9e6;border-radius:16px;background:#fff;min-width:0}
+.admin-stats-redesign>div>strong{grid-column:2;grid-row:1;font-size:19px;line-height:1.2;color:#20201e}
+.admin-stats-redesign>div>span:last-child{grid-column:2;grid-row:2;font-size:9px;color:#898982;line-height:1.3}
+.admin-stats-redesign>div .admin-stat-icon{grid-column:1;grid-row:1/3}
+.admin-quick-actions{display:none!important}
+.admin-section-caption{margin-top:24px;padding-top:4px}
+.admin-section-caption>span{color:#777}
+.admin-section-caption>small{color:#999}
+.admin-tabs>button{background:#fff!important;color:#252523!important;border:1px solid #e7e7e3!important;border-radius:15px!important;box-shadow:none!important;min-height:72px;padding:14px 15px!important;transition:background .16s,border-color .16s,box-shadow .16s}
+.admin-tabs>button .admin-tab-copy b{color:#252523!important}
+.admin-tabs>button .admin-tab-copy small{color:#92928c!important}
+.admin-tabs>button .admin-tab-arrow{color:#777}
+.admin-tabs>button.chosen{background:#f1f1ed!important;color:#20201e!important;border-color:#bcbcb4!important;box-shadow:inset 0 0 0 1px #bcbcb4!important}
+.admin-tabs>button.chosen .admin-tab-copy b{color:#171715!important}
+.admin-tabs>button.chosen .admin-tab-copy small{color:#77776f!important}
+.admin-tabs>button.chosen .admin-tab-arrow{color:#242421!important}
+.admin-tabs>button:focus-visible{outline:2px solid #777;outline-offset:2px}
+@media(max-width:699px){.admin-stats-redesign{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.admin-stats-redesign>div{min-height:78px;padding:11px!important;grid-template-columns:30px minmax(0,1fr);column-gap:8px}.admin-stats-redesign>div .admin-stat-icon{width:30px;height:30px}.admin-stats-redesign>div>strong{font-size:20px!important}.admin-stats-redesign>div>span:last-child{font-size:9px!important}.admin-tabs>button{min-height:68px;padding:12px!important}.admin-tab-copy b{font-size:10px!important}.admin-tab-copy small{font-size:8px!important}}
