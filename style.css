@@ -2279,3 +2279,14 @@ nav.bottom-dock{
 .admin-calendar input,.admin-calendar select,.admin-calendar .admin-form button,.admin-calendar .availability-template-panel button,.admin-calendar .availability-item button{border-radius:999px!important}
 .admin-calendar .availability-item{padding:14px!important;border:1px solid #e7e7e7!important;background:#fff!important}
 @media(max-width:520px){.admin-calendar{padding:12px!important;border-radius:22px!important}.admin-calendar .admin-date-editor,.admin-calendar .availability-template-panel{padding:12px!important;border-radius:18px!important}}
+
+/* Compact city selector context in master calendar */
+.admin-calendar .admin-city-context{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;padding:10px 14px!important;margin:10px 0 14px!important;border-radius:16px!important;background:#f2f2ef!important;min-height:0!important}
+.admin-calendar .admin-city-context-copy{display:flex!important;flex-direction:row!important;align-items:baseline!important;flex-wrap:wrap!important;gap:5px 10px!important;min-width:0!important}
+.admin-calendar .admin-city-context-copy>span{font-size:9px!important;letter-spacing:.08em!important;opacity:.65!important}
+.admin-calendar .admin-city-context-copy>strong{font-size:15px!important;line-height:1.2!important}
+.admin-calendar .admin-city-context-copy>small{flex-basis:100%!important;font-size:10px!important;line-height:1.35!important;opacity:.65!important}
+.admin-calendar .admin-city-picker{display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important}
+.admin-calendar .admin-city-picker>span{font-size:9px!important;white-space:nowrap!important}
+.admin-calendar .admin-city-picker select{min-width:112px!important;width:auto!important;padding:8px 12px!important;font-size:12px!important}
+@media(max-width:520px){.admin-calendar .admin-city-context{padding:10px 11px!important;gap:8px!important}.admin-calendar .admin-city-context-copy{gap:3px 7px!important}.admin-calendar .admin-city-context-copy>small{max-width:180px!important}.admin-calendar .admin-city-picker{flex-direction:column!important;align-items:flex-end!important;gap:3px!important}.admin-calendar .admin-city-picker select{min-width:100px!important}}
