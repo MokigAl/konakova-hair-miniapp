@@ -416,3 +416,29 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
  .story-copy h2{font-size:24px}
  .story-copy p{font-size:12px}
 }
+
+
+/* Clean story viewer title: new typeface without a text panel */
+.story-copy{
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ box-shadow:none;
+ text-shadow:0 2px 12px rgba(0,0,0,.58);
+}
+.story-copy h2{
+ font-family:"Manrope",Arial,sans-serif;
+ font-weight:750;
+ letter-spacing:-.9px;
+}
+.story-copy p{
+ font-family:"Manrope",Arial,sans-serif;
+ font-weight:500;
+ text-shadow:0 1px 9px rgba(0,0,0,.55);
+}
+@media(max-width:390px){
+ .story-copy{padding:0}
+}
