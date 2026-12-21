@@ -36,6 +36,16 @@ function verifyTelegram(raw){
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
 function formatRequestNumber(id){return String(id).padStart(6,"0");}
+function isSafeRasterImage(file){
+ const b=file?.buffer;if(!b||b.length<12)return false;
+ if(file.mimetype==="image/jpeg")return b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
+ if(file.mimetype==="image/png")return b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+ if(file.mimetype==="image/webp")return b.toString("ascii",0,4)==="RIFF"&&b.toString("ascii",8,12)==="WEBP";
+ if(["image/heic","image/heif","image/avif"].includes(file.mimetype)){const brand=b.toString("ascii",8,12);if(b.toString("ascii",4,8)!=="ftyp")return false;if(file.mimetype==="image/avif")return ["avif","avis"].includes(brand);return ["heic","heix","hevc","hevx","heim","heis","hevm","hevs","mif1","msf1"].includes(brand);}
+ return false;
+}
+function isSafePublicImage(file){return ["image/jpeg","image/png","image/webp","image/avif"].includes(file?.mimetype)&&isSafeRasterImage(file);}
+
 function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function sendClientTelegram(chatId,message,replyMarkup){
  const token=process.env.TELEGRAM_BOT_TOKEN;if(!token||!chatId)return false;
@@ -64,33 +74,34 @@ async function issueInitialConfirmation(request){
  return sent;
 }
 function moscowDate(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));}
+function isDateKey(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;}
+async function fetchAllRows(queryFactory,pageSize=1000,maxRows=50000){const rows=[];for(let offset=0;offset<maxRows;offset+=pageSize){const {data,error}=await queryFactory().range(offset,offset+pageSize-1);if(error)return {data:null,error};const page=data||[];rows.push(...page);if(page.length<pageSize)return {data:rows,error:null};}return {data:null,error:{message:"Превышен безопасный лимит выборки. Уточни период."}};}
+function splitTelegramText(value,maxLength=3500){const chars=Array.from(String(value||""));const chunks=[];for(let i=0;i<chars.length;i+=maxLength)chunks.push(chars.slice(i,i+maxLength).join(""));return chunks.length?chunks:[""];}
 async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
  if(!token||!chats.length){console.warn("Telegram notification skipped: set ADMIN_CHAT_ID after the master starts the bot.");return;}
  await Promise.all(chats.map(async chat=>{
   try{
-   const sendMessage=async(text,html=true)=>{
-    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,...(html?{parse_mode:"HTML"}:{}),...(replyMarkup?{reply_markup:replyMarkup}:{})})});
+   const sendMessage=async(text,html=true,withButtons=true)=>{
+    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text,...(html?{parse_mode:"HTML"}:{}),...(withButtons&&replyMarkup?{reply_markup:replyMarkup}:{})})});
     const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
     return {ok:response.ok&&result.ok,result,status:response.status};
    };
-   // Deliver the request details before photos so attachments cannot appear without the request itself.
-   let sent=await sendMessage(message,true);
-   if(!sent.ok){
-    console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
-    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
-    sent=await sendMessage(plain,false);
+   // Long request details are sent as plain-text chunks so Telegram's message limit cannot drop the notification.
+   const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
+   let sent=message.length<=3900?await sendMessage(message,true,true):null;
+   if(!sent?.ok){
+    if(sent)console.error("Telegram HTML notification failed:",sent.status,sent.result.description||"unknown error");
+    const chunks=splitTelegramText(plain);
+    sent=await sendMessage(chunks[0],false,true);
+    if(!sent.ok&&replyMarkup)sent=await sendMessage(chunks[0],false,false);
+    for(const chunk of chunks.slice(1)){
+     const part=await sendMessage(chunk,false,false);
+     if(!part.ok){sent=part;break;}
+    }
    }
-   // A restricted client-profile button must never block the actual request message.
-   if(!sent.ok&&replyMarkup){
-    console.error("Telegram notification retry without buttons:",sent.status,sent.result.description||"unknown error");
-    const plain=String(message).replace(/<[^>]*>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"");
-    const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,text:plain})});
-    const result=await response.json().catch(()=>({ok:false,description:"Invalid Telegram response"}));
-    sent={ok:response.ok&&result.ok,result,status:response.status};
-   }
-   if(!sent.ok)console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");
+   if(!sent.ok){console.error("Telegram request notification failed:",sent.status,sent.result.description||"unknown error");return;}
    for(const item of photoAttachments){
     let photoResponse=await fetch(`https://api.telegram.org/bot${token}/sendPhoto`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chat,photo:item.url,caption:item.label})});
     let photoResult=await photoResponse.json().catch(()=>({ok:false}));
@@ -246,7 +257,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
  if(serviceError||!service)return res.status(400).json({error:"Выбранная услуга больше недоступна. Обнови список услуг."});
  const currentFiles=req.files?.photos||[],referenceFiles=req.files?.referencePhotos||[];
  if(currentFiles.length<1)return res.status(400).json({error:"Прикрепи хотя бы одно фото текущих волос"});
- if([...currentFiles,...referenceFiles].some(f=>!f.mimetype.startsWith("image/")))return res.status(400).json({error:"Можно загружать только изображения"});
+ if([...currentFiles,...referenceFiles].some(f=>!isSafeRasterImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Загружай настоящее фото JPG, PNG, WEBP, HEIC или AVIF размером до 8 МБ"});
  const links=[],referenceLinks=[];
  try{
   for(const [files,target] of [[currentFiles,links],[referenceFiles,referenceLinks]]){
@@ -258,7 +269,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
    }
   }
   const clientUsername=String(p.telegramUsername||req.tgUser.username||"").trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32);
-  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate))throw new Error("Выбери город и желаемую дату");const monthStart=preferredDate.slice(0,7)+"-01";const {data:monthOpen,error:monthError}=await db.from("booking_open_months").select("opened").eq("city",city).eq("month_start",monthStart).eq("opened",true).maybeSingle();if(monthError||!monthOpen)throw new Error("Запись на этот месяц пока закрыта");
+  const city=["Москва","Саранск"].includes(p.city)?p.city:"";const preferredDate=typeof p.preferredDate==="string"?p.preferredDate:"";if(!city||!isDateKey(preferredDate))throw new Error("Выбери город и желаемую дату");const monthStart=preferredDate.slice(0,7)+"-01";const {data:monthOpen,error:monthError}=await db.from("booking_open_months").select("opened").eq("city",city).eq("month_start",monthStart).eq("opened",true).maybeSingle();if(monthError||!monthOpen)throw new Error("Запись на этот месяц пока закрыта");
   const slotId=String(p.selectedSlotId||"");if(!slotId)throw new Error("Выбери свободное время");
   const {data:slot,error:slotError}=await db.from("booking_slots").select("id,city,start_at,end_at,status").eq("id",slotId).eq("city",city).eq("status","available").maybeSingle();
   if(slotError||!slot)throw new Error("Это время уже занято. Обнови календарь и выбери другой вариант.");
@@ -298,7 +309,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({busyDates:[],closedMonths:[]});
  const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
- if(!["Москва","Саранск"].includes(city)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(from)||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный диапазон дат"});
+ if(!["Москва","Саранск"].includes(city)||!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Некорректный диапазон дат"});
  const rangeStart=new Date(from+"T00:00:00+03:00"),rangeEnd=new Date(to+"T00:00:00+03:00");rangeEnd.setUTCDate(rangeEnd.getUTCDate()+1);
  const [{data:slots,error:slotError},{data:blocks,error:blockError},{data:appointments,error:appointmentError},{data:months,error:monthError}]=await Promise.all([
   db.from("booking_slots").select("start_at,end_at,status").eq("city",city).gte("start_at",rangeStart.toISOString()).lt("start_at",rangeEnd.toISOString()),
@@ -323,7 +334,7 @@ app.get("/api/availability",async(req,res)=>{
 });
 app.get("/api/slots",async(req,res)=>{
  if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
- if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return res.status(400).json({error:"Некорректная дата"});
+ if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return res.status(400).json({error:"Некорректная дата"});
  const monthStart=date.slice(0,7)+"-01";const {data:monthOpen,error:monthError}=await db.from("booking_open_months").select("opened").eq("city",city).eq("month_start",monthStart).eq("opened",true).maybeSingle();if(monthError)return res.status(500).json({error:"Не удалось проверить открытие месяца"});if(!monthOpen)return res.json([]);
  const start=new Date(date+"T00:00:00+03:00"),end=new Date(date+"T00:00:00+03:00");end.setUTCDate(end.getUTCDate()+1);
  const [{data:slots,error},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
@@ -337,21 +348,22 @@ app.get("/api/slots",async(req,res)=>{
 app.get("/api/admin/schedule-templates",auth,admin,async(req,res)=>{const {data,error}=await db.from("schedule_templates").select("*").order("created_at",{ascending:false});if(error)return res.status(500).json({error:"Не удалось загрузить шаблоны расписания"});res.json(data||[]);});
 app.post("/api/admin/schedule-templates",auth,admin,async(req,res)=>{const p=req.body||{},name=String(p.name||"").trim(),weekdays=Array.isArray(p.weekdays)?[...new Set(p.weekdays.map(Number))]:[];if(!name||name.length>60||!["Москва","Саранск"].includes(p.city)||!weekdays.length||weekdays.some(x=>!Number.isInteger(x)||x<0||x>6)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.endTime||"")||p.startTime>=p.endTime)return res.status(400).json({error:"Проверь название, город, дни и время"});const {data,error}=await db.from("schedule_templates").insert({name,city:p.city,weekdays,start_time:p.startTime,end_time:p.endTime,created_by:String(req.tgUser.id)}).select("*").single();if(error)return res.status(500).json({error:"Не удалось сохранить шаблон"});res.json(data);});
 app.delete("/api/admin/schedule-templates/:id",auth,admin,async(req,res)=>{const {error}=await db.from("schedule_templates").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:"Не удалось удалить шаблон"});res.json({ok:true});});
-app.post("/api/admin/schedule-templates/:id/apply",auth,admin,async(req,res)=>{const {from,to}=req.body||{};if(!/^\d{4}-\d{2}-\d{2}$/.test(from||"")||!/^\d{4}-\d{2}-\d{2}$/.test(to||"")||from>to)return res.status(400).json({error:"Укажи корректный период"});const span=(new Date(to+"T12:00:00")-new Date(from+"T12:00:00"))/86400000;if(span>92)return res.status(400).json({error:"За один раз можно открыть не более 3 месяцев"});const {data:t,error:te}=await db.from("schedule_templates").select("*").eq("id",req.params.id).maybeSingle();if(te||!t)return res.status(404).json({error:"Шаблон не найден"});const moscowDateKey=d=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);return parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;};const days=[];for(let d=new Date(from+"T12:00:00");moscowDateKey(d)<=to;d.setDate(d.getDate()+1)){const weekday=(d.getDay()+6)%7;if((t.weekdays||[]).includes(weekday)&&moscowDateKey(d)>=moscowDateKey(new Date()))days.push(moscowDateKey(d));}if(!days.length)return res.json({created:0,skipped:0});const starts=days.map(day=>new Date(day+"T"+String(t.start_time).slice(0,5)+":00+03:00")),ends=days.map(day=>new Date(day+"T"+String(t.end_time).slice(0,5)+":00+03:00"));const min=starts[0],max=ends[ends.length-1];const [{data:existing,error:ee},{data:blocks,error:be},{data:bookings,error:bo}]=await Promise.all([db.from("booking_slots").select("start_at,end_at").eq("city",t.city).lt("start_at",max.toISOString()).gt("end_at",min.toISOString()),db.from("availability_blocks").select("start_at,end_at").eq("city",t.city).lt("start_at",max.toISOString()).gt("end_at",min.toISOString()),db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",t.city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",max.toISOString())]);if(ee||be||bo)return res.status(500).json({error:"Не удалось проверить занятость расписания"});const rows=[];let skipped=0;for(let i=0;i<days.length;i++){const a=starts[i],z=ends[i],overlap=(existing||[]).some(x=>new Date(x.start_at)<z&&new Date(x.end_at)>a)||(blocks||[]).some(x=>new Date(x.start_at)<z&&new Date(x.end_at)>a)||(bookings||[]).some(x=>new Date(x.scheduled_at)<z&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+3600000))>a);if(overlap){skipped++;continue;}rows.push({city:t.city,start_at:a.toISOString(),end_at:z.toISOString(),status:"available",created_by:String(req.tgUser.id)});}if(!rows.length)return res.json({created:0,skipped});const {data:created,error}=await db.from("booking_slots").insert(rows).select("id");if(error)return res.status(409).json({error:"Не удалось добавить расписание. Возможно, часть времени уже занята."});res.json({created:created?.length||0,skipped});});
+app.post("/api/admin/schedule-templates/:id/apply",auth,admin,async(req,res)=>{const {from,to}=req.body||{};if(!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Укажи корректный период"});const span=(new Date(to+"T12:00:00")-new Date(from+"T12:00:00"))/86400000;if(span>92)return res.status(400).json({error:"За один раз можно открыть не более 3 месяцев"});const {data:t,error:te}=await db.from("schedule_templates").select("*").eq("id",req.params.id).maybeSingle();if(te||!t)return res.status(404).json({error:"Шаблон не найден"});const moscowDateKey=d=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);return parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;};const days=[];for(let d=new Date(from+"T12:00:00");moscowDateKey(d)<=to;d.setDate(d.getDate()+1)){const weekday=(d.getDay()+6)%7;if((t.weekdays||[]).includes(weekday)&&moscowDateKey(d)>=moscowDateKey(new Date()))days.push(moscowDateKey(d));}if(!days.length)return res.json({created:0,skipped:0});const starts=days.map(day=>new Date(day+"T"+String(t.start_time).slice(0,5)+":00+03:00")),ends=days.map(day=>new Date(day+"T"+String(t.end_time).slice(0,5)+":00+03:00"));const min=starts[0],max=ends[ends.length-1];const [{data:existing,error:ee},{data:blocks,error:be},{data:bookings,error:bo}]=await Promise.all([db.from("booking_slots").select("start_at,end_at").eq("city",t.city).lt("start_at",max.toISOString()).gt("end_at",min.toISOString()),db.from("availability_blocks").select("start_at,end_at").eq("city",t.city).lt("start_at",max.toISOString()).gt("end_at",min.toISOString()),db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",t.city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",max.toISOString()).gt("scheduled_end_at",min.toISOString())]);if(ee||be||bo)return res.status(500).json({error:"Не удалось проверить занятость расписания"});const rows=[];let skipped=0;for(let i=0;i<days.length;i++){const a=starts[i],z=ends[i],overlap=(existing||[]).some(x=>new Date(x.start_at)<z&&new Date(x.end_at)>a)||(blocks||[]).some(x=>new Date(x.start_at)<z&&new Date(x.end_at)>a)||(bookings||[]).some(x=>new Date(x.scheduled_at)<z&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+3600000))>a);if(overlap){skipped++;continue;}rows.push({city:t.city,start_at:a.toISOString(),end_at:z.toISOString(),status:"available",created_by:String(req.tgUser.id)});}if(!rows.length)return res.json({created:0,skipped});const {data:created,error}=await db.from("booking_slots").insert(rows).select("id");if(error)return res.status(409).json({error:"Не удалось добавить расписание. Возможно, часть времени уже занята."});res.json({created:created?.length||0,skipped});});
 app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/slots",auth,admin,async(req,res)=>{
  const {city,date,startTime,endTime}=req.body||{};
- if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
+ if(!["Москва","Саранск"].includes(city)||!isDateKey(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи город, дату и время"});
  const startAt=new Date(date+"T"+startTime+":00+03:00"),endAt=new Date(date+"T"+endTime+":00+03:00");
  if(startAt<=new Date()||endAt<=startAt)return res.status(400).json({error:"Укажи будущее время и корректное окончание"});
- const [{data:existing,error:existingError},{data:blocks,error:blockError}]=await Promise.all([
+ const [{data:existing,error:existingError},{data:blocks,error:blockError},{data:appointments,error:appointmentError}]=await Promise.all([
   db.from("booking_slots").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1),
-  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1)
+  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",endAt.toISOString()).gt("end_at",startAt.toISOString()).limit(1),
+  db.from("booking_requests").select("id").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",endAt.toISOString()).gt("scheduled_end_at",startAt.toISOString()).limit(1)
  ]);
- if(existingError||blockError)return res.status(500).json({error:"Не удалось проверить расписание"});
- if(existing?.length||blocks?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем или блокировкой"});
+ if(existingError||blockError||appointmentError)return res.status(500).json({error:"Не удалось проверить расписание"});
+ if(existing?.length||blocks?.length||appointments?.length)return res.status(409).json({error:"Это время пересекается с уже созданным временем, записью или блокировкой"});
  const {data,error}=await db.from("booking_slots").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),status:"available",created_by:String(req.tgUser.id)}).select("*").single();
- if(error)return res.status(500).json({error:error.message});res.json(data);
+ if(error){if(error.code==="23P01")return res.status(409).json({error:"Это время пересекается с уже созданным интервалом."});return res.status(500).json({error:"Не удалось сохранить время"});}res.json(data);
 });
 app.delete("/api/admin/slots/:id",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_slots").delete().eq("id",req.params.id).eq("status","available").select("id").maybeSingle();
@@ -360,26 +372,31 @@ app.delete("/api/admin/slots/:id",auth,admin,async(req,res)=>{
 app.get("/api/admin/availability",auth,admin,async(req,res)=>{const {data,error}=await db.from("availability_blocks").select("*").order("start_at",{ascending:true}).limit(300);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/months",auth,admin,async(req,res)=>{const {city,month,opened}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^[0-9]{4}-[0-9]{2}-01$/.test(month||"")||typeof opened!=="boolean")return res.status(400).json({error:"Укажи город, месяц и состояние"});const {data,error}=await db.from("booking_open_months").upsert({city,month_start:month,opened,created_by:String(req.tgUser.id)},{onConflict:"city,month_start"}).select("*").single();if(error)return res.status(500).json({error:"Не удалось изменить доступность месяца"});res.json(data);});
 app.post("/api/admin/availability",auth,admin,async(req,res)=>{
- const {city,date,endDate,startTime,endTime,allDay,note}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^\d{4}-\d{2}-\d{2}$/.test((endDate||date)||""))return res.status(400).json({error:"Укажи город и корректную дату"});
+ const {city,date,endDate,startTime,endTime,allDay,note}=req.body||{};if(!["Москва","Саранск"].includes(city)||!isDateKey(date)||!isDateKey(endDate||date))return res.status(400).json({error:"Укажи город и корректную дату"});
  let startAt,endAt;if(allDay){startAt=new Date(date+"T00:00:00+03:00");endAt=new Date((endDate||date)+"T00:00:00+03:00");endAt.setUTCDate(endAt.getUTCDate()+1);}else{if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime||""))return res.status(400).json({error:"Укажи время начала и окончания"});startAt=new Date(date+"T"+startTime+":00+03:00");endAt=new Date(date+"T"+endTime+":00+03:00");}
  if(!(endAt>startAt))return res.status(400).json({error:"Время окончания должно быть позже начала"});const {data,error}=await db.from("availability_blocks").insert({city,start_at:startAt.toISOString(),end_at:endAt.toISOString(),all_day:!!allDay,note:String(note||"").slice(0,250),created_by:String(req.tgUser.id)}).select("*").single();if(error)return res.status(500).json({error:error.message});res.json(data);
 });
 app.delete("/api/admin/availability/:id",auth,admin,async(req,res)=>{const {error}=await db.from("availability_blocks").delete().eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});res.json({ok:true});});
 app.patch("/api/admin/requests/:id/schedule",auth,admin,async(req,res)=>{
- const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!/^\d{4}-\d{2}-\d{2}$/.test(date||"")||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
+ const {city,date,time,endTime}=req.body||{};if(!["Москва","Саранск"].includes(city)||!isDateKey(date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time||""))return res.status(400).json({error:"Укажи город, дату и время записи"});
  const scheduledAt=new Date(date+"T"+time+":00+03:00");let scheduledEnd=null;if(endTime){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime))return res.status(400).json({error:"Некорректное время окончания"});scheduledEnd=new Date(date+"T"+endTime+":00+03:00");if(scheduledEnd<=scheduledAt)return res.status(400).json({error:"Окончание должно быть позже начала"});}
  const {data:request,error:readError}=await db.from("booking_requests").select("id,telegram_id,name,service,service_price_snapshot,status,slot_id").eq("id",req.params.id).maybeSingle();if(readError||!request)return res.status(404).json({error:"Заявка не найдена"});if(request.status!=="accepted")return res.status(409).json({error:"Сначала прими заявку, затем назначай дату и время."});
- const conflictEnd=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);
- const {data:blocks,error:blockError}=await db.from("availability_blocks").select("id").eq("city",city).lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString()).limit(1);
- if(blockError)return res.status(500).json({error:blockError.message});
+ const scheduledEndAt=scheduledEnd||new Date(scheduledAt.getTime()+60*60*1000);const conflictEnd=scheduledEndAt;
+ const [{data:blocks,error:blockError},{data:reservedSlots,error:reservedSlotError}]=await Promise.all([
+  db.from("availability_blocks").select("id").eq("city",city).lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString()).limit(1),
+  db.from("booking_slots").select("id,booking_request_id").eq("city",city).eq("status","booked").lt("start_at",conflictEnd.toISOString()).gt("end_at",scheduledAt.toISOString())
+ ]);
+ if(blockError||reservedSlotError)return res.status(500).json({error:"Не удалось проверить доступность времени"});
  if(blocks?.length)return res.status(409).json({error:"Это время отмечено как занятое в календаре. Выбери другое время."});
+ if((reservedSlots||[]).some(x=>String(x.booking_request_id||"")!==String(request.id)))return res.status(409).json({error:"Это время уже зарезервировано другой заявкой."});
  const {data:appointments,error:appointmentError}=await db.from("booking_requests").select("id,scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).neq("id",req.params.id).gte("scheduled_at",new Date(scheduledAt.getTime()-24*60*60*1000).toISOString()).lt("scheduled_at",conflictEnd.toISOString()).limit(100);
  if(appointmentError)return res.status(500).json({error:appointmentError.message});
  const overlap=(appointments||[]).some(x=>new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>scheduledAt);
  if(overlap)return res.status(409).json({error:"На это время уже назначена другая запись."});
  const {data:service}=await db.from("services").select("price_label,is_free").eq("title",request.service).maybeSingle();
  const priceSnapshot=request.service_price_snapshot||(service?.is_free?"Бесплатно":service?.price_label)||"Цена уточняется";
- const {error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEnd?.toISOString()||null,service_price_snapshot:priceSnapshot,reminder_24h_sent:false,reminder_2h_sent:false,confirmation_initial_status:"not_sent",confirmation_24h_status:"not_sent",confirmation_2h_status:"not_sent",confirmation_initial_sent_at:null,confirmation_24h_sent_at:null,confirmation_2h_sent_at:null,confirmation_initial_answered_at:null,confirmation_24h_answered_at:null,confirmation_2h_answered_at:null,status:"accepted"}).eq("id",req.params.id);if(error)return res.status(500).json({error:error.message});
+ const {data:updatedRow,error}=await db.from("booking_requests").update({city,scheduled_at:scheduledAt.toISOString(),scheduled_end_at:scheduledEndAt.toISOString(),service_price_snapshot:priceSnapshot,reminder_24h_sent:false,reminder_2h_sent:false,confirmation_initial_status:"not_sent",confirmation_24h_status:"not_sent",confirmation_2h_status:"not_sent",confirmation_initial_sent_at:null,confirmation_24h_sent_at:null,confirmation_2h_sent_at:null,confirmation_initial_answered_at:null,confirmation_24h_answered_at:null,confirmation_2h_answered_at:null,status:"accepted",slot_id:null}).eq("id",req.params.id).eq("status","accepted").select("id").maybeSingle();if(error){if(error.code==="23P01")return res.status(409).json({error:"На это время уже назначена другая запись."});return res.status(500).json({error:"Не удалось сохранить время записи"});}if(!updatedRow)return res.status(409).json({error:"Статус заявки уже изменился. Обнови список."});
+ if(request.slot_id){const {error:releaseError}=await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id).eq("booking_request_id",request.id);if(releaseError)console.error("Previous booking slot release failed:",releaseError.message);}
  const updated={...request,city,scheduled_at:scheduledAt.toISOString()};
  const sent=await issueInitialConfirmation(updated);
  res.json({ok:true,scheduled_at:scheduledAt.toISOString(),confirmation_sent:sent});
@@ -416,22 +433,23 @@ app.post("/api/analytics/view",auth,async(req,res)=>{
  res.json({ok:true});
 });
 app.get("/api/admin/analytics",auth,admin,async(req,res)=>{
- const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
- const [{data:views,error:viewError},{data:requests,error:requestError}]=await Promise.all([
-  db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).lte("viewed_on",to).order("viewed_on",{ascending:true}),
-  db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString())
+ const today=moscowDate(new Date());const from=String(req.query.from||new Date(Date.now()-29*86400000).toISOString().slice(0,10));const to=String(req.query.to||today);if(!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Некорректный период"});const since=from;
+ const [viewsResult,requestsResult]=await Promise.all([
+  fetchAllRows(()=>db.from("app_views").select("telegram_id,viewed_on").gte("viewed_on",since).lte("viewed_on",to).order("viewed_on",{ascending:true})),
+  fetchAllRows(()=>db.from("booking_requests").select("id,status,service,created_at,scheduled_at").gte("created_at",new Date(from+"T00:00:00+03:00").toISOString()).lte("created_at",new Date(to+"T23:59:59.999+03:00").toISOString()).order("created_at",{ascending:true}))
  ]);
+ const {data:views,error:viewError}=viewsResult,{data:requests,error:requestError}=requestsResult;
  if(viewError||requestError){console.error("Admin analytics query failed:",viewError?.message||"",requestError?.message||"");return res.status(500).json({error:"Не удалось загрузить статистику. Проверь подключение базы данных."});}
  const rows=views||[],bookings=requests||[],services={};
  for(const item of bookings){const name=String(item.service||"Не указана");services[name]=(services[name]||0)+1;}
  const daily={};for(const item of rows)daily[item.viewed_on]=(daily[item.viewed_on]||0)+1;
  const uniqueVisitors=new Set(rows.map(x=>x.telegram_id).filter(Boolean)).size;
- const {data:ratingRows,error:ratingError}=await db.from("reviews").select("rating");if(ratingError){console.error("Admin rating query failed:",ratingError.message);return res.status(500).json({error:"Не удалось загрузить рейтинг"});}const ratingCount=(ratingRows||[]).length;const ratingAverage=ratingCount?(ratingRows.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratingCount).toFixed(1):null;
+ const {data:ratingRows,error:ratingError}=await fetchAllRows(()=>db.from("reviews").select("rating"));if(ratingError){console.error("Admin rating query failed:",ratingError.message);return res.status(500).json({error:"Не удалось загрузить рейтинг"});}const ratingCount=(ratingRows||[]).length;const ratingAverage=ratingCount?(ratingRows.reduce((sum,x)=>sum+Number(x.rating||0),0)/ratingCount).toFixed(1):null;
  res.json({from,to,views:rows.length,uniqueVisitors,totalRequests:bookings.length,visits:bookings.filter(x=>x.status==="completed").length,accepted:bookings.filter(x=>x.status==="accepted").length,rejected:bookings.filter(x=>x.status==="rejected").length,newRequests:bookings.filter(x=>["new","reviewing"].includes(x.status)).length,ratingCount,ratingAverage,popularServices:Object.entries(services).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count).slice(0,8),dailyViews:Object.entries(daily).sort(([a],[b])=>a.localeCompare(b)).map(([date,count])=>({date,count}))});
 });
 app.get("/api/admin/finance",auth,admin,async(req,res)=>{
- const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if(from&&(!/^\d{4}-\d{2}-\d{2}$/.test(from)||!/^\d{4}-\d{2}-\d{2}$/.test(to)||from>to))return res.status(400).json({error:"Некорректный период"});
- const {data,error}=await db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}).limit(10000);
+ const today=moscowDate(new Date());const from=String(req.query.from||"");const to=String(req.query.to||today);if((from&&!isDateKey(from))||!isDateKey(to)||(from&&from>to))return res.status(400).json({error:"Некорректный период"});
+ const {data,error}=await fetchAllRows(()=>db.from("booking_requests").select("id,name,service,amount_paid,completed_at,scheduled_at").eq("status","completed").not("completed_at","is",null).not("amount_paid","is",null).order("completed_at",{ascending:false}));
  if(error)return res.status(500).json({error:"Не удалось загрузить финансовую статистику"});
  const toDate=s=>new Date(s+"T00:00:00Z");
  const addDays=(s,n)=>{const d=toDate(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -451,11 +469,11 @@ app.get("/api/admin/finance",auth,admin,async(req,res)=>{
  res.json({currency:"RUB",from:selectedFrom,to:selectedTo,periods:totals,selected:{revenue:monthRows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0),paidBookings:monthRows.length,averageCheck:monthRows.length?monthRows.reduce((sum,x)=>sum+Number(x.amount_paid||0),0)/monthRows.length:0},byService:Object.values(byService).sort((a,b)=>b.revenue-a.revenue),daily:Object.entries(daily).map(([date,revenue])=>({date,revenue})),recent:(data||[]).filter(x=>moscowDate(new Date(x.completed_at))>=selectedFrom&&moscowDate(new Date(x.completed_at))<=selectedTo).slice(0,20).map(x=>({id:x.id,name:x.name,service:x.service,amount_paid:Number(x.amount_paid),completed_at:x.completed_at}))});
 });
 app.get("/api/my-reviews",auth,async(req,res)=>{if(!db)return res.status(503).json({error:"База не настроена"});const {data,error}=await db.from("reviews").select("booking_id").eq("telegram_id",String(req.tgUser.id));if(error)return res.status(500).json({error:"Не удалось загрузить ваши оценки"});res.json(data||[]);});
-app.post("/api/reviews",auth,upload.array("photos",4),async(req,res)=>{if(!db)return res.status(503).json({error:"База не настроена"});const bookingId=String(req.body?.bookingId||"");const rating=Number(req.body?.rating);const comment=String(req.body?.comment||"").trim().slice(0,1000);const files=req.files||[];if(!bookingId||!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({error:"Выбери оценку от 1 до 5"});if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.mimetype)))return res.status(400).json({error:"Можно загрузить только JPG, PNG или WEBP"});const {data:booking,error:bookingError}=await db.from("booking_requests").select("id,telegram_id,name,status").eq("id",bookingId).eq("telegram_id",String(req.tgUser.id)).maybeSingle();if(bookingError||!booking)return res.status(404).json({error:"Посещение не найдено"});if(booking.status!=="completed")return res.status(409).json({error:"Оценить можно только завершённое посещение"});const {data:existing}=await db.from("reviews").select("id").eq("booking_id",bookingId).maybeSingle();if(existing)return res.status(409).json({error:"Отзыв по этому посещению уже отправлен"});const paths=[];try{for(const f of files){const ext=f.mimetype==="image/png"?"png":f.mimetype==="image/webp"?"webp":"jpg";const path=`reviews/${req.tgUser.id}/${bookingId}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить фото отзыва");paths.push(path);}const {error}=await db.from("reviews").insert({booking_id:bookingId,telegram_id:String(req.tgUser.id),client_name:String(booking.name||"Клиент").trim().split(/\s+/)[0],rating,comment,published:true,photo_paths:paths});if(error)throw new Error("Не удалось сохранить отзыв");res.json({ok:true});}catch(e){if(paths.length)await db.storage.from("client-hair-photos").remove(paths);res.status(500).json({error:e.message||"Не удалось сохранить отзыв"});}});
+app.post("/api/reviews",auth,upload.array("photos",4),async(req,res)=>{if(!db)return res.status(503).json({error:"База не настроена"});const bookingId=String(req.body?.bookingId||"");const rating=Number(req.body?.rating);const comment=String(req.body?.comment||"").trim().slice(0,1000);const files=req.files||[];if(!bookingId||!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({error:"Выбери оценку от 1 до 5"});if(files.some(f=>!isSafeRasterImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Можно загрузить только настоящее фото JPG, PNG, WEBP, HEIC или AVIF размером до 8 МБ"});const {data:booking,error:bookingError}=await db.from("booking_requests").select("id,telegram_id,name,status").eq("id",bookingId).eq("telegram_id",String(req.tgUser.id)).maybeSingle();if(bookingError||!booking)return res.status(404).json({error:"Посещение не найдено"});if(booking.status!=="completed")return res.status(409).json({error:"Оценить можно только завершённое посещение"});const {data:existing}=await db.from("reviews").select("id").eq("booking_id",bookingId).maybeSingle();if(existing)return res.status(409).json({error:"Отзыв по этому посещению уже отправлен"});const paths=[];try{for(const f of files){const ext=({"image/png":"png","image/webp":"webp","image/heic":"heic","image/heif":"heif","image/avif":"avif"})[f.mimetype]||"jpg";const path=`reviews/${req.tgUser.id}/${bookingId}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from("client-hair-photos").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить фото отзыва");paths.push(path);}const {error}=await db.from("reviews").insert({booking_id:bookingId,telegram_id:String(req.tgUser.id),client_name:String(booking.name||"Клиент").trim().split(/\s+/)[0],rating,comment,published:true,photo_paths:paths});if(error)throw new Error("Не удалось сохранить отзыв");res.json({ok:true});}catch(e){if(paths.length)await db.storage.from("client-hair-photos").remove(paths);res.status(500).json({error:e.message||"Не удалось сохранить отзыв"});}});
 app.get("/api/admin/reviews",auth,admin,async(req,res)=>{const {data,error}=await db.from("reviews").select("id,booking_id,rating,comment,client_name,created_at,published,photo_paths").order("created_at",{ascending:false}).limit(200);if(error){console.error("Admin reviews query failed:",error.message);return res.status(500).json({error:"Не удалось загрузить отзывы"});}const rows=await Promise.all((data||[]).map(async x=>{const urls=await Promise.all((x.photo_paths||[]).map(async p=>{const {data:link}=await db.storage.from("client-hair-photos").createSignedUrl(p,3600);return link?.signedUrl||null;}));return {...x,photo_urls:urls.filter(Boolean)};}));res.json(rows);});
 app.get("/api/admin/requests",auth,admin,async(req,res)=>{
- const {data,error}=await db.from("booking_requests").select("*").order("created_at",{ascending:false}).limit(100);
- if(error)return res.status(500).json({error:error.message});res.json(data);
+ const {data,error}=await fetchAllRows(()=>db.from("booking_requests").select("*").order("created_at",{ascending:false}));
+ if(error)return res.status(500).json({error:"Не удалось загрузить все заявки"});res.json(data||[]);
 });
 app.get("/api/admin/requests/:id/photos",auth,admin,async(req,res)=>{
  const {data,error}=await db.from("booking_requests").select("photo_paths,reference_photo_paths").eq("id",req.params.id).maybeSingle();
@@ -482,8 +500,8 @@ app.patch("/api/admin/requests/:id",auth,admin,async(req,res)=>{
  if(req.body.status==="completed"){statusPatch.amount_paid=paid;statusPatch.completed_at=request.completed_at||new Date().toISOString();}
  else if(request.status==="completed"){statusPatch.completed_at=null;statusPatch.amount_paid=null;}
  if(!["accepted","completed"].includes(req.body.status))Object.assign(statusPatch,{scheduled_at:null,scheduled_end_at:null,reminder_24h_sent:false,reminder_2h_sent:false});
- const {error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id);
- if(error)return res.status(500).json({error:error.message});
+ const {data:changed,error}=await db.from("booking_requests").update(statusPatch).eq("id",req.params.id).eq("status",request.status).select("id").maybeSingle();
+ if(error)return res.status(500).json({error:"Не удалось обновить заявку"});if(!changed)return res.status(409).json({error:"Заявка уже изменилась. Обнови список и повтори действие."});
  if(request.slot_id&&!["accepted","completed"].includes(req.body.status))await db.from("booking_slots").update({status:"available",booking_request_id:null}).eq("id",request.slot_id);
  if(countVisit){
   const {data:member}=await db.from("loyalty_members").select("visits,activated_at").eq("telegram_id",request.telegram_id).maybeSingle();
@@ -563,7 +581,7 @@ app.delete("/api/admin/story-folders/:id",auth,admin,async(req,res)=>{const {dat
 app.get("/api/admin/stories",auth,admin,async(req,res)=>{const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false});if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
 app.post("/api/admin/stories",auth,admin,upload.single("media"),async(req,res)=>{
  const f=req.file;if(!f)return res.status(400).json({error:"Выбери фото или видео"});
- if(!(f.mimetype.startsWith("image/")||f.mimetype.startsWith("video/")))return res.status(400).json({error:"Можно загружать только фото и видео"});
+ if(f.mimetype.startsWith("image/")?!isSafePublicImage(f):!["video/mp4","video/webm","video/quicktime"].includes(f.mimetype))return res.status(400).json({error:"Поддерживаются JPG, PNG, WEBP, MP4, WEBM и MOV"});
  const title=String(req.body.title||"").trim().slice(0,120),body=String(req.body.body||"").trim().slice(0,500);
  const action_label=String(req.body.action_label||"").trim().slice(0,40),action_url=String(req.body.action_url||"").trim().slice(0,500);
  if(action_url&&!/^https:\/\//i.test(action_url))return res.status(400).json({error:"Ссылка кнопки должна начинаться с https://"});
@@ -606,7 +624,7 @@ app.post("/api/admin/services/:id/photos",auth,admin,upload.array("photos",10),a
  const {data:service,error:readError}=await db.from("services").select("photo_paths").eq("id",req.params.id).maybeSingle();if(readError||!service)return res.status(404).json({error:"Услуга не найдена"});
  const files=req.files||[];if(!files.length)return res.status(400).json({error:"Выбери фотографии"});
  if(files.length>10)return res.status(400).json({error:"Можно загрузить не более 10 фотографий за раз"});
- if(files.some(f=>!["image/jpeg","image/png","image/webp"].includes(f.mimetype)))return res.status(400).json({error:"Поддерживаются только JPG, PNG и WEBP"});
+ if(files.some(f=>!isSafePublicImage(f)||f.size>8*1024*1024))return res.status(400).json({error:"Поддерживаются настоящие JPG, PNG, WEBP и AVIF размером до 8 МБ"});
  if(files.some(f=>f.size>8*1024*1024))return res.status(400).json({error:"Размер каждого фото не должен превышать 8 МБ"});
  const paths=[];try{for(const f of files){const path="services/"+req.params.id+"/"+crypto.randomUUID()+"-"+f.originalname.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await db.storage.from("public-media").upload(path,f.buffer,{contentType:f.mimetype,upsert:false});if(up.error)throw new Error("Не удалось загрузить одно из фото");paths.push(path);}
  const {error}=await db.from("services").update({photo_paths:[...(service.photo_paths||[]),...paths]}).eq("id",req.params.id);if(error)throw error;res.json({ok:true,added:paths.length});
