@@ -442,3 +442,18 @@ nav button.active,.dock-item.active{background:#111!important;color:#fff!importa
 @media(max-width:390px){
  .story-copy{padding:0}
 }
+
+
+/* Lighter story title typography and softer text shadow */
+.story-copy h2{
+ font-family:"DM Sans",Arial,sans-serif;
+ font-weight:400;
+ letter-spacing:-.65px;
+}
+.story-copy p{
+ font-weight:400;
+}
+.story-copy,
+.story-copy p{
+ text-shadow:0 1px 5px rgba(0,0,0,.22);
+}
