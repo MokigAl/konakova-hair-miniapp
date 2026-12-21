@@ -125,11 +125,12 @@
 - Booking, review, service, and story image uploads now validate raster file signatures rather than trusting MIME alone; SVG and mismatched payloads are rejected.
 - iPhone HEIC/HEIF and AVIF image signatures are supported for photo uploads; image size is capped at 8 MB on photo routes.
 - Manually created time slots are checked against accepted appointments as well as existing slots and calendar blocks.
+- Schedule-template generation checks accepted appointment overlaps within the target date range.
 - The master workspace counts accepted bookings separately from new/reviewing requests; completed visits remain in the history list.
 - Rescheduling an accepted booking clears its former slot association and releases the previous reserved slot.
 - Schedule updates are guarded against concurrent status changes, database overlap conflicts, and other pending requests' reserved slots.
 - Admin request, finance, analytics, and rating queries use bounded pagination instead of silently stopping at the first PostgREST page.
-- Telegram request photos are sent only after the request message itself is delivered, preventing photo-only bot notifications.
+- Telegram request photos are sent only after the request message itself is delivered, preventing photo-only bot notifications. Long request messages are split into Telegram-safe chunks.
 - Analytics and finance date filters validate actual calendar dates, including the end date when the start date is omitted.
 
 ### Applied to the live Supabase project and recorded as migrations in this branch
