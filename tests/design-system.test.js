@@ -2,9 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [designSystem, navigation] = await Promise.all([
+const [designSystem, navigation, requestFilters] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
   readFile(new URL("../src/features/admin/AdminNavigation.jsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/features/profile/RequestFilterTabs.jsx", import.meta.url), "utf8"),
 ]);
 
 test("design system defines semantic surfaces, text, borders and control radii", () => {
@@ -27,6 +28,13 @@ test("admin navigation exposes all ten sections with accessible pressed state", 
   for (const id of ids) assert.match(navigation, new RegExp(`["']${id}["']`), `Missing admin section: ${id}`);
   assert.match(navigation, /aria-pressed=\{activeTab === id\}/);
   assert.match(navigation, /aria-label="Разделы панели мастера"/);
+});
+
+
+test("client request filters are reusable and expose only one selected tab", () => {
+  for (const id of ["active", "history", "all"]) assert.ok(requestFilters.includes(`"${id}"`), `Missing filter: ${id}`);
+  assert.match(requestFilters, /aria-pressed=\{value === id\}/);
+  assert.match(requestFilters, /role="group"/);
 });
 
 test("design system contains no explicit yellow accent palette", () => {
