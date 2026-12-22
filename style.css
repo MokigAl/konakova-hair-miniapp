@@ -4276,3 +4276,50 @@ nav.bottom-dock{
 @media(prefers-reduced-motion:reduce) {
   .bk .bk-nav {backdrop-filter:none}
 }
+
+
+/* Booking pause, profile filters and unified rounded controls · 22 Dec 2026 */
+.booking-global-control{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 8px;padding:17px 18px;border:1px solid #e8e8e5;border-radius:22px;background:#fff}
+.booking-global-copy{display:grid;gap:6px;min-width:0}
+.booking-global-copy>b{font-size:14px;letter-spacing:-.25px;color:#20201e}
+.booking-global-copy>small{max-width:440px;color:#85857e;font-size:10px;line-height:1.5;letter-spacing:0;font-weight:500}
+.booking-global-status{width:max-content;max-width:100%;font-size:8px;font-weight:800;letter-spacing:.8px}
+.booking-global-status.is-open{color:#387451}.booking-global-status.is-closed{color:#9a5a50}
+.booking-global-toggle{flex:0 0 auto;min-height:42px;padding:0 17px;border:1px solid #171717!important;border-radius:999px!important;background:#171717!important;color:#fff!important;font-size:10px;font-weight:800;letter-spacing:.4px}
+.booking-global-toggle.is-closed{background:#fff!important;color:#171717!important}
+.booking-global-toggle:disabled{opacity:.55}
+.booking-disabled-page{min-height:62vh;display:grid;place-items:center;padding:34px 0}
+.booking-disabled-card{width:100%;max-width:520px;display:grid;justify-items:center;gap:13px;padding:clamp(24px,6vw,42px);border:1px solid #e8e8e5;border-radius:26px;background:linear-gradient(180deg,#fff,#fafaf8);text-align:center;animation:profileCardIn .38s cubic-bezier(.2,.7,.25,1) both}
+.booking-disabled-mark{width:58px;height:58px;display:grid;place-items:center;border:1px solid #e8e8e5;border-radius:19px;background:#f4f4f1;color:#343432}
+.booking-disabled-mark svg{width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.booking-disabled-card>small{font-size:8px;letter-spacing:1.2px;color:#96968f}
+.booking-disabled-card h1{max-width:360px;margin:0;font-size:clamp(25px,6vw,34px);line-height:1.08;letter-spacing:-1.1px}
+.booking-disabled-card p{max-width:390px;margin:0;color:#777;font-size:12px;line-height:1.65}
+.booking-disabled-card>a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;margin-top:5px;padding:0 19px;border-radius:999px;background:#171717;color:#fff;text-decoration:none;font-size:11px;font-weight:700}
+.booking-disabled-card>a svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.booking-disabled-back{min-height:40px;padding:0 17px;border:1px solid #e5e5e1!important;border-radius:999px!important;background:#fff!important;color:#555!important;font-size:10px;font-weight:650}
+.profile-requests .client-request-filters{gap:7px!important;padding:10px 12px!important;background:#fafaf8!important}
+.profile-requests .client-request-filters button{min-height:42px;border-radius:999px!important;transition:background .2s ease,color .2s ease,transform .2s ease,border-color .2s ease!important}
+.profile-requests .client-request-filters button.selected{border-color:#e4e4df!important;background:#fff!important;box-shadow:0 2px 8px #0000000a!important}
+.profile-requests .client-request-filters button:active{transform:scale(.97)}
+.profile-requests .client-request-status{animation:profileCardIn .32s cubic-bezier(.2,.7,.25,1) both}
+.profile-requests .client-request-status:nth-of-type(2){animation-delay:.025s}
+.profile-requests .client-request-status:nth-of-type(3){animation-delay:.05s}
+.profile-requests .profile-empty{margin:12px!important;border-radius:20px!important}
+.profile-identity{transition:border-color .22s ease,background .22s ease}
+.profile-menu-item{transition:background .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)!important}
+.profile-menu-item:active{transform:scale(.99)}
+.profile-menu-icon{border-radius:50%!important}
+button,button[class],a.profile-menu-item{border-radius:999px!important;transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)!important}
+button:active{transform:scale(.975)}
+@media(hover:hover){button:not(:disabled):hover{filter:brightness(.975)}.booking-global-toggle:hover,.booking-disabled-card>a:hover{filter:brightness(.9)}}
+@keyframes profileCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:520px){
+ .booking-global-control{align-items:flex-start;flex-direction:column;gap:12px;padding:15px}
+ .booking-global-toggle{width:100%}
+ .booking-disabled-page{min-height:58vh}
+ .booking-disabled-card{border-radius:21px}
+ .profile-requests .client-request-filters{gap:5px!important;padding:9px 8px!important}
+ .profile-requests .client-request-filters button{min-width:0;padding:8px 4px!important;font-size:9px!important;white-space:nowrap}
+}
+@media(prefers-reduced-motion:reduce){.booking-disabled-card,.profile-requests .client-request-status{animation:none!important}button,button[class],a.profile-menu-item,.profile-identity{transition:none!important}}
