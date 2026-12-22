@@ -8,7 +8,7 @@ import {verifyTelegram} from "./lib/telegram-auth.js";
 import {createSlidingWindowLimiter} from "./lib/rate-limit.js";
 import {fetchAllRows} from "./lib/pagination.js";
 import {buildConfirmationRequest} from "./lib/confirmation-message.js";
-import {appointmentOverlapsSlot,filterSlotsWithoutAppointments} from "./lib/booking-availability.js";
+import {filterSlotsWithoutAppointments} from "./lib/booking-availability.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
