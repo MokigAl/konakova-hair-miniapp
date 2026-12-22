@@ -1,10 +1,10 @@
 import React from "react";
 import {groupStories} from "../../lib/domain.js";
 
-function StoryThumb({story}) {
-  return story.media_type === "video"
-    ? <video src={story.media_url + "#t=0.1"} muted playsInline preload="metadata" />
-    : <img src={story.media_url} alt="" draggable={false} />;
+function StoryThumb({st}) {
+  return st.media_type === "video"
+    ? <video src={st.media_url + "#t=0.1"} muted playsInline preload="metadata" />
+    : <img src={st.media_url} alt="" draggable={false} />;
 }
 
 export default function HomePage({data, actions}) {
