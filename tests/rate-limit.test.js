@@ -22,7 +22,7 @@ test("booking limiter allows three requests and blocks the fourth for the same i
   const blocked = invoke(limit, 1001);
   assert.equal(blocked.nextCalled, false);
   assert.equal(blocked.statusCode, 429);
-  assert.match(blocked.payload.error, /не более 3 заявок за час/);
+  assert.match(blocked.payload.error, /не более 3 заявок за 1 ч/);
 });
 
 test("booking limiter tracks Telegram identities independently", () => {
@@ -35,7 +35,9 @@ test("booking limiter tracks Telegram identities independently", () => {
 test("booking limiter supports configured thresholds and windows", () => {
   const limit = createSlidingWindowLimiter({ limit: 1, windowMs: 60_000 });
   assert.equal(invoke(limit, 3001).nextCalled, true);
-  assert.equal(invoke(limit, 3001).statusCode, 429);
+  const blocked = invoke(limit, 3001);
+  assert.equal(blocked.statusCode, 429);
+  assert.match(blocked.payload.error, /не более 1 заявок за 1 ч/);
 });
 
 test("booking limiter caps tracked identities without evicting active limits", () => {
