@@ -19,7 +19,8 @@ export function createSlidingWindowLimiter({ limit = 3, windowMs = 60 * 60 * 100
 
     if (recent.length >= limit) {
       windows.set(id, recent);
-      return res.status(429).json({ error: "Можно отправить не более 3 заявок за час. Попробуй позже." });
+      const hours = Math.max(1, Math.ceil(windowMs / (60 * 60 * 1000)));
+      return res.status(429).json({ error: `Можно отправить не более ${limit} заявок за ${hours} ч. Попробуй позже.` });
     }
 
     recent.push(now);
