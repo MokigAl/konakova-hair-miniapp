@@ -3189,3 +3189,164 @@ nav.bottom-dock{
     grid-template-columns:minmax(0,1fr)!important;
   }
 }
+
+
+/* Admin usability redesign: restore comfortable touch targets and clear hierarchy. */
+.admin-page{
+  --admin-ink:#20201e;
+  --admin-muted:#777772;
+  --admin-line:#e8e8e4;
+  --admin-panel:#fff;
+  --admin-panel-soft:#f7f7f4;
+  gap:18px!important;
+  letter-spacing:0!important;
+}
+.admin-page .admin-page-title{padding:22px 0 8px!important;gap:14px!important}
+.admin-page .admin-page-title h1{
+  font-size:clamp(25px,5vw,34px)!important;
+  line-height:1.12!important;letter-spacing:-.045em!important;
+}
+.admin-page .client-view-switch{
+  min-height:44px!important;padding:10px 15px!important;gap:10px!important;
+  border-radius:14px!important;font-size:10px!important;
+}
+.admin-page .client-view-switch svg{width:18px!important;height:18px!important}
+.admin-page .admin-overview{
+  padding:21px!important;border-radius:20px!important;background:#f7f7f5!important;
+}
+.admin-page .admin-welcome h2{font-size:21px!important;line-height:1.2!important;margin:7px 0!important}
+.admin-page .admin-welcome p{font-size:12px!important;line-height:1.65!important;max-width:480px!important}
+.admin-page .admin-welcome>div>small{font-size:9px!important;letter-spacing:.09em!important}
+.admin-page .admin-refresh{width:42px!important;height:42px!important;min-width:42px!important}
+.admin-page .admin-refresh svg{width:19px!important;height:19px!important}
+.admin-page .admin-stats{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:10px!important;margin-top:19px!important;
+}
+.admin-page .admin-stats>div{
+  min-width:0!important;min-height:105px!important;padding:13px!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  justify-content:center!important;gap:8px!important;border:1px solid #e6e6e1!important;
+  border-radius:15px!important;background:#fff!important;
+}
+.admin-page .admin-stat-icon{
+  display:grid!important;place-items:center!important;width:31px!important;height:31px!important;
+  flex:0 0 31px!important;border-radius:10px!important;background:#f1f1ed!important;
+}
+.admin-page .admin-stat-icon svg{width:17px!important;height:17px!important}
+.admin-page .admin-stats>div>strong{font-size:23px!important;line-height:1!important;letter-spacing:-.04em!important}
+.admin-page .admin-stats>div>span:last-child{font-size:10px!important;line-height:1.35!important;color:#777!important}
+.admin-page .admin-section-caption{margin:4px 0 -7px!important;font-size:10px!important}
+.admin-page .admin-tabs{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:10px!important;padding:0!important;margin:0!important;
+}
+.admin-page .admin-tabs>button{
+  min-height:76px!important;height:auto!important;padding:13px!important;gap:11px!important;
+  border:1px solid #e6e6e2!important;border-radius:16px!important;background:#fff!important;
+  color:#242421!important;box-shadow:0 1px 2px rgba(0,0,0,.025)!important;
+}
+.admin-page .admin-tabs>button::before{
+  content:""!important;display:block!important;flex:0 0 36px!important;
+  width:36px!important;height:36px!important;border-radius:11px!important;
+  background-color:#f1f1ed!important;background-repeat:no-repeat!important;
+  background-position:center!important;background-size:20px 20px!important;
+  color:transparent!important;font-size:0!important;
+}
+/* Meaningful line icons for each destination; no text glyph substitutes. */
+.admin-page .admin-tabs>button:nth-child(1)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 8h10M7 12h7M7 16h4'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(2)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4m8-4v4M3 10h18M8 14h3m-3 3h7'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(3)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M7 2v4m10-4v4M3 9h18M7 13h3m4 0h3m-10 4h3'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(4)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='m7 14 4-4 3 2 6-7'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(5)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2'/%3E%3Cpath d='M3 10h18M7 15h4'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(6)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z'/%3E%3Cpath d='M22 2 11 13'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(7)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18M5 7l1 14h12l1-14M9 7V4h6v3M9 11v6m6-6v6'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(8)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Ccircle cx='8.5' cy='8.5' r='1.5'/%3E%3Cpath d='m21 15-5-5L5 21'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(9)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2'/%3E%3Cpath d='M3 10h18M7 15h3m7-1 1 1 2-2'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button:nth-child(10)::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z'/%3E%3C/svg%3E")!important}
+.admin-page .admin-tabs>button.chosen{
+  background:#20201e!important;border-color:#20201e!important;color:#fff!important;
+  box-shadow:0 5px 15px rgba(0,0,0,.10)!important;
+}
+.admin-page .admin-tabs>button.chosen::before{
+  background-color:#393936!important;filter:brightness(0) invert(1)!important;
+}
+.admin-page .admin-tab-copy{gap:5px!important}
+.admin-page .admin-tab-copy b{font-size:12px!important;line-height:1.25!important;font-weight:750!important;letter-spacing:-.02em!important}
+.admin-page .admin-tab-copy small{font-size:9px!important;line-height:1.35!important;color:#858580!important}
+.admin-page .admin-tabs>button.chosen .admin-tab-copy small{color:#d0d0ca!important}
+.admin-page .admin-tab-arrow svg{width:15px!important;height:15px!important}
+.admin-page .admin-current-section{
+  min-height:44px!important;margin:0!important;padding:12px 2px!important;
+  font-size:10px!important;line-height:1.4!important;
+}
+.admin-page .admin-current-section small{font-size:9px!important}
+.admin-page .admin-form{
+  gap:14px!important;padding:19px!important;margin:0 0 15px!important;
+  border:1px solid var(--admin-line)!important;border-radius:18px!important;background:#fff!important;
+}
+.admin-page .admin-form h2,.admin-page section h2{font-size:16px!important;line-height:1.3!important}
+.admin-page .admin-form label{gap:8px!important;font-size:9px!important;letter-spacing:.045em!important}
+.admin-page input:not([type=checkbox]):not([type=radio]),
+.admin-page textarea,.admin-page select{
+  min-height:47px!important;padding:12px 14px!important;border-radius:12px!important;
+  font-size:13px!important;line-height:1.4!important;
+}
+.admin-page textarea{min-height:100px!important}
+.admin-page .admin-request,.admin-page .history-card,.admin-page .availability-item{
+  padding:17px!important;margin:14px 0!important;border-radius:17px!important;
+}
+.admin-page .admin-request p,.admin-page .history-card p{font-size:12px!important;line-height:1.65!important}
+.admin-page .actions,.admin-page .request-actions,.admin-page .request-admin-actions{
+  gap:9px!important;margin-top:14px!important;
+}
+.admin-page .actions button,.admin-page .request-actions button,
+.admin-page .request-admin-actions button,.admin-page .availability-item button,
+.admin-page .admin-form button,.admin-page .broadcast-admin button{
+  min-height:43px!important;padding:10px 15px!important;border-radius:12px!important;
+  font-size:10px!important;line-height:1.35!important;letter-spacing:.01em!important;
+}
+.admin-page button:focus-visible,.admin-page input:focus-visible,
+.admin-page select:focus-visible,.admin-page textarea:focus-visible{
+  outline:2px solid #777!important;outline-offset:3px!important;
+}
+.admin-page button:not(:disabled):active{transform:scale(.985)!important}
+@media(min-width:700px){
+  .admin-page .admin-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:600px){
+  .admin-page{gap:15px!important}
+  .admin-page .admin-page-title{padding:18px 0 5px!important}
+  .admin-page .admin-page-title h1{font-size:26px!important}
+  .admin-page .admin-overview{padding:17px!important}
+  .admin-page .admin-welcome h2{font-size:19px!important}
+  .admin-page .admin-welcome p{font-size:11px!important}
+  .admin-page .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .admin-page .admin-stats>div{min-height:94px!important;padding:12px!important}
+  .admin-page .admin-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .admin-page .admin-tabs>button{min-height:76px!important;padding:11px!important;gap:9px!important}
+  .admin-page .admin-tabs>button::before{flex-basis:32px!important;width:32px!important;height:32px!important;background-size:19px 19px!important}
+  .admin-page .admin-tab-copy b{font-size:11px!important}
+  .admin-page .admin-tab-copy small{font-size:8px!important}
+  .admin-page .admin-tab-arrow{display:block!important}
+  .admin-page .admin-form{padding:16px!important}
+  .admin-page .actions,.admin-page .request-actions,.admin-page .request-admin-actions{
+    display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;
+  }
+  .admin-page .actions button,.admin-page .request-actions button,.admin-page .request-admin-actions button{
+    width:100%!important;min-height:43px!important;padding:9px 10px!important;
+  }
+}
+@media(max-width:360px){
+  .admin-page .admin-tabs>button{padding:9px!important;gap:7px!important}
+  .admin-page .admin-tabs>button::before{flex-basis:29px!important;width:29px!important;height:29px!important}
+  .admin-page .admin-tab-copy b{font-size:10px!important}
+}
+@media(prefers-reduced-motion:no-preference){
+  .admin-page .admin-tabs>button{transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important}
+  .admin-page .admin-tabs>button:hover{transform:translateY(-2px)!important;border-color:#d0d0ca!important;box-shadow:0 6px 16px rgba(0,0,0,.06)!important}
+  .admin-page .admin-tabs>button.chosen:hover{border-color:#20201e!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .admin-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
