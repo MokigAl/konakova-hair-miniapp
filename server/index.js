@@ -10,6 +10,7 @@ import {fetchAllRows} from "./lib/pagination.js";
 import {buildConfirmationRequest} from "./lib/confirmation-message.js";
 import {filterSlotsWithoutAppointments} from "./lib/booking-availability.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
+import {buildEditableRequestPatch,hasRequiredEditableRequestFields,hasOversizedEditableRequestField} from "./lib/request-patch.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:20*1024*1024,files:10}});
@@ -193,14 +194,10 @@ app.get("/api/my-requests",auth,async(req,res)=>{
 app.patch("/api/my-requests/:id",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
  const p=req.body||{};
- const patch={};
- const fields={name:"name",phone:"phone",telegramUsername:"telegram_username",service:"service",history:"history",henna:"henna",toners:"toners",procedures:"procedures",darkened:"darkened",condition:"hair_condition",desired:"desired_result",contactTime:"contact_time",comment:"comment"};
- if(["Москва","Саранск"].includes(p.city))patch.city=p.city;
- if(typeof p.preferredDate==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(p.preferredDate))patch.preferred_date=p.preferredDate;
- for(const [input,column] of Object.entries(fields))if(typeof p[input]==="string"&&input!=="service")patch[column]=input==="telegramUsername"?p[input].trim().replace(/^@/,"").replace(/[^a-zA-Z0-9_]/g,"").slice(0,32):p[input].trim();
+ const patch=buildEditableRequestPatch(p);
  if(typeof p.service==="string"){const {data:service,error:serviceError}=await db.from("services").select("title").eq("title",p.service.trim()).eq("active",true).eq("is_available",true).maybeSingle();if(serviceError||!service)return res.status(400).json({error:"Выбранная услуга больше недоступна"});patch.service=service.title;}
- if(!patch.name||!patch.phone||!patch.history||!patch.desired_result)return res.status(400).json({error:"Заполни имя, телефон, историю волос и желаемый результат"});
- if(Object.values(patch).some(v=>v.length>5000))return res.status(400).json({error:"Слишком длинное поле анкеты"});
+ if(!hasRequiredEditableRequestFields(patch))return res.status(400).json({error:"Заполни имя, телефон, историю волос и желаемый результат"});
+ if(hasOversizedEditableRequestField(patch))return res.status(400).json({error:"Слишком длинное поле анкеты"});
  const {data,error}=await db.from("booking_requests").update(patch).eq("id",req.params.id).eq("telegram_id",String(req.tgUser.id)).eq("status","new").select("id").maybeSingle();
  if(error)return res.status(500).json({error:"Не удалось изменить заявку"});
  if(!data)return res.status(409).json({error:"Мастер уже начала обрабатывать заявку или она отменена. Изменение недоступно."});
