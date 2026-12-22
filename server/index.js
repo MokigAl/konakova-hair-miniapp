@@ -4,6 +4,8 @@ import cors from "cors";
 import multer from "multer";
 import crypto from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
+import {verifyTelegram} from "./lib/telegram-auth.js";
+import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:20*1024*1024,files:10}});
@@ -23,31 +25,9 @@ function bookingLimit(req,res,next){
 }
 app.disable("x-powered-by");
 app.use((req,res,next)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("X-Frame-Options","SAMEORIGIN");next();});
-function verifyTelegram(raw){
- if(!raw||!process.env.TELEGRAM_BOT_TOKEN)return null;
- const p=new URLSearchParams(raw),hash=p.get("hash");if(!hash)return null;p.delete("hash");
- const data=[...p.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>`${k}=${v}`).join("\n");
- const secret=crypto.createHmac("sha256","WebAppData").update(process.env.TELEGRAM_BOT_TOKEN).digest();
- const check=crypto.createHmac("sha256",secret).update(data).digest("hex");
- if(!/^[a-f0-9]{64}$/i.test(hash)||!crypto.timingSafeEqual(Buffer.from(check,"hex"),Buffer.from(hash,"hex")))return null;
- const authDate=Number(p.get("auth_date")),nowSeconds=Date.now()/1000;if(!Number.isFinite(authDate)||authDate<=0||authDate>nowSeconds+60||nowSeconds-authDate>86400)return null;
- try{return JSON.parse(p.get("user")||"{}")}catch{return null}
-}
-const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
+const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"),process.env.TELEGRAM_BOT_TOKEN);if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
 async function getBookingEnabled(){const {data,error}=await db.from("booking_settings").select("booking_enabled").eq("setting_key","global").maybeSingle();if(error)throw error;return data?.booking_enabled!==false;}
-function formatRequestNumber(id){return String(id).padStart(6,"0");}
-function isSafeRasterImage(file){
- const b=file?.buffer;if(!b||b.length<12)return false;
- if(file.mimetype==="image/jpeg")return b[0]===0xff&&b[1]===0xd8&&b[2]===0xff;
- if(file.mimetype==="image/png")return b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
- if(file.mimetype==="image/webp")return b.toString("ascii",0,4)==="RIFF"&&b.toString("ascii",8,12)==="WEBP";
- if(["image/heic","image/heif","image/avif"].includes(file.mimetype)){const brand=b.toString("ascii",8,12);if(b.toString("ascii",4,8)!=="ftyp")return false;if(file.mimetype==="image/avif")return ["avif","avis"].includes(brand);return ["heic","heix","hevc","hevx","heim","heis","hevm","hevs","mif1","msf1"].includes(brand);}
- return false;
-}
-function isSafePublicImage(file){return ["image/jpeg","image/png","image/webp","image/avif"].includes(file?.mimetype)&&isSafeRasterImage(file);}
-
-function escapeHtml(value=""){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 async function sendClientTelegram(chatId,message,replyMarkup){
  const token=process.env.TELEGRAM_BOT_TOKEN;if(!token||!chatId)return false;
  try{const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:message,...(replyMarkup?{reply_markup:replyMarkup}:{})})});const result=await response.json().catch(()=>({ok:false}));if(!response.ok||!result.ok){console.error("Client Telegram notification failed:",result.description||response.status);return false;}return true;}catch(e){console.error("Client Telegram notification failed:",e.message);return false;}
@@ -74,13 +54,9 @@ async function issueInitialConfirmation(request){
  await notify(`<b>KONAKOVA HAIR · ПОДТВЕРЖДЕНИЕ ЗАПИСИ</b>\nЗаявка №${formatRequestNumber(request.id)} · ${escapeHtml(request.name||"Клиент")}\nПервый запрос клиенту: ${sent?"отправлен, ожидаем ответ":"не удалось доставить"}.`);
  return sent;
 }
-function moscowDate(date){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));}
-function isDateKey(value){if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const d=new Date(value+"T00:00:00.000Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;}
-function isMonthKey(value){return typeof value==="string"&&/^\d{4}-\d{2}-01$/.test(value)&&isDateKey(value);}
 async function isBookingMonthOpen(city,date){if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return false;const monthStart=date.slice(0,7)+"-01";const {data,error}=await db.from("booking_month_settings").select("is_open").eq("city",city).eq("month_start",monthStart).maybeSingle();if(error)throw error;return !!data?.is_open;}
 
 async function fetchAllRows(queryFactory,pageSize=1000,maxRows=50000){const rows=[];for(let offset=0;offset<maxRows;offset+=pageSize){const {data,error}=await queryFactory().range(offset,offset+pageSize-1);if(error)return {data:null,error};const page=data||[];rows.push(...page);if(page.length<pageSize)return {data:rows,error:null};}return {data:null,error:{message:"Превышен безопасный лимит выборки. Уточни период."}};}
-function splitTelegramText(value,maxLength=3500){const chars=Array.from(String(value||""));const chunks=[];for(let i=0;i<chars.length;i+=maxLength)chunks.push(chars.slice(i,i+maxLength).join(""));return chunks.length?chunks:[""];}
 async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
