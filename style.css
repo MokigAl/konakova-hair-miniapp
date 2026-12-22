@@ -3824,3 +3824,17 @@ nav.bottom-dock{
  .admin-page .admin-tab-copy small{font-size:8px!important}
  .admin-page .admin-overview{padding:13px!important}
 }
+
+
+/* Training v5: highlight belongs to the target element, not a floating overlay. */
+.admin-guide-spotlight{display:none!important}
+.admin-page .admin-guide-highlighted{
+ position:relative!important;z-index:2!important;
+ outline:2px solid #171715!important;outline-offset:3px!important;
+ box-shadow:0 0 0 5px rgba(20,20,18,.075)!important;
+ border-radius:inherit!important;
+}
+.admin-page .admin-guide-highlighted:focus{outline:2px solid #171715!important}
+@media(prefers-reduced-motion:no-preference){
+ .admin-page .admin-guide-highlighted{transition:outline-color .12s ease,box-shadow .12s ease!important}
+}
