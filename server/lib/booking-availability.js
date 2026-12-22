@@ -15,3 +15,11 @@ export function appointmentOverlapsSlot(slot, appointment, defaultDurationMs = D
 
   return appointmentStart < slotEnd && appointmentEnd > slotStart;
 }
+
+/** Removes slots that overlap any existing appointment. */
+export function filterSlotsWithoutAppointments(slots = [], appointments = []) {
+  const existing = Array.isArray(appointments) ? appointments : [];
+  return (Array.isArray(slots) ? slots : []).filter((slot) =>
+    !existing.some((appointment) => appointmentOverlapsSlot(slot, appointment))
+  );
+}
