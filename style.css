@@ -3702,3 +3702,44 @@ nav.bottom-dock{
  .admin-guide-layer .admin-guide-actions{margin-top:12px!important}
  .admin-guide-layer .admin-guide-actions button{min-height:42px!important;padding:9px 12px!important}
 }
+
+
+/* Training layout: reserve a clear viewport zone for the coach and the active control. */
+.admin-guide-layer{
+ position:fixed!important;inset:0!important;z-index:10020!important;
+ display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;
+ padding:14px!important;pointer-events:none!important;
+}
+.admin-guide-layer .admin-guide-modal{
+ width:min(390px,calc(100vw - 28px))!important;
+ max-height:min(36vh,340px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:17px!important;border-radius:17px!important;
+}
+.admin-guide-layer .admin-guide-modal h2{font-size:20px!important;margin:4px 0 7px!important}
+.admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.5!important}
+.admin-guide-layer .admin-guide-progress{margin:0 0 10px!important}
+.admin-guide-layer .admin-guide-live-hint{margin-top:10px!important;padding:9px 11px!important}
+.admin-guide-layer .admin-guide-actions{margin-top:11px!important}
+.admin-guide-focus{
+ z-index:10010!important;outline:2px solid #292925!important;
+ outline-offset:3px!important;box-shadow:0 0 0 5px rgba(35,35,31,.08)!important;
+ scroll-margin-top:24px!important;scroll-margin-bottom:42vh!important;
+}
+@media(max-width:600px){
+ .admin-guide-layer{padding:9px 9px calc(9px + env(safe-area-inset-bottom))!important;justify-content:center!important}
+ .admin-guide-layer .admin-guide-modal{
+  width:100%!important;max-height:min(34vh,300px)!important;
+  padding:13px!important;border-radius:16px!important;
+ }
+ .admin-guide-layer .admin-guide-top{margin-bottom:8px!important}
+ .admin-guide-layer .admin-guide-top>button{width:30px!important;height:30px!important;flex-basis:30px!important}
+ .admin-guide-layer .admin-guide-modal h2{font-size:18px!important}
+ .admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.45!important}
+ .admin-guide-layer .admin-guide-live-hint{gap:3px!important;margin-top:8px!important;padding:8px 9px!important}
+ .admin-guide-layer .admin-guide-live-hint b{font-size:11px!important}
+ .admin-guide-layer .admin-guide-live-hint span{font-size:10px!important;line-height:1.4!important}
+ .admin-guide-layer .admin-guide-actions{gap:7px!important;margin-top:9px!important}
+ .admin-guide-layer .admin-guide-actions button{min-height:38px!important;padding:8px 10px!important;font-size:11px!important}
+ .admin-guide-focus{scroll-margin-bottom:38vh!important}
+}
