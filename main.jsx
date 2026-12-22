@@ -1,6 +1,8 @@
 import React, {useEffect, useRef, useState} from "react";
+import {confirmationNames, dateKey, formatMoney, groupStories, monthLabel, moscowDateKey, moscowToday, statusNames} from "./src/lib/domain.js";
 import {createRoot} from "react-dom/client";
 import "./style.css";
+import "./design-system.css";
 
 const api = import.meta.env.VITE_API_URL || "";
 const tg = window.Telegram?.WebApp;
@@ -16,23 +18,9 @@ const broadcastTemplates=[
  {id:"slot",label:"Освободилось время",title:"Появилось свободное время",message:"Появилось свободное время для записи. Если вы хотели записаться, сейчас отличный момент.",buttonLabel:"Выбрать время",buttonTarget:"booking"},
 ];
 const emptyTier={name:"",discount_percent:0,visits_required:0};
-const statusNames={new:"НОВАЯ",reviewing:"В РАБОТЕ",accepted:"ПРИНЯТА",rejected:"ОТКЛОНЕНА",completed:"ЗАВЕРШЕНА",cancelled:"ОТМЕНЕНА"};
-const formatMoney=value=>new Intl.NumberFormat("ru-RU",{style:"currency",currency:"RUB",maximumFractionDigits:0}).format(Number(value)||0);
-const confirmationNames={not_sent:"Не отправлено",pending:"Ожидает ответа",confirmed:"Подтверждена",declined:"Не подтверждена"};
-const dateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-const moscowDateKey=d=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Moscow",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
-const moscowToday=()=>new Date(moscowDateKey(new Date())+"T12:00:00");
-const monthLabel=d=>d.toLocaleDateString("ru-RU",{month:"long",year:"numeric"});
+
 function StoryThumb({st}){return st.media_type==="video"?<video src={st.media_url+"#t=0.1"} muted playsInline preload="metadata"/>:<img src={st.media_url} alt="" draggable={false}/>}
-function groupStories(list){
- const out=[],done=new Set();
- list.forEach(st=>{
-  if(!st.folder){out.push({type:"story",story:st});return}
-  if(done.has(st.folder))return;done.add(st.folder);
-  out.push({type:"folder",name:st.folder,items:list.filter(x=>x.folder===st.folder).slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))});
- });
- return out;
-}
+
 function App(){
  const [tab,setTab]=useState("home");
  const [services,setServices]=useState(seedServices),[posts,setPosts]=useState([]);
