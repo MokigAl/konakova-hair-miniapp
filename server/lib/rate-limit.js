@@ -1,3 +1,10 @@
+function formatWindow(windowMs) {
+  const minutes = Math.max(1, Math.ceil(windowMs / 60_000));
+  if (minutes < 60) return `${minutes} мин.`;
+  const hours = Math.ceil(minutes / 60);
+  return `${hours} ч.`;
+}
+
 export function createSlidingWindowLimiter({ limit = 3, windowMs = 60 * 60 * 1000, maxTracked = 10000 } = {}) {
   const windows = new Map();
 
@@ -19,8 +26,7 @@ export function createSlidingWindowLimiter({ limit = 3, windowMs = 60 * 60 * 100
 
     if (recent.length >= limit) {
       windows.set(id, recent);
-      const hours = Math.max(1, Math.ceil(windowMs / (60 * 60 * 1000)));
-      return res.status(429).json({ error: `Можно отправить не более ${limit} заявок за ${hours} ч. Попробуй позже.` });
+      return res.status(429).json({ error: `Можно отправить не более ${limit} заявок за ${formatWindow(windowMs)} Попробуй позже.` });
     }
 
     recent.push(now);
