@@ -1,0 +1,184 @@
+/* KONAKOVA HAIR · UI consistency and master workspace repair
+   Loaded after legacy and design-system styles so these component contracts win. */
+:root {
+  --kh-ui-bg: #fff;
+  --kh-ui-surface: #fff;
+  --kh-ui-soft: #f7f7f5;
+  --kh-ui-line: #e7e7e2;
+  --kh-ui-ink: #171715;
+  --kh-ui-muted: #77776f;
+  --kh-ui-radius-sm: 10px;
+  --kh-ui-radius-md: 14px;
+  --kh-ui-radius-lg: 18px;
+}
+.app { width: 100%; min-width: 0; color: var(--kh-ui-ink); }
+.app *, .app *::before, .app *::after { box-sizing: border-box; }
+.app button, .app a, .app input, .app select, .app textarea { -webkit-tap-highlight-color: transparent; }
+.app button { max-width: 100%; min-width: 0; line-height: 1.25; }
+.app button:disabled { cursor: not-allowed; opacity: .52; transform: none !important; }
+.app button svg, .app a svg {
+  display: block; flex: 0 0 auto; width: 18px; height: 18px;
+  max-width: 18px; max-height: 18px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.app .bottom-dock button svg, .app .dock-icon svg { width: 20px; height: 20px; max-width: 20px; max-height: 20px; }
+.app .admin-tab-arrow svg, .app .switch-arrow { width: 15px; height: 15px; max-width: 15px; max-height: 15px; }
+.app .admin-stat-icon svg { width: 19px; height: 19px; max-width: 19px; max-height: 19px; }
+.app .admin-guide-reopen svg, .app .admin-refresh svg { width: 18px; height: 18px; max-width: 18px; max-height: 18px; }
+.app img, .app video { max-width: 100%; }
+.app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.app select, .app textarea { width: 100%; max-width: 100%; min-width: 0; }
+.app textarea { resize: vertical; }
+.app .actions, .app .request-actions, .app .request-admin-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0;
+}
+.app .actions > button, .app .actions > a,
+.app .request-actions > button, .app .request-admin-actions > button {
+  min-width: 0; max-width: 100%; min-height: 40px; padding: 9px 13px;
+  border-radius: 10px; font-size: 10px; line-height: 1.3; white-space: normal;
+}
+.app .admin-page { width: 100%; max-width: 1120px; margin-inline: auto; padding-bottom: 36px; }
+.app .admin-page-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.app .admin-page-title h1 { flex: 1 1 180px; min-width: 0; }
+.app .admin-guide-reopen, .app .admin-refresh {
+  display: inline-grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px;
+  padding: 0; border: 1px solid var(--kh-ui-line); border-radius: 50%;
+  background: var(--kh-ui-surface); color: var(--kh-ui-ink);
+}
+.app .client-view-switch {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 42px; max-width: 100%; padding: 9px 14px;
+  border: 1px solid var(--kh-ui-line); border-radius: 999px;
+  background: var(--kh-ui-surface); color: var(--kh-ui-ink);
+  font-size: 10px; font-weight: 750; letter-spacing: .25px;
+}
+.app .admin-overview { display: grid; gap: 14px; margin-bottom: 16px; }
+.app .admin-welcome {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 17px; border: 1px solid var(--kh-ui-line); border-radius: var(--kh-ui-radius-lg);
+  background: var(--kh-ui-surface);
+}
+.app .admin-welcome > div { min-width: 0; }
+.app .admin-welcome h2 { margin: 4px 0 5px; font-size: clamp(18px, 3vw, 23px); line-height: 1.2; }
+.app .admin-welcome p { margin: 0; color: var(--kh-ui-muted); font-size: 12px; line-height: 1.5; }
+.app .admin-stats-redesign {
+  display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px !important; margin: 0 !important;
+}
+.app .admin-stats-redesign > div {
+  display: grid; align-content: start; gap: 6px; min-width: 0; min-height: 116px;
+  padding: 13px; border: 1px solid var(--kh-ui-line); border-radius: var(--kh-ui-radius-md);
+  background: var(--kh-ui-surface); box-shadow: none;
+}
+.app .admin-stat-icon {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 10px; background: var(--kh-ui-soft); color: var(--kh-ui-ink);
+}
+.app .admin-stats-redesign strong { min-width: 0; overflow-wrap: anywhere; font-size: clamp(18px, 2.4vw, 25px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.app .admin-stats-redesign > div > span:last-child { color: var(--kh-ui-muted); font-size: 10px; line-height: 1.35; }
+.app .booking-global-control { align-items: center; }
+.app .admin-section-caption { display: flex; justify-content: space-between; gap: 12px; margin: 22px 0 9px; color: var(--kh-ui-muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; }
+.app .admin-tabs {
+  display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px !important; margin: 0 0 18px; padding: 0 !important;
+}
+.app .admin-tabs > button {
+  display: flex !important; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-width: 0; min-height: 58px !important; padding: 11px 13px !important;
+  border: 1px solid var(--kh-ui-line) !important; border-radius: 13px !important;
+  background: var(--kh-ui-surface) !important; color: var(--kh-ui-ink) !important;
+  text-align: left; box-shadow: none !important;
+}
+.app .admin-tabs > button.chosen {
+  border-color: var(--kh-ui-ink) !important; background: var(--kh-ui-ink) !important;
+  color: #fff !important; box-shadow: none !important;
+}
+.app .admin-tab-copy { display: grid; gap: 3px; min-width: 0; }
+.app .admin-tab-copy b { font-size: 12px; line-height: 1.2; font-weight: 800; }
+.app .admin-tab-copy small { overflow: hidden; color: var(--kh-ui-muted); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.app .admin-tabs > button.chosen .admin-tab-copy small { color: rgb(255 255 255 / 70%) !important; }
+.app .admin-tab-arrow { display: grid; place-items: center; flex: 0 0 25px; width: 25px; height: 25px; border-radius: 8px; background: var(--kh-ui-soft); color: var(--kh-ui-ink); }
+.app .admin-tabs > button.chosen .admin-tab-arrow { background: rgb(255 255 255 / 14%); color: #fff; }
+.app .admin-current-section {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-width: 0; margin: 0 0 12px; padding: 11px 13px;
+  border: 1px solid var(--kh-ui-line); border-radius: 11px; background: var(--kh-ui-soft);
+  color: var(--kh-ui-ink); font-size: 10px; font-weight: 800; letter-spacing: .45px;
+}
+.app .admin-current-section > span { min-width: 0; }
+.app .admin-current-section > small { flex: 0 0 auto; color: var(--kh-ui-muted); font-size: 9px; }
+.app .admin-page .admin-request, .app .admin-page .history-card, .app .admin-page .service-card,
+.app .admin-page .availability-item, .app .admin-page .story-folder-card,
+.app .admin-page .broadcast-editor, .app .admin-page .broadcast-preview-wrap,
+.app .admin-page .broadcast-scenarios, .app .admin-page .booking-workspace-summary > div {
+  min-width: 0; border: 1px solid var(--kh-ui-line); border-radius: var(--kh-ui-radius-md);
+  background: var(--kh-ui-surface); box-shadow: none;
+}
+.app .admin-page .admin-request, .app .admin-page .history-card, .app .admin-page .service-card { padding: 15px !important; }
+.app .admin-page .section-head { min-width: 0; gap: 10px; }
+.app .admin-page .section-head > * { min-width: 0; }
+.app .admin-page .section-head > span { overflow-wrap: anywhere; }
+.app .admin-page .admin-form { display: grid; gap: 12px; }
+.app .admin-page .admin-form label, .app .admin-page .broadcast-field { min-width: 0; }
+.app .admin-page .admin-form input, .app .admin-page .admin-form select,
+.app .admin-page .admin-form textarea, .app .admin-page input,
+.app .admin-page select, .app .admin-page textarea {
+  min-height: 42px; border-radius: 10px !important; font-size: 13px !important;
+}
+.app .admin-page .admin-form textarea, .app .admin-page textarea { min-height: 88px; }
+.app .admin-page .admin-form button, .app .admin-page .broadcast-send-button,
+.app .admin-page .booking-access-footer button { min-height: 42px; max-width: 100%; border-radius: 999px; }
+.app .admin-page .booking-workspace-summary {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+}
+.app .admin-page .booking-workspace-summary > div { display: grid; gap: 5px; padding: 12px; }
+.app .admin-page .booking-workspace-summary strong { font-size: 22px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.app .admin-page .booking-workspace-summary span, .app .admin-page .booking-workspace-summary small { color: var(--kh-ui-muted); font-size: 9px; line-height: 1.35; }
+.app .admin-page .booking-workspace-tools { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: end; gap: 10px; }
+.app .admin-page .booking-workspace-tools label { min-width: 0; }
+.app .admin-page .booking-workspace-tools > small { grid-column: 1 / -1; color: var(--kh-ui-muted); }
+.app .admin-page .calendar-grid { min-width: 0; }
+.app .admin-page .calendar-grid button { min-width: 0; padding: 5px 2px; }
+.app .admin-page .story-folder-card { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; padding: 12px; }
+.app .admin-page .story-folder-copy { flex: 1 1 100px; min-width: 0; }
+.app .admin-page .story-folder-card button { min-height: 36px; padding: 8px 10px; font-size: 9px; }
+.app .admin-page .broadcast-scenario-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.app .admin-page .broadcast-scenario-grid > button { min-width: 0; padding: 12px; border: 1px solid var(--kh-ui-line); border-radius: 11px; background: var(--kh-ui-surface); text-align: left; }
+.app .admin-page .broadcast-scenario-grid > button.active { border-color: var(--kh-ui-ink); background: var(--kh-ui-soft); }
+.app .admin-page .broadcast-preview { max-width: 100%; overflow-wrap: anywhere; }
+.app .admin-page .broadcast-send-button { width: 100%; padding-inline: 16px; }
+.app .admin-page .tier-item-actions, .app .admin-page .actions { min-width: 0; }
+.app .admin-page .service-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.app .admin-page .service-gallery img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 9px; }
+.app .bottom-dock {
+  min-height: 66px; padding: 7px 10px max(7px, env(safe-area-inset-bottom));
+  border: 1px solid var(--kh-ui-line); border-radius: 20px;
+}
+.app .bottom-dock > button { min-width: 0; min-height: 48px; padding: 5px 3px; }
+.app .dock-icon { display: grid; place-items: center; width: 26px; height: 24px; }
+.app .dock-label { font-size: 9px; line-height: 1.2; }
+@media (min-width: 900px) {
+  .app .admin-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .app .admin-tabs > button { min-height: 68px !important; }
+  .app .admin-page .admin-request, .app .admin-page .history-card { padding: 18px !important; }
+}
+@media (max-width: 700px) {
+  .app .admin-stats-redesign { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app .admin-stats-redesign > div { min-height: 102px; }
+  .app .admin-page .booking-workspace-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .admin-page .booking-workspace-tools { grid-template-columns: minmax(0, 1fr); }
+  .app .admin-page .booking-workspace-tools > small { grid-column: auto; }
+}
+@media (max-width: 420px) {
+  .app .admin-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px !important; }
+  .app .admin-tabs > button { min-height: 54px !important; padding: 9px !important; gap: 6px; }
+  .app .admin-tab-copy b { font-size: 11px; }
+  .app .admin-tab-copy small { font-size: 8px; }
+  .app .admin-tab-arrow { flex-basis: 21px; width: 21px; height: 21px; }
+  .app .admin-page .booking-workspace-summary > div { padding: 9px; }
+  .app .admin-page .booking-workspace-summary strong { font-size: 18px; }
+  .app .client-view-switch { width: 100%; justify-content: space-between; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app button, .app a, .app *::before, .app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
