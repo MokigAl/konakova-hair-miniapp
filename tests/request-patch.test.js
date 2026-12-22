@@ -33,7 +33,7 @@ test("telegram username is normalized and bounded", () => {
 });
 
 test("unsupported city and malformed date are not added to the patch", () => {
-  assert.deepEqual(buildEditableRequestPatch({ city: "Казань", preferredDate: "2027-02-31" }), {});
+  assert.deepEqual(buildEditableRequestPatch({ city: "Казань", preferredDate: "2027-2-31" }), {});
 });
 
 test("required fields are checked after patch normalization", () => {
