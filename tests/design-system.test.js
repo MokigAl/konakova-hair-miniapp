@@ -8,6 +8,9 @@ const [designSystem, legacyStyles, navigation, requestFilters] = await Promise.a
   readFile(new URL("../style.css", import.meta.url), "utf8"),
   readFile(new URL("../src/features/admin/AdminNavigation.jsx", import.meta.url), "utf8"),
   readFile(new URL("../src/features/profile/RequestFilterTabs.jsx", import.meta.url), "utf8"),
+  readFile(new URL("../src/features/admin/admin-guide-steps.js", import.meta.url), "utf8"),
+  readFile(new URL("../src/lib/catalog.js", import.meta.url), "utf8"),
+  readFile(new URL("../main.jsx", import.meta.url), "utf8"),
   readFile(new URL("../src/features/profile/RequestFilterTabs.jsx", import.meta.url), "utf8"),
 ]);
 
@@ -45,6 +48,20 @@ test("client request filters are reusable and expose only one selected tab", () 
   for (const id of ["active", "history", "all"]) assert.ok(requestFilters.includes(`"${id}"`), `Missing filter: ${id}`);
   assert.match(requestFilters, /aria-pressed=\{value === id\}/);
   assert.match(requestFilters, /role="group"/);
+});
+
+
+test("large static admin guide content is outside the application shell", () => {
+  assert.match(guide, /export const adminGuideSteps/);
+  assert.match(appShell, /import \{ adminGuideSteps \}/);
+  assert.doesNotMatch(appShell, /const adminGuideSteps\s*=/);
+});
+
+test("catalog defaults and pricing logic live in a shared module", () => {
+  for (const name of ["emptyService", "emptyPost", "emptyTier", "seedServices", "servicePrice"]) {
+    assert.match(catalog, new RegExp("export const? " + name + "|export function " + name));
+  }
+  assert.match(appShell, /from "\.\/src\/lib\/catalog\.js"/);
 });
 
 test("design system contains no explicit yellow accent palette", () => {
