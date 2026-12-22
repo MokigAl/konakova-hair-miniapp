@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from "react";
 import {confirmationNames, dateKey, filterClientRequests, formatMoney, getClientRequestCounts, groupStories, monthLabel, moscowDateKey, moscowToday, statusNames} from "./src/lib/domain.js";
 import {createRoot} from "react-dom/client";
 import ClientProfile from "./src/features/profile/ClientProfile.jsx";
+import {createApiClient} from "./src/lib/api-client.js";
 import "./style.css";
 import "./design-system.css";
 
@@ -140,12 +141,7 @@ function App(){
  const user=tg?.initDataUnsafe?.user;
  const headers={"x-telegram-init-data":tg?.initData||""};
  const flash=(s)=>{setToast(s);setTimeout(()=>setToast(""),3000)};
- async function jsonFetch(path,options={}){
-  const r=await fetch(api+path,{...options,headers:{...headers,...(options.headers||{})}});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(d.error||"Ошибка запроса");
-  return d;
- }
+ const jsonFetch=createApiClient({baseUrl:api,getHeaders:()=>headers});
  async function load(){
   try{
    const d=await jsonFetch("/api/public");
