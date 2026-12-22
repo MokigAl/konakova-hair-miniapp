@@ -4,3 +4,65 @@
 @media(max-width:850px){.desktop-nav{gap:17px}.hero{min-height:520px;gap:4%}.hero-art{height:390px}.section-wrap{width:calc(100% - 42px)}.journal-card{grid-template-columns:.8fr 1.2fr}.journal-sample{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr 2fr;align-items:center;gap:12px}.sample-swatch{height:45px;margin:0}.sample-line,.journal-sample p{display:none}.booking-section{gap:5%}}
 @media(max-width:620px){html{scroll-padding-top:75px}.topbar{height:63px;padding:0 17px}.desktop-nav{display:none}.profile-button{font-size:0;padding:5px}.profile-button .arrow{display:none}.section-wrap{width:calc(100% - 36px)}.hero{display:flex;flex-direction:column;align-items:stretch;padding-top:42px;padding-bottom:55px;gap:32px;min-height:0}.hero h1{font-size:65px;margin:22px 0 15px}.hero-text{font-size:12px}.hero-actions{gap:16px;flex-wrap:wrap;margin-top:24px}.button{min-height:45px;padding:0 16px;gap:15px}.hero-note{margin-top:30px}.hero-art{height:340px;border-bottom-right-radius:60px}.intro{padding:58px 0 65px;display:block}.intro h2,.section-heading h2,.booking-copy h2{font-size:46px}.intro-text{margin-top:25px;font-size:12px}.palette-section,.visit-section,.journal-section{padding:42px 0 65px}.section-heading{display:block;margin-bottom:25px}.section-heading>p{margin-top:17px}.palette-layout{grid-template-columns:1fr}.palette-preview{min-height:300px}.tone-card{min-height:72px}.tone-swatch{height:45px;width:39px}.visit-grid{grid-template-columns:1fr}.visit-step{min-height:205px}.step-icon{margin:17px 0 12px}.booking-section{padding:45px 0 70px;display:flex;flex-direction:column;align-items:stretch;gap:30px}.booking-copy>p:not(.eyebrow){margin-top:18px}.booking-meta{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 18px}.booking-card{padding:19px;border-radius:20px}.days button{height:34px}.journal-card{grid-template-columns:1fr}.journal-cover{min-height:180px}.journal-content{padding:25px}.journal-sample{margin:0 12px 12px;display:flex}.sample-swatch{height:75px;margin:12px 0}.sample-line,.journal-sample p{display:block}.closing{padding:48px 25px;margin-bottom:35px}.closing h2{font-size:43px}footer{padding:22px 18px 95px}.mobile-dock{display:flex;position:fixed;z-index:25;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));height:61px;border:1px solid #ffffffa8;border-radius:23px;background:rgba(255,255,255,.88);backdrop-filter:blur(22px);box-shadow:0 8px 35px #1818151a;align-items:center;justify-content:space-around;padding:5px}.mobile-dock a{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:55px;color:#888;font-size:8px}.mobile-dock a span{font-size:17px;line-height:1.1}.mobile-dock a.active{color:#171715}.mobile-dock a.active span{transform:translateY(-1px)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* KONAKOVA HAIR — direction A+B+D: dark glass / own digital identity */
+:root{--paper:#0c0e10;--ink:#f3f0e9;--muted:#a5a7a7;--line:rgba(255,255,255,.11);--sans:'DM Sans',Arial,sans-serif}
+body{background:radial-gradient(ellipse at 82% 8%,#263331 0,transparent 28%),radial-gradient(ellipse at 4% 42%,#29221e 0,transparent 25%),#0c0e10;color:#f3f0e9}
+.beta-tag{background:#08090a;color:#c5c6c3;border-bottom:1px solid #ffffff0d}
+.beta-tag span{background:#c9a47e;box-shadow:0 0 12px #c9a47e}
+.topbar{background:rgba(12,14,16,.68);border-color:#ffffff12;backdrop-filter:blur(28px) saturate(150%)}
+.brand-mark{border-color:#c5a17e;color:#d9b995}.brand i{color:#c5a17e}
+.desktop-nav{color:#85898a}.desktop-nav a.active,.desktop-nav a:hover{color:#f5f2ec}
+.profile-button{border-color:#ffffff20;background:#ffffff08;color:#eee;border-radius:16px}
+.avatar{background:linear-gradient(145deg,#c5a17e,#6e5140);color:#171717}
+.eyebrow{color:#a7a49d}.line{background:#c5a17e}
+.hero{min-height:650px}
+.hero h1,.intro h2,.section-heading h2,.booking-copy h2,.closing h2{color:#f4f0e9}
+.hero h1 em,.intro h2 em,.section-heading h2 em,.booking-copy h2 em{color:#c6a27f}
+.hero-text,.intro-text,.section-heading>p,.booking-copy>p:not(.eyebrow){color:#a6a7a4}
+.button.dark{background:linear-gradient(135deg,#d2b18e,#a77e5c);color:#171512;box-shadow:0 8px 30px #c09a7024}
+.button.dark:hover{background:linear-gradient(135deg,#e0c3a2,#b78c68)}
+.text-link{color:#d5d0c7}
+.hero-note{color:#888d8d}.note-dot{background:#c5a17e}
+.hero-art{height:500px;border-radius:32px;background:radial-gradient(circle at 65% 20%,#c9ad8b 0,transparent 30%),linear-gradient(145deg,#293b39,#151a1b 50%,#49372c);box-shadow:0 25px 90px #0008;border:1px solid #ffffff1a}
+.art-glow{background:radial-gradient(circle,#e5c9a5 0,rgba(210,176,139,.12) 52%,transparent 70%)}
+.art-sheet{border-radius:48% 48% 18% 18%;background:linear-gradient(90deg,#211b19,#765b48 20%,#d6b68f 39%,#4c3a30 57%,#d8c09f 74%,#211b19);box-shadow:25px 20px 70px #0009}
+.art-caption{color:#e7e1d7}.art-stamp{border-color:#d6b48c;color:#e5c49e}
+.intro,.visit-section,.journal-section{border-color:#ffffff16}
+.palette-section,.visit-section,.journal-section{color:#f3f0e9}
+.tone-card{border-color:#ffffff16;background:rgba(255,255,255,.035);color:#eee;border-radius:18px;backdrop-filter:blur(14px)}
+.tone-card:hover,.tone-card.selected{background:rgba(255,255,255,.09);border-color:#c5a17e}
+.tone-card small{color:#a5a7a5}.tone-card i{border-color:#ffffff30}
+.tone-card.selected i{background:#c5a17e;color:#161615;border-color:#c5a17e}
+.palette-preview{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid #ffffff1c;backdrop-filter:blur(25px);border-radius:24px}
+.preview-top,.preview-bottom small,.journal-sample small{color:#aaa9a4}
+.preview-color{border:1px solid #ffffff22}
+.preview-bottom h3{color:#f4f0e9}.round-arrow{background:#c5a17e;color:#171512}
+.preview-hint{color:#aaa9a4}
+.visit-step{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid #ffffff12;border-radius:22px;backdrop-filter:blur(20px)}
+.visit-step.featured{background:linear-gradient(145deg,#c5a17e,#87684e);color:#171512;border:0}
+.visit-step.featured .step-number,.visit-step.featured .step-foot,.visit-step.featured p{color:#33271e}
+.visit-step p{color:#a5a7a4}.step-foot{color:#9e9d97}
+.booking-card{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.055));border:1px solid #ffffff1c;backdrop-filter:blur(24px);box-shadow:0 25px 80px #0005;color:#f4f0e9}
+.booking-card-head small,.slot-head{color:#aaa9a4}
+.calendar-arrows button{background:#ffffff08;border-color:#ffffff20;color:#eee}
+.weekdays{color:#8f9493}.days button{color:#e8e4dc}.days button.muted{color:#656969}
+.days button.selected{background:#c5a17e;color:#171512}.days button:disabled{color:#4d5050}
+.time-slot{background:#ffffff08;border-color:#ffffff20;color:#eee}
+.time-slot.active{background:#c5a17e;border-color:#c5a17e;color:#171512}
+.demo-note{color:#aaa9a4}
+.journal-card{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.035));border:1px solid #ffffff16;border-radius:24px;backdrop-filter:blur(20px)}
+.journal-cover{background:radial-gradient(circle at 65% 30%,#c7a17c,transparent 30%),linear-gradient(145deg,#283b38,#171a1a 55%,#5a4130)}
+.journal-status{color:#b4aaa0}.journal-content>p{color:#aaa9a4}
+.journal-tags span{border-color:#ffffff25;color:#d2cec5}.journal-sample{background:rgba(9,11,12,.55);border:1px solid #ffffff12}
+.journal-sample b{color:#f3f0e9}.journal-sample>span,.journal-sample p{color:#aaa9a4}
+.sample-line{background:#ffffff1a}
+.closing{background:radial-gradient(ellipse at 85% 15%,#4b3b2e,transparent 45%),linear-gradient(130deg,#1a2625,#111414 60%,#29211c);border:1px solid #ffffff1c;box-shadow:0 25px 90px #0006}
+.closing .eyebrow{color:#aaa9a4}.closing h2 em{color:#d1ad87}
+footer{border-color:#ffffff16;color:#777e7d}
+.modal-backdrop{background:#020404b8;backdrop-filter:blur(12px)}
+.modal-card{background:linear-gradient(145deg,#202526,#121516);border:1px solid #ffffff20;color:#f4f0e9;box-shadow:0 30px 100px #0009}
+.modal-card>p:not(.eyebrow){color:#aaa9a4}.modal-close{color:#eee}
+.mobile-dock{background:rgba(25,29,29,.72);border:1px solid #ffffff20;backdrop-filter:blur(28px) saturate(160%);box-shadow:0 12px 40px #0008;border-radius:24px}
+.mobile-dock a{color:#9b9e9c}.mobile-dock a.active{color:#e7c39d}
+@media(max-width:620px){.hero-art{height:330px}.hero h1{font-size:62px}.intro h2,.section-heading h2,.booking-copy h2{color:#f4f0e9}.closing{border-radius:25px}.mobile-dock{left:10px;right:10px}}
