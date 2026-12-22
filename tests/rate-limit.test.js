@@ -37,7 +37,7 @@ test("booking limiter supports configured thresholds and windows", () => {
   assert.equal(invoke(limit, 3001).nextCalled, true);
   const blocked = invoke(limit, 3001);
   assert.equal(blocked.statusCode, 429);
-  assert.match(blocked.payload.error, /не более 1 заявок за 1 ч/);
+  assert.match(blocked.payload.error, /не более 1 заявок за 1 мин\./);
 });
 
 test("booking limiter caps tracked identities without evicting active limits", () => {
