@@ -7,6 +7,7 @@ import {createClient} from "@supabase/supabase-js";
 import {verifyTelegram} from "./lib/telegram-auth.js";
 import {createSlidingWindowLimiter} from "./lib/rate-limit.js";
 import {fetchAllRows} from "./lib/pagination.js";
+import {buildConfirmationRequest} from "./lib/confirmation-message.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
@@ -29,16 +30,7 @@ async function sendClientTelegram(chatId,message,replyMarkup){
  try{const response=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({chat_id:chatId,text:message,...(replyMarkup?{reply_markup:replyMarkup}:{})})});const result=await response.json().catch(()=>({ok:false}));if(!response.ok||!result.ok){console.error("Client Telegram notification failed:",result.description||response.status);return false;}return true;}catch(e){console.error("Client Telegram notification failed:",e.message);return false;}
 }
 async function sendConfirmationRequest(request,stage){
- const labels={initial:"после одобрения записи","24h":"за 24 часа до записи","2h":"за 2 часа до записи"};
- const when=request.scheduled_at?new Date(request.scheduled_at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",dateStyle:"long",timeStyle:"short"}):"время уточняется";
- const cancellationNotice="\n\nВажно: если вы не подтвердите запись, мастер может её отменить.";
- const message=stage==="initial"
-  ?`Мастер одобрила вашу запись в KONAKOVA HAIR.\n${request.city||""} · ${when} МСК.\n\nПожалуйста, подтвердите, что вы придёте.${cancellationNotice}`
-  :`Подтвердите, пожалуйста, что вы придёте на запись в KONAKOVA HAIR.\nДо записи: ${stage==="24h"?"24 часа":"2 часа"}.\n${request.city||""} · ${when} МСК.${cancellationNotice}`;
- const keyboard={inline_keyboard:[[
-  {text:"Подтвердить",callback_data:`confirm:${stage}:yes:${request.id}`},
-  {text:"Не подтверждаю",callback_data:`confirm:${stage}:no:${request.id}`}
- ]]};
+ const {message,keyboard}=buildConfirmationRequest(request,stage);
  return sendClientTelegram(request.telegram_id,message,keyboard);
 }
 async function issueInitialConfirmation(request){
