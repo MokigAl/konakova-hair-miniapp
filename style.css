@@ -3506,3 +3506,21 @@ nav.bottom-dock{
  .admin-page .admin-tab-copy b{font-size:12px!important}
  .admin-page .admin-tab-copy small{font-size:9px!important}
 }
+
+
+/* Practical onboarding: keep the actual admin controls usable while coaching. */
+.admin-guide-layer{position:fixed;z-index:9998;inset:auto 16px 16px auto;width:min(440px,calc(100vw - 32px));pointer-events:none}
+.admin-guide-layer .admin-guide-modal{pointer-events:auto;max-height:min(70vh,620px);overflow:auto;border:1px solid #dcdcd5;box-shadow:0 16px 54px rgba(0,0,0,.24)}
+.admin-guide-live-hint{display:grid;gap:5px;margin-top:16px;padding:13px 14px;border:1px solid #e6e6df;border-radius:13px;background:#f8f8f5}
+.admin-guide-live-hint b{font-size:12px;color:#292925}
+.admin-guide-live-hint span{font-size:11px;line-height:1.55;color:#77776f}
+.admin-guide-focus{position:relative!important;z-index:9997!important;outline:3px solid #242421!important;outline-offset:5px!important;border-radius:14px!important;box-shadow:0 0 0 7px rgba(35,35,31,.10)!important;scroll-margin:100px!important}
+.admin-guide-focus button,.admin-guide-focus input,.admin-guide-focus select,.admin-guide-focus textarea{position:relative;z-index:1}
+@media(max-width:600px){
+ .admin-guide-layer{inset:auto 10px calc(10px + env(safe-area-inset-bottom)) 10px;width:auto}
+ .admin-guide-layer .admin-guide-modal{max-height:48vh;padding:17px;border-radius:18px}
+ .admin-guide-layer .admin-guide-modal h2{font-size:20px;margin:6px 0}
+ .admin-guide-layer .admin-guide-modal>p{font-size:12px;line-height:1.5}
+ .admin-guide-live-hint{margin-top:10px;padding:10px}
+ .admin-guide-actions{margin-top:13px}
+}
