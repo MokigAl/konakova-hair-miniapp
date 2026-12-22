@@ -4,7 +4,7 @@
 
 - `index.html` loads `/main.jsx`.
 - The active root entry imports `./style.css`.
-- `src/main.jsx`, `src/style.css`, `main.jsx 2`, and `style 2.css` are not referenced by the active entry point in the current repository snapshot. Keep them untouched until a repository-wide reference check confirms they are safe to archive or remove.
+- `src/main.jsx`, `src/style.css`, `main.jsx 2`, and `style 2.css` were confirmed unreferenced by scanning all JavaScript, JSX, CSS, HTML, JSON, and workflow files. They are removed on the refactor branch to prevent editing the wrong copy.
 
 ## Confirmed CSS maintenance debt
 
@@ -54,4 +54,6 @@ Test at widths 360, 390, 430, 768, 1024, 1280, and 1440 px, including portrait a
 
 ## Current status
 
-The active root stylesheet now has shared neutral tokens for surfaces, text, borders, control/card radii, focus, and elevation. The base button and focus styles consume these tokens without intentionally changing the existing appearance. No mass CSS rewrite or deletion of backup files has been made. Component refactoring must be delivered in small reviewable changes and verified in the actual Telegram Mini App and browser.
+The refactor branch isolates the legacy stylesheet in a `legacy` cascade layer and adds `design-system.css` with semantic neutral tokens and intent-specific control shapes. The root React entry now orchestrates focused screens in `src/features/home`, `services`, `booking`, `loyalty`, `profile`, and `admin`. Shared date, currency, status, story-grouping and client-request filtering logic lives in `src/lib/domain.js`; the HTTP adapter lives in `src/lib/api-client.js`. Express validation and Telegram Web App signature verification live in `server/lib/validation.js` and `server/lib/telegram-auth.js`. Regression tests live in `tests/` and run in CI. The four unreferenced duplicate source/style files were removed after scanning all code and configuration files.
+
+The admin workspace is now split into `AdminNavigation`, `AdminTabContent`, and ten focused tab components under `src/features/admin/tabs/`. The client request filter and admin navigation are reusable accessible components. The migration is not yet a full replacement of every legacy layer: the root `App` remains an orchestrator with substantial state, `server/index.js` still owns route registration, and the original stylesheet remains isolated as legacy while individual styles are migrated. Browser and Telegram visual QA remains a release gate; this draft branch is not deployed to production.
