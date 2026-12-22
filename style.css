@@ -2678,3 +2678,28 @@ nav.bottom-dock{
   .admin-page .admin-calendar .booking-access-footer>span{max-width:none!important}
   .admin-page .admin-calendar .booking-access-footer>button{width:100%!important;min-height:42px!important}
 }
+
+
+/* Compact city label in the master calendar. */
+.admin-page .admin-calendar .admin-city-context{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  width:auto!important;min-height:0!important;margin:7px 0 11px!important;
+  padding:0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+.admin-page .admin-calendar .admin-city-caption{
+  display:inline!important;padding:0!important;margin:0!important;
+  color:#999!important;font-size:9px!important;font-weight:600!important;
+  line-height:1!important;letter-spacing:.025em!important;
+}
+.admin-page .admin-calendar .admin-city-name{
+  display:inline!important;min-height:0!important;padding:0!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  color:#333!important;font-family:inherit!important;font-size:11px!important;
+  font-weight:650!important;line-height:1.2!important;letter-spacing:-.01em!important;
+}
+@media(max-width:520px){
+  .admin-page .admin-calendar .admin-city-context{gap:6px!important;margin:5px 0 9px!important}
+  .admin-page .admin-calendar .admin-city-caption{font-size:8px!important}
+  .admin-page .admin-calendar .admin-city-name{font-size:10px!important}
+}
