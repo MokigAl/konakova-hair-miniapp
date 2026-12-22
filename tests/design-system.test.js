@@ -2,8 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const [designSystem, navigation, requestFilters] = await Promise.all([
+const [designSystem, legacyStyles, navigation, requestFilters] = await Promise.all([
   readFile(new URL("../design-system.css", import.meta.url), "utf8"),
+  readFile(new URL("../style.css", import.meta.url), "utf8"),
   readFile(new URL("../src/features/admin/AdminNavigation.jsx", import.meta.url), "utf8"),
   readFile(new URL("../src/features/profile/RequestFilterTabs.jsx", import.meta.url), "utf8"),
 ]);
@@ -39,7 +40,10 @@ test("client request filters are reusable and expose only one selected tab", () 
 
 test("design system contains no explicit yellow accent palette", () => {
   const forbidden = /#(?:ff0|ffff00|ffc[0-9a-f]{3}|facc15|eab308|fbbf24)\b|\b(?:yellow|gold)\b/gi;
-  assert.equal(forbidden.test(designSystem), false, "Unexpected yellow/gold design token or color");
+  assert.equal(forbidden.test(designSystem + legacyStyles), false, "Unexpected yellow/gold design token or color");
+  for (const oldWarmColor of ["#e5d7bd", "#fffaf0", "#5e4b2d"]) {
+    assert.equal(legacyStyles.toLowerCase().includes(oldWarmColor), false, `Legacy warm status color remains: ${oldWarmColor}`);
+  }
 });
 
 test("interactive controls retain visible keyboard focus and reduced-motion support", () => {
