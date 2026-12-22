@@ -14,7 +14,7 @@ const requests = [
 test("visible requests preserve all filter categories and search", () => {
   assert.deepEqual(selectVisibleRequests(requests).map(x=>x.id), [1,2]);
   assert.deepEqual(selectVisibleRequests(requests,"anna","all").map(x=>x.id), [1,5]);
-  assert.deepEqual(selectVisibleRequests(requests,"","accepted").map(x=>x.id), [3]);
+  assert.deepEqual(selectVisibleRequests(requests,"","accepted").map(x=>x.id), [3,4]);
   assert.deepEqual(selectVisibleRequests(requests,"","completed").map(x=>x.id), [5]);
   assert.deepEqual(selectVisibleRequests(requests,"","rejected").map(x=>x.id), [6]);
 });
