@@ -8,7 +8,7 @@ import {verifyTelegram} from "./lib/telegram-auth.js";
 import {createSlidingWindowLimiter} from "./lib/rate-limit.js";
 import {fetchAllRows} from "./lib/pagination.js";
 import {buildConfirmationRequest} from "./lib/confirmation-message.js";
-import {appointmentOverlapsSlot} from "./lib/booking-availability.js";
+import {appointmentOverlapsSlot,filterSlotsWithoutAppointments} from "./lib/booking-availability.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
@@ -290,7 +290,7 @@ app.get("/api/availability",async(req,res)=>{
   db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",rangeEnd.toISOString()).gte("scheduled_at",rangeStart.toISOString())
  ]);
  if(slotError||appointmentError)return res.status(500).json({error:"Не удалось загрузить доступные даты"});
- const valid=(slots||[]).filter(s=>s.status==="available"&&!(appointments||[]).some(x=>appointmentOverlapsSlot(s,x)));
+ const valid=filterSlotsWithoutAppointments((slots||[]).filter(s=>s.status==="available"),appointments||[]);
  res.json({availableDates:[...new Set(valid.map(x=>moscowDate(new Date(x.start_at))))].sort()});
 });
 app.get("/api/slots",async(req,res)=>{
@@ -306,7 +306,7 @@ app.get("/api/slots",async(req,res)=>{
   db.from("booking_requests").select("scheduled_at,scheduled_end_at").eq("city",city).eq("status","accepted").not("scheduled_at","is",null).lt("scheduled_at",end.toISOString()).gte("scheduled_at",start.toISOString())
  ]);
  if(error||appointmentError)return res.status(500).json({error:"Не удалось загрузить время"});
- res.json((slots||[]).filter(s=>!(appointments||[]).some(x=>appointmentOverlapsSlot(s,x))));
+ res.json(filterSlotsWithoutAppointments(slots||[],appointments||[]));
 });
 app.get("/api/admin/booking-settings",auth,admin,async(req,res)=>{try{res.json({booking_enabled:await getBookingEnabled()})}catch(error){console.error("Admin booking settings read failed:",error.message);res.status(500).json({error:"Не удалось загрузить настройку записи"})}});
 app.put("/api/admin/booking-settings",auth,admin,async(req,res)=>{const enabled=req.body?.bookingEnabled;if(typeof enabled!=="boolean")return res.status(400).json({error:"Укажи состояние приёма заявок"});const {data,error}=await db.from("booking_settings").upsert({setting_key:"global",booking_enabled:enabled,updated_by:String(req.tgUser.id),updated_at:new Date().toISOString()},{onConflict:"setting_key"}).select("booking_enabled,updated_at").single();if(error){console.error("Admin booking settings update failed:",error.message);return res.status(500).json({error:"Не удалось изменить приём заявок"})}res.json(data)});
