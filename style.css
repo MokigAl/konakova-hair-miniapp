@@ -4310,7 +4310,7 @@ nav.bottom-dock{
 .profile-menu-item{transition:background .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)!important}
 .profile-menu-item:active{transform:scale(.99)}
 .profile-menu-icon{border-radius:50%!important}
-button,button[class],a.profile-menu-item{border-radius:999px!important;transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)!important}
+body .app button,body .app button[class],body .app a[class]{border-radius:999px!important;transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)!important}
 button:active{transform:scale(.975)}
 @media(hover:hover){button:not(:disabled):hover{filter:brightness(.975)}.booking-global-toggle:hover,.booking-disabled-card>a:hover{filter:brightness(.9)}}
 @keyframes profileCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
