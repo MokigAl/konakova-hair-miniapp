@@ -2367,3 +2367,10 @@ nav.bottom-dock{
 .admin-calendar .booking-month-control.is-open>button{background:#fff;color:#222;border-color:#dedede}
 .admin-calendar .booking-month-control>button:disabled{opacity:.55}
 @media(max-width:520px){.admin-calendar .booking-month-control{align-items:flex-start;flex-direction:column;gap:11px;padding:12px}.admin-calendar .booking-month-control>button{width:100%;min-height:38px}}
+
+
+/* Home hero: remove the artificial minimum height that created a large gap before “Знакомство с мастером”. */
+.app main:has(>.hero)>.hero{
+  min-height:0!important;
+  height:auto!important;
+}
