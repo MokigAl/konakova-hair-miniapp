@@ -93,43 +93,55 @@ function App(){
       {target:".admin-reviews .admin-request",text:"Читай отзыв полностью и отделяй конкретные замечания от эмоций. Не публикуй личные данные и не отвечай резко.",task:"Открой отзыв и найди его оценку и текст. Не отправляй ответ, если такая возможность есть."}
     ]}
   ];
-  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v2")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
+  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v3")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
   function closeAdminGuide(){setAdminGuideOpen(false)}
-  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v2","done")}catch(_){}}
+  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v3","done")}catch(_){}}
   function startAdminGuide(){setAdminGuideOpen(true);setAdminTab(adminGuideSteps[adminGuideStep]?.tab||"requests");if(adminGuideSteps[adminGuideStep]?.tab==="broadcasts")loadBroadcastAudience()}
   useEffect(()=>{
     if(!adminGuideOpen)return;
     const action=adminGuideSteps[adminGuideStep]?.actions?.[adminGuideAction];
-    let spotlight=null,raf=0,settleTimer=0;
+    let spotlight=null,raf=0,settleTimer=0,resizeTimer=0;
+    const findTarget=()=>action?.target?document.querySelector(action.target):document.querySelector(".admin-current-section");
     const placeSpotlight=()=>{
       if(!spotlight)return;
-      const target=document.querySelector(action?.target||".admin-current-section");
+      const target=findTarget();
       if(!target){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
       const rect=target.getBoundingClientRect();
       if(!rect.width||!rect.height){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
       setAdminGuideTargetFound(true);
       const pad=4;
-      Object.assign(spotlight.style,{display:"block",top:(rect.top-pad)+"px",left:(rect.left-pad)+"px",width:(rect.width+pad*2)+"px",height:(rect.height+pad*2)+"px",borderRadius:Math.min(16,Math.max(8,parseFloat(getComputedStyle(target).borderRadius)||12))+"px"});
+      Object.assign(spotlight.style,{
+        display:"block",top:(rect.top-pad)+"px",left:(rect.left-pad)+"px",
+        width:(rect.width+pad*2)+"px",height:(rect.height+pad*2)+"px",
+        borderRadius:Math.min(16,Math.max(8,parseFloat(getComputedStyle(target).borderRadius)||12))+"px"
+      });
     };
+    const update=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeSpotlight)};
     const timer=setTimeout(()=>{
       document.querySelectorAll(".admin-guide-spotlight").forEach(el=>el.remove());
-      const target=document.querySelector(action?.target||".admin-current-section");
+      const target=findTarget();
       setAdminGuideTargetFound(!!target);
       if(!target)return;
-      target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
+      target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"nearest"});
       spotlight=document.createElement("div");
       spotlight.className="admin-guide-spotlight";
       spotlight.setAttribute("aria-hidden","true");
       document.body.appendChild(spotlight);
-      settleTimer=setTimeout(placeSpotlight,320);
+      settleTimer=setTimeout(placeSpotlight,360);
       placeSpotlight();
     },180);
-    const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeSpotlight)};
-    window.addEventListener("scroll",onScroll,true);
-    window.addEventListener("resize",onScroll);
+    const vv=window.visualViewport;
+    window.addEventListener("scroll",update,true);
+    window.addEventListener("resize",update);
+    vv?.addEventListener("resize",update);
+    vv?.addEventListener("scroll",update);
+    const onOrientation=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(update,180)};
+    window.addEventListener("orientationchange",onOrientation);
     return ()=>{
-      clearTimeout(timer);clearTimeout(settleTimer);cancelAnimationFrame(raf);
-      window.removeEventListener("scroll",onScroll,true);window.removeEventListener("resize",onScroll);
+      clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(resizeTimer);cancelAnimationFrame(raf);
+      window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);
+      vv?.removeEventListener("resize",update);vv?.removeEventListener("scroll",update);
+      window.removeEventListener("orientationchange",onOrientation);
       spotlight?.remove();
     };
   },[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
