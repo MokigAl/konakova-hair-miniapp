@@ -11,6 +11,7 @@ import BookingPage from "./src/features/booking/BookingPage.jsx";
 import AdminPage from "./src/features/admin/AdminPage.jsx";
 import { broadcastTemplates } from "./src/features/admin/broadcast-templates.js";
 import {createApiClient} from "./src/lib/api-client.js";
+import { selectVisibleRequests, selectActiveBookings, sortLoyaltyTiers, getLoyaltyProgress } from "./src/lib/selectors.js";
 import "./style.css";
 import "./design-system.css";
 
@@ -340,15 +341,11 @@ function App(){
  async function submitReview(request){const draft=ratingDrafts[request.id]||{rating:0,comment:""};if(!draft.rating)return flash("Поставь оценку от 1 до 5");const fd=new FormData();fd.append("bookingId",String(request.id));fd.append("rating",String(draft.rating));fd.append("comment",draft.comment||"");(reviewPhotoFiles[request.id]||[]).forEach(f=>fd.append("photos",f));try{const r=await fetch(api+"/api/reviews",{method:"POST",headers,body:fd});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Не удалось отправить отзыв");const history=await jsonFetch("/api/my-requests").catch(()=>[]);setMyRequests(history);const next=await jsonFetch("/api/my-reviews").catch(()=>[]);setReviews(next);setReviewPhotoFiles(x=>({...x,[request.id]:[]}));setReviewPhotoPreviews(x=>({...x,[request.id]:[]}));flash("Спасибо за отзыв!");}catch(e){flash(e.message)}}
  const profileRequests=filterClientRequests(myRequests,requestView);
  const requestCounts=getClientRequestCounts(myRequests);
- const visibleRequests=requests.filter(r=>{const q=requestQuery.trim().toLowerCase();const matchesQuery=!q||[r.name,r.phone,r.telegram_username,r.service,String(r.id)].some(v=>String(v||"").toLowerCase().includes(q));const matchesFilter=requestFilter==="all"||(requestFilter==="active"?["new","reviewing"].includes(r.status):requestFilter==="accepted"?r.status==="accepted":requestFilter==="completed"?r.status==="completed":r.status==="rejected"||r.status==="cancelled");return matchesQuery&&matchesFilter;});
- const activeBookings=requests.filter(r=>r.status==="accepted").filter(r=>{const q=bookingQuery.trim().toLowerCase();const matchesQuery=!q||[r.name,r.phone,r.telegram_username,r.service,r.city,String(r.id)].some(v=>String(v||"").toLowerCase().includes(q));const matchesFilter=bookingFilter==="all"||(bookingFilter==="accepted"?!!r.scheduled_at:bookingFilter==="pending"?!r.scheduled_at:true);return matchesQuery&&matchesFilter;}).sort((a,b)=>new Date(a.scheduled_at||a.preferred_date||a.created_at)-new Date(b.scheduled_at||b.preferred_date||b.created_at));
- const sortedLoyaltyTiers=loyaltyTiers.slice().sort((a,b)=>Number(a.visits_required)-Number(b.visits_required));
-  const clientRank=Number(loyalty.visits||0)>=10?"ПРЕМИУМ-КЛИЕНТ":Number(loyalty.visits||0)>=6?"ОСОБЫЙ КЛИЕНТ":Number(loyalty.visits||0)>=3?"ПОСТОЯННЫЙ КЛИЕНТ":Number(loyalty.visits||0)>=1?"КЛИЕНТ":"НОВЫЙ КЛИЕНТ";
- const cardLevelName=({"NEW":"New","SILVER":"Silver","GOLDEN":"Golden","BLACK":"Black"})[String(loyalty.name||"NEW").trim().toUpperCase()]||"New";
- const currentLoyaltyTier=sortedLoyaltyTiers.filter(t=>Number(t.visits_required)<=Number(loyalty.visits||0)).slice(-1)[0];
- const nextLoyaltyTier=sortedLoyaltyTiers.find(t=>Number(t.visits_required)>Number(loyalty.visits||0));
- const visitsToNext=nextLoyaltyTier?Math.max(0,Number(nextLoyaltyTier.visits_required)-Number(loyalty.visits||0)):0;
- const progressToNext=nextLoyaltyTier?Math.min(100,Math.max(0,Math.round(((Number(loyalty.visits||0)-Number(currentLoyaltyTier?.visits_required||0))/Math.max(1,Number(nextLoyaltyTier.visits_required)-Number(currentLoyaltyTier?.visits_required||0)))*100))):100;
+ const visibleRequests=selectVisibleRequests(requests,requestQuery,requestFilter);
+ const activeBookings=selectActiveBookings(requests,bookingQuery,bookingFilter);
+ const sortedLoyaltyTiers=sortLoyaltyTiers(loyaltyTiers);
+ const loyaltyProgress=getLoyaltyProgress(loyalty,sortedLoyaltyTiers);
+ const {clientRank,cardLevelName,currentLoyaltyTier,nextLoyaltyTier,visitsToNext,progressToNext}=loyaltyProgress;
  const nav=[["home","Главная"],["services","Услуги"],["booking","Запись"],["profile","Профиль"]];
 
 
