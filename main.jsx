@@ -93,64 +93,31 @@ function App(){
       {target:".admin-reviews .admin-request",text:"Читай отзыв полностью и отделяй конкретные замечания от эмоций. Не публикуй личные данные и не отвечай резко.",task:"Прочитай отзыв целиком, отметь конкретную проблему или похвалу. Не публикуй личные данные и не отвечай, пока не проверишь обстоятельства."}
     ]}
   ];
-  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v4")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
+  // Обучение запускается только вручную кнопкой в шапке панели мастера.
   function closeAdminGuide(){setAdminGuideOpen(false)}
-  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v4","done")}catch(_){}}
+  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v5","done")}catch(_){}}
   function startAdminGuide(){setAdminGuideOpen(true);setAdminTab(adminGuideSteps[adminGuideStep]?.tab||"requests");if(adminGuideSteps[adminGuideStep]?.tab==="broadcasts")loadBroadcastAudience()}
   useEffect(()=>{
     if(!adminGuideOpen)return;
     const action=adminGuideSteps[adminGuideStep]?.actions?.[adminGuideAction];
-    let spotlight=null,raf=0,settleTimer=0,resizeObserver=null,mutationObserver=null;
-    const findTarget=()=>{
-      const requested=action?.target?document.querySelector(action.target):null;
-      if(requested)return requested;
-      const active=document.querySelector(".admin-page .admin-current-section");
-      if(active)return active;
-      return document.querySelector(".admin-page .admin-tabs .chosen")||document.querySelector(".admin-page .admin-overview");
-    };
-    const placeSpotlight=()=>{
-      if(!spotlight)return;
-      const target=findTarget();
-      if(!target){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
-      const rect=target.getBoundingClientRect();
-      if(!rect.width||!rect.height){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
-      setAdminGuideTargetFound(!!(action?.target&&document.querySelector(action.target)));
-      const vv=window.visualViewport;
-      const offsetTop=vv?.offsetTop||0,offsetLeft=vv?.offsetLeft||0;
-      const pad=3;
-      Object.assign(spotlight.style,{
-        display:"block",top:(rect.top+offsetTop-pad)+"px",left:(rect.left+offsetLeft-pad)+"px",
-        width:(rect.width+pad*2)+"px",height:(rect.height+pad*2)+"px",
-        borderRadius:Math.min(14,Math.max(7,parseFloat(getComputedStyle(target).borderRadius)||10))+"px"
-      });
-    };
-    const update=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeSpotlight)};
-    const timer=setTimeout(()=>{
-      document.querySelectorAll(".admin-guide-spotlight").forEach(el=>el.remove());
-      const target=findTarget();
-      setAdminGuideTargetFound(!!(action?.target&&document.querySelector(action.target)));
+    let frame=0,settleTimer=0,target=null;
+    const clearHighlight=()=>document.querySelectorAll(".admin-guide-highlighted").forEach(el=>el.classList.remove("admin-guide-highlighted"));
+    const locate=()=>{
+      clearHighlight();
+      target=action?.target?document.querySelector(action.target):null;
+      const found=!!target;
+      setAdminGuideTargetFound(found);
       if(!target)return;
-      target.scrollIntoView({behavior:"auto",block:"nearest",inline:"nearest"});
-      spotlight=document.createElement("div");
-      spotlight.className="admin-guide-spotlight";
-      spotlight.setAttribute("aria-hidden","true");
-      document.body.appendChild(spotlight);
-      if("ResizeObserver" in window){resizeObserver=new ResizeObserver(update);resizeObserver.observe(target);resizeObserver.observe(document.documentElement)}
-      if("MutationObserver" in window){mutationObserver=new MutationObserver(update);mutationObserver.observe(target,{attributes:true,childList:true,subtree:true})}
-      settleTimer=setTimeout(update,120);
-      update();
-    },120);
-    const vv=window.visualViewport;
-    window.addEventListener("scroll",update,true);
-    window.addEventListener("resize",update);
-    vv?.addEventListener("resize",update);
-    vv?.addEventListener("scroll",update);
+      target.classList.add("admin-guide-highlighted");
+      target.scrollIntoView({behavior:"auto",block:"center",inline:"nearest"});
+    };
+    frame=requestAnimationFrame(()=>{
+      locate();
+      settleTimer=setTimeout(locate,180);
+    });
     return ()=>{
-      clearTimeout(timer);clearTimeout(settleTimer);cancelAnimationFrame(raf);
-      window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);
-      vv?.removeEventListener("resize",update);vv?.removeEventListener("scroll",update);
-      resizeObserver?.disconnect();mutationObserver?.disconnect();
-      spotlight?.remove();
+      cancelAnimationFrame(frame);clearTimeout(settleTimer);
+      clearHighlight();
     };
   },[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
   function nextAdminGuide(){const current=adminGuideSteps[adminGuideStep];if(adminGuideAction<current.actions.length-1){setAdminGuideAction(adminGuideAction+1);return}if(adminGuideStep>=adminGuideSteps.length-1){finishAdminGuide();return}const next=adminGuideStep+1;setAdminGuideStep(next);setAdminGuideAction(0);setAdminTab(adminGuideSteps[next].tab);if(adminGuideSteps[next].tab==="broadcasts")loadBroadcastAudience()}
