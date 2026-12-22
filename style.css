@@ -3350,3 +3350,58 @@ nav.bottom-dock{
 @media(prefers-reduced-motion:reduce){
   .admin-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+
+/* Icon and typography correction after admin redesign. */
+.admin-page .admin-tabs>button:nth-child(7)::before{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b4b46' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='6' r='3'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Cpath d='m8.1 8.1 12.8 12.8M14.5 9.5 20 4M8.1 15.9l4.2-4.2'/%3E%3C/svg%3E")!important;
+}
+/* Keep icon tiles light in both active and inactive states; never wash the glyph out. */
+.admin-page .admin-tabs>button::before,
+.admin-page .admin-tabs>button.chosen::before{
+  background-color:#f1f1ed!important;
+  filter:none!important;
+  opacity:1!important;
+  background-repeat:no-repeat!important;
+  background-position:center!important;
+  background-size:20px 20px!important;
+}
+.admin-page .admin-tabs>button.chosen::before{border:1px solid #e2e2dc!important}
+.admin-page .admin-tabs>button:focus-visible::before{outline:2px solid #777!important;outline-offset:2px!important}
+/* Restore consistent, readable typography throughout every admin subsection. */
+.admin-page,
+.admin-page section,
+.admin-page section p,
+.admin-page section small,
+.admin-page section label,
+.admin-page section button,
+.admin-page section input,
+.admin-page section textarea,
+.admin-page section select,
+.admin-page .admin-tab-copy,
+.admin-page .admin-current-section{
+  font-family:Manrope,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+  font-kerning:normal!important;
+  font-synthesis:none!important;
+  text-rendering:optimizeLegibility!important;
+}
+.admin-page section h1,.admin-page section h2,.admin-page section h3,
+.admin-page section strong,.admin-page section b{
+  font-family:Manrope,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;
+  font-weight:650!important;
+  letter-spacing:-.025em!important;
+}
+.admin-page section p{font-size:12px!important;line-height:1.6!important}
+.admin-page section label{font-size:10px!important;line-height:1.4!important;letter-spacing:.015em!important}
+.admin-page section small{font-size:10px!important;line-height:1.4!important}
+.admin-page section button{font-size:11px!important;letter-spacing:0!important}
+.admin-page section input:not([type=checkbox]):not([type=radio]),
+.admin-page section textarea,.admin-page section select{
+  font-size:13px!important;font-weight:450!important;letter-spacing:0!important;
+}
+.admin-page .section-head>span,
+.admin-page .finance-bank-head small,
+.admin-page .broadcast-block-heading>span,
+.admin-page .broadcast-field>span{
+  font-size:10px!important;letter-spacing:.055em!important;line-height:1.4!important;
+}
