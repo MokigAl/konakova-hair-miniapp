@@ -9,7 +9,7 @@ const [designSystem, legacyStyles, navigation, requestFilters, guide, catalog, a
   readFile(new URL("../src/features/admin/AdminNavigation.jsx", import.meta.url), "utf8"),
   readFile(new URL("../src/features/profile/RequestFilterTabs.jsx", import.meta.url), "utf8"),
   readFile(new URL("../src/features/admin/admin-guide-steps.js", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/catalog.js", import.meta.url), "utf8"),
+  readFile(new URL("../src/lib/catalog.jsx", import.meta.url), "utf8"),
   readFile(new URL("../main.jsx", import.meta.url), "utf8"),
 ]);
 
