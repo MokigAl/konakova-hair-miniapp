@@ -43,40 +43,54 @@ function App(){
   const [adminGuideOpen,setAdminGuideOpen]=useState(false),[adminGuideStep,setAdminGuideStep]=useState(0);
   const [adminGuideAction,setAdminGuideAction]=useState(0),[adminGuideTargetFound,setAdminGuideTargetFound]=useState(true);
   const adminGuideSteps=[
-    {tab:"requests",title:"1. Разобрать новые заявки",actions:[
-      {target:".admin-request-tools",text:"Начни с поиска и фильтра. Здесь удобно найти заявку по имени, телефону или услуге и оставить на экране только нужный статус. Для обычной работы сначала выбери «Новые и в работе»."},
-      {target:".admin-request",text:"Открой подробности заявки и проверь главное: услугу, телефон, пожелания и фотографии клиента. До ответа клиенту убедись, что правильно понял запрос."},
-      {target:".actions.request-admin-actions",text:"После проверки выбери реальный следующий статус: «В работе», когда разбираешь заявку, или «Принята», только когда согласовал с клиентом дату и время. Не меняй статус ради тренировки."}
+    {tab:"requests",title:"Заявки: от нового обращения до ответа",actions:[
+      {target:".admin-request-tools",text:"Это рабочее место для разбора обращений. Поиск помогает найти клиента, а фильтр — оставить только новые, активные или завершённые заявки.",task:"Найди поиск и фильтр. Посмотри, какие статусы доступны. Пока ничего не меняй."},
+      {target:".admin-request",text:"В карточке заявки собрана информация, которую клиент отправил при обращении: контакты, выбранная услуга, пожелания и фотографии.",task:"Открой одну карточку и найди контакт, услугу и комментарий. Не отправляй ответ и не меняй статус."},
+      {target:".request-admin-actions",text:"Кнопки внизу карточки меняют состояние настоящей заявки. «В работе» означает, что обращение разбирают; «Принята» — что запись согласована.",task:"Посмотри, где находятся действия со статусом. Нажимать их для обучения не нужно."}
     ]},
-    {tab:"bookings",title:"2. Проверить записи",actions:[
-      {target:".booking-workspace-summary",text:"Сначала посмотри на сводку: сколько активных записей, сколько заявок ждут решения и сколько посещений завершено. Это быстрый список дел на сегодня."},
-      {target:".booking-workspace-tools",text:"Найди нужную запись через поиск и фильтр. Проверяй имя, услугу и статус — так проще не перепутать клиентов."},
-      {target:".admin-bookings .history-card",text:"В карточке проверь дату, время, контакт и стоимость. Отмена и завершение меняют настоящую запись, поэтому нажимай их только после соответствующего события."}
+    {tab:"bookings",title:"Записи: проверить день и клиента",actions:[
+      {target:".booking-workspace-summary",text:"Сводка показывает состояние записей: что активно, что требует внимания и что уже завершено. Начинай проверку дня отсюда.",task:"Посмотри на показатели и пойми, сколько записей сейчас требуют внимания."},
+      {target:".booking-workspace-tools",text:"Поиск и фильтры помогают быстро найти конкретную запись, не пролистывая весь список.",task:"Найди поиск и фильтры. Проверь, как можно отобрать активные записи."},
+      {target:".admin-bookings .history-card",text:"Карточка записи — место, где сверяют дату, время, услугу, контакт и стоимость. Отмена и завершение меняют реальные данные.",task:"Открой карточку и найди дату, время и стоимость. Не нажимай отмену или завершение."}
     ]},
-    {tab:"calendar",title:"3. Подготовить расписание",actions:[
-      {target:".admin-availability-month",text:"Выбери месяц, на который планируешь запись. Сначала проверь, что смотришь именно нужный месяц."},
-      {target:".admin-availability-grid",text:"Выбери дату и посмотри свободные интервалы. Перед добавлением времени проверь, нет ли уже записи или другого дела."},
-      {target:".booking-month-control",text:"Проверь, открыта ли запись на этот месяц. Если месяц закрыт, клиенты не увидят свободное время. Переключатель меняй только когда действительно готова принимать записи."},
-      {target:".availability-template-panel",text:"Шаблоны помогают быстро повторять привычное расписание. Перед применением проверь часы и даты: шаблон может добавить интервалы, которые уже не подходят."}
+    {tab:"calendar",title:"Календарь: управлять доступным временем",actions:[
+      {target:".admin-availability-month",text:"Сначала выбери месяц. Все даты и свободные интервалы ниже относятся именно к выбранному месяцу.",task:"Посмотри, где отображается месяц и как переключаться между месяцами."},
+      {target:".admin-availability-grid",text:"В календаре выбирают день, чтобы посмотреть или настроить доступное время. Перед добавлением интервала всегда сверяй его с уже существующими записями.",task:"Выбери дату только для просмотра и найди список интервалов. Не добавляй и не удаляй время."},
+      {target:".booking-access-top",text:"Здесь видно, открыта ли запись на выбранный месяц. Если месяц закрыт, клиент не сможет выбрать время на эти даты.",task:"Найди текущий статус месяца. Не переключай его во время обучения."},
+      {target:".availability-template-panel",text:"Шаблон — это заготовка расписания, которую можно применить повторно. Перед применением нужно проверить даты и часы: шаблон может затронуть реальную доступность.",task:"Посмотри, где хранятся шаблоны и как они подписаны. Не применяй и не удаляй их."}
     ]},
-    {tab:"finance",title:"4. Вести оплату",actions:[
-      {target:".finance-period-switch",text:"Выбери период, за который хочешь проверить поступления: день, неделю или месяц. Смотри на один и тот же период, когда сравниваешь результаты."},
-      {target:".finance-kpi-grid",text:"Здесь собраны основные цифры: поступления и средняя оплата. Это суммы, которые внесены в учёт, а не данные банковского счёта."},
-      {target:".admin-finance",text:"После визита внеси фактически полученную сумму в карточку завершённой записи. Не записывай ожидаемую оплату как полученную — так отчёт останется точным."}
+    {tab:"analytics",title:"Статистика: понять, что происходит",actions:[
+      {target:".analytics-range-switch",text:"Период задаёт, за какое время собраны показатели. Сравнивать цифры корректно только за одинаковые периоды.",task:"Найди переключатель периода и посмотри, какие варианты доступны. Не меняй даты без необходимости."},
+      {target:".analytics-overview-grid",text:"Сводные показатели дают общую картину: активность, обращения и результаты за выбранный период.",task:"Прочитай названия показателей и разберись, что каждый из них считает."},
+      {target:".analytics-service",text:"Блок по услугам помогает увидеть, какие услуги чаще выбирают клиенты. Это подсказка для планирования, а не готовое решение за мастера.",task:"Найди список услуг и посмотри, как он упорядочен."}
     ]},
-    {tab:"broadcasts",title:"5. Написать клиентам",actions:[
-      {target:".broadcast-scenario-grid",text:"Выбери подходящий сценарий, если нужно быстро подготовить сообщение. Это только заготовка — она не отправляется автоматически."},
-      {target:".broadcast-editor",text:"Напиши коротко: что произошло, для кого новость и что клиенту сделать дальше. Проверь даты, цену и условия перед отправкой."},
-      {target:".broadcast-preview-wrap",text:"Обязательно проверь предпросмотр. Кнопка отправки доставит сообщение реальным клиентам — используй её только после финальной проверки текста и аудитории."}
+    {tab:"finance",title:"Финансы: учитывать реальные оплаты",actions:[
+      {target:".finance-period-switch",text:"Период показывает, за какие даты собраны финансовые данные. Для сравнения месяцев выбирай одинаковые промежутки.",task:"Найди выбор периода и посмотри, как он устроен."},
+      {target:".finance-kpi-grid",text:"Здесь отображаются суммы, внесённые в учёт. Это не подключение к банку и не автоматическая проверка поступлений.",task:"Посмотри, какие финансовые показатели доступны и что подписано под каждым."},
+      {target:".finance-transaction",text:"Список операций помогает проверить, из каких записей складывается итог. Вносить нужно только фактически полученную оплату.",task:"Найди одну операцию и посмотри, какие сведения помогают её проверить. Ничего не редактируй."}
     ]},
-    {tab:"loyalty",title:"6. Карты клиентов",actions:[
-      {target:".tier-list-heading",text:"Проверь действующие уровни и условия скидок. Условия должны быть понятными и одинаково применяться ко всем клиентам."},
-      {target:".tier-members-divider",text:"В карточках клиентов смотри уровень и число посещений. Исправляй данные только если сверила их с историей визитов."},
-      {target:".tier-editor",text:"Новый уровень создавай только после того, как определила порог посещений и размер скидки. Сначала проверь, не перекрывает ли он условия уже существующих уровней."}
+    {tab:"broadcasts",title:"Рассылка: подготовить сообщение без ошибки",actions:[
+      {target:".broadcast-scenario-grid",text:"Сценарии — готовые заготовки для типичных сообщений. Выбор сценария заполняет редактор, но сам по себе ничего клиентам не отправляет.",task:"Посмотри на названия сценариев и выбери подходящий только если хочешь изучить редактор. Отправки не будет."},
+      {target:".broadcast-editor",text:"В редакторе задаются заголовок, текст и кнопка сообщения. Перед отправкой обязательно проверь цену, даты, условия и формулировки.",task:"Найди поля редактора и посмотри, за что отвечает каждое. Не нажимай отправку."},
+      {target:".broadcast-preview-wrap",text:"Предпросмотр показывает, как сообщение будет выглядеть у клиента. Отправка затрагивает реальных людей, поэтому сначала проверяют текст и аудиторию.",task:"Сверь предпросмотр с редактором. Кнопку отправки не нажимай."}
     ]},
-    {tab:"reviews",title:"7. Следить за качеством",actions:[
-      {target:".rating-summary",text:"Периодически проверяй среднюю оценку и количество отзывов. Смотри не только на число, но и на то, что повторяется в комментариях."},
-      {target:".admin-reviews .admin-request",text:"Читай отзывы целиком: отмечай, что клиенту понравилось и что можно улучшить. Не отвечай на эмоциях и не раскрывай личные данные клиента."}
+    {tab:"services",title:"Услуги: поддерживать каталог в порядке",actions:[
+      {target:".service-edit-form",text:"Форма услуги задаёт то, что увидит клиент: название, описание, цену, длительность и фотографии. Ошибки здесь попадут в публичный каталог.",task:"Посмотри, какие поля обязательны и где задаётся цена. Не сохраняй изменения."},
+      {target:".service-free-toggle",text:"Переключатель бесплатной услуги меняет способ отображения цены. Для обычной платной услуги указывают корректную стоимость или формат «от».",task:"Найди переключатель и прочитай подпись. Не меняй его состояние."},
+      {target:".service-photo-picker",text:"Фотографии помогают клиенту понять результат услуги. Используй качественные изображения, которые можно публиковать и которые относятся именно к этой услуге.",task:"Найди место добавления фотографий. Не загружай и не удаляй файлы."}
+    ]},
+    {tab:"stories",title:"Сторис: обновлять актуальную информацию",actions:[
+      {target:".story-edit-form",text:"В форме сторис задаются медиа, заголовок, текст и действие. Перед публикацией проверь, что ссылка ведёт туда, куда обещает подпись кнопки.",task:"Посмотри, где редактируются текст и кнопка. Не публикуй и не сохраняй изменения."},
+      {target:".story-folder-manager",text:"Папки помогают группировать истории по темам. Названия должны быть короткими и понятными клиенту.",task:"Посмотри список папок и принцип группировки. Не удаляй и не переименовывай их."}
+    ]},
+    {tab:"loyalty",title:"Карты клиентов: проверять уровни и скидки",actions:[
+      {target:".tier-list-heading",text:"Список уровней показывает действующие условия программы лояльности. Клиенту должно быть легко понять, сколько посещений нужно и какая скидка будет доступна.",task:"Посмотри названия уровней и условия. Проверь, нет ли пересекающихся порогов."},
+      {target:".tier-members-divider",text:"В списке клиентов отображаются их уровни и посещения. Эти данные влияют на привилегии, поэтому исправлять их можно только после сверки с историей.",task:"Найди карточки клиентов и посмотри, где указаны посещения и уровень. Не редактируй данные."},
+      {target:".tier-editor",text:"Редактор уровня задаёт порог посещений и размер скидки. Перед сохранением проверь, что новые условия не противоречат уже действующим.",task:"Найди поля порога и скидки. Не создавай и не сохраняй новый уровень."}
+    ]},
+    {tab:"reviews",title:"Отзывы: замечать, что улучшить",actions:[
+      {target:".rating-summary",text:"Сводка показывает общую оценку и количество отзывов. Смотри на динамику и повторяющиеся темы, а не только на одну цифру.",task:"Найди среднюю оценку и количество отзывов."},
+      {target:".admin-reviews .admin-request",text:"Читай отзыв полностью и отделяй конкретные замечания от эмоций. Не публикуй личные данные и не отвечай резко.",task:"Открой отзыв и найди его оценку и текст. Не отправляй ответ, если такая возможность есть."}
     ]}
   ];
   useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v1")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
@@ -86,16 +100,38 @@ function App(){
   useEffect(()=>{
     if(!adminGuideOpen)return;
     const action=adminGuideSteps[adminGuideStep]?.actions?.[adminGuideAction];
+    let spotlight=null,raf=0,settleTimer=0;
+    const placeSpotlight=()=>{
+      if(!spotlight)return;
+      const target=document.querySelector(action?.target||".admin-current-section");
+      if(!target){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
+      const rect=target.getBoundingClientRect();
+      if(!rect.width||!rect.height){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
+      setAdminGuideTargetFound(true);
+      const pad=4;
+      Object.assign(spotlight.style,{display:"block",top:(rect.top-pad)+"px",left:(rect.left-pad)+"px",width:(rect.width+pad*2)+"px",height:(rect.height+pad*2)+"px",borderRadius:Math.min(16,Math.max(8,parseFloat(getComputedStyle(target).borderRadius)||12))+"px"});
+    };
     const timer=setTimeout(()=>{
-      document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"));
+      document.querySelectorAll(".admin-guide-spotlight").forEach(el=>el.remove());
       const target=document.querySelector(action?.target||".admin-current-section");
       setAdminGuideTargetFound(!!target);
-      if(target){
-        target.classList.add("admin-guide-focus");
-        target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
-      }
+      if(!target)return;
+      target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
+      spotlight=document.createElement("div");
+      spotlight.className="admin-guide-spotlight";
+      spotlight.setAttribute("aria-hidden","true");
+      document.body.appendChild(spotlight);
+      settleTimer=setTimeout(placeSpotlight,320);
+      placeSpotlight();
     },180);
-    return ()=>{clearTimeout(timer);document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"))};
+    const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeSpotlight)};
+    window.addEventListener("scroll",onScroll,true);
+    window.addEventListener("resize",onScroll);
+    return ()=>{
+      clearTimeout(timer);clearTimeout(settleTimer);cancelAnimationFrame(raf);
+      window.removeEventListener("scroll",onScroll,true);window.removeEventListener("resize",onScroll);
+      spotlight?.remove();
+    };
   },[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
   function nextAdminGuide(){const current=adminGuideSteps[adminGuideStep];if(adminGuideAction<current.actions.length-1){setAdminGuideAction(adminGuideAction+1);return}if(adminGuideStep>=adminGuideSteps.length-1){finishAdminGuide();return}const next=adminGuideStep+1;setAdminGuideStep(next);setAdminGuideAction(0);setAdminTab(adminGuideSteps[next].tab);if(adminGuideSteps[next].tab==="broadcasts")loadBroadcastAudience()}
 
@@ -485,7 +521,7 @@ function App(){
     {members.length?members.map(mem=><article className="admin-request" key={mem.telegram_id}><div className="section-head"><b>{mem.name||"Клиент"}</b><span>{mem.telegram_id}</span></div><p>Карта: {mem.card_number} · {mem.tier_name||"NEW"} · {mem.discount_percent||0}%</p><p>Посещений: {mem.visits||0}</p><button className="line" onClick={()=>{const visits=window.prompt("Новое количество посещений",String(mem.visits||0));if(visits!==null&&/^\d+$/.test(visits))saveAdmin("/api/admin/loyalty-members/"+mem.telegram_id,"PATCH",{visits:Number(visits)});else if(visits!==null)flash("Укажи целое неотрицательное число")}}>ИЗМЕНИТЬ ПОСЕЩЕНИЯ</button></article>):<div className="tier-empty">Здесь появятся только клиенты, которые самостоятельно активировали карту.</div>}
    </>}
   </main>}
-  {admin&&adminGuideOpen&&<div className="admin-guide-layer" role="dialog" aria-modal="false" aria-labelledby="admin-guide-title"><section className="admin-guide-modal"><div className="admin-guide-top"><span>ОБУЧЕНИЕ · МОЖНО СВЕРНУТЬ</span><button type="button" onClick={closeAdminGuide} aria-label="Свернуть обучение">×</button></div><div className="admin-guide-progress">{adminGuideSteps.map((_,i)=><i key={i} className={i<=adminGuideStep?"done":""}/>)}</div><div className="admin-guide-step-count">Раздел {adminGuideStep+1} из {adminGuideSteps.length}<span>Шаг {adminGuideAction+1} из {adminGuideSteps[adminGuideStep].actions.length}</span></div><h2 id="admin-guide-title">{adminGuideSteps[adminGuideStep].title}</h2><p>{adminGuideSteps[adminGuideStep].actions[adminGuideAction].text}</p><div className="admin-guide-live-hint"><b>{adminGuideTargetFound?"Смотри на блок с рамкой":"Найди этот блок на экране"}</b><span>{adminGuideTargetFound?"Рамка показывает, где нужно смотреть или нажать. Сделай то, о чём написано выше, и нажми «Понятно, дальше».":"Открой нужный раздел и найди место, о котором говорится выше. Потом нажми «Понятно, дальше». "}</span></div><div className="admin-guide-actions">{(adminGuideAction>0||adminGuideStep>0)&&<button type="button" className="admin-guide-back" onClick={()=>{if(adminGuideAction>0)setAdminGuideAction(adminGuideAction-1);else{const prev=adminGuideStep-1;setAdminGuideStep(prev);setAdminGuideAction(adminGuideSteps[prev].actions.length-1);setAdminTab(adminGuideSteps[prev].tab)}}}>Назад</button>}<button type="button" className="admin-guide-next" onClick={nextAdminGuide}>{adminGuideAction<adminGuideSteps[adminGuideStep].actions.length-1?"Понятно, дальше":adminGuideStep===adminGuideSteps.length-1?"Закончить обучение":"Следующий раздел"}</button></div></section></div>}
+  {admin&&adminGuideOpen&&<div className="admin-guide-layer" role="dialog" aria-modal="false" aria-labelledby="admin-guide-title"><section className="admin-guide-modal"><div className="admin-guide-top"><span>ОБУЧЕНИЕ · МОЖНО СВЕРНУТЬ</span><button type="button" onClick={closeAdminGuide} aria-label="Свернуть обучение">×</button></div><div className="admin-guide-progress">{adminGuideSteps.map((_,i)=><i key={i} className={i<=adminGuideStep?"done":""}/>)}</div><div className="admin-guide-step-count">Раздел {adminGuideStep+1} из {adminGuideSteps.length}<span>Шаг {adminGuideAction+1} из {adminGuideSteps[adminGuideStep].actions.length}</span></div><h2 id="admin-guide-title">{adminGuideSteps[adminGuideStep].title}</h2><p>{adminGuideSteps[adminGuideStep].actions[adminGuideAction].text}</p><div className="admin-guide-live-hint"><b>{adminGuideTargetFound?"Что сделать сейчас":"Где это находится"}</b><span>{adminGuideTargetFound?adminGuideSteps[adminGuideStep].actions[adminGuideAction].task:"Нужный блок не найден на этой вкладке. Проверь, что раздел загрузился, или перейди дальше."}</span></div><div className="admin-guide-actions">{(adminGuideAction>0||adminGuideStep>0)&&<button type="button" className="admin-guide-back" onClick={()=>{if(adminGuideAction>0)setAdminGuideAction(adminGuideAction-1);else{const prev=adminGuideStep-1;setAdminGuideStep(prev);setAdminGuideAction(adminGuideSteps[prev].actions.length-1);setAdminTab(adminGuideSteps[prev].tab)}}}>Назад</button>}<button type="button" className="admin-guide-next" onClick={nextAdminGuide}>{adminGuideAction<adminGuideSteps[adminGuideStep].actions.length-1?"Понятно, дальше":adminGuideStep===adminGuideSteps.length-1?"Закончить обучение":"Следующий раздел"}</button></div></section></div>}
   {activeStory&&<div className="story-viewer" onPointerDown={storyDown} onPointerMove={storyMove} onPointerUp={storyUp} onPointerCancel={storyCancel}><div className={"story-frame"+(storyHold?" held":"")+(activeStory.action_label&&activeStory.action_url?" has-action":"")}><div className="story-progress">{queue.map((st,i)=><span key={st.id}><i style={{transform:`scaleX(${i<activeStoryIndex?1:i===activeStoryIndex?storyProgress/100:0})`}}/></span>)}</div>{activeStory.created_at&&<div className="story-head"><small>{storyAge(activeStory.created_at)}</small></div>}<button className="story-close" aria-label="Закрыть истории" onClick={closeStory}><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>{activeStory.media_type==="video"?<video ref={videoEl} className="story-media story-media-enter" key={activeStory.id} src={activeStory.media_url} autoPlay playsInline onTimeUpdate={e=>{if(e.currentTarget.duration)setStoryProgress(e.currentTarget.currentTime/e.currentTarget.duration*100)}} onEnded={nextStory}/>:<img className="story-media" key={activeStory.id} src={activeStory.media_url} alt={activeStory.title||"История KONAKOVA HAIR"} draggable={false} onLoad={()=>setReadyId(activeStory.id)} onError={()=>setReadyId(activeStory.id)} ref={el=>{if(el&&el.complete&&el.naturalWidth)setReadyId(activeStory.id)}}/>}<div className="story-shade"/><div className="story-copy">{activeStory.title&&<h2>{activeStory.title}</h2>}{activeStory.body&&<p>{activeStory.body}</p>}</div>{activeStory.action_label&&activeStory.action_url&&<a className="story-action" href={activeStory.action_url} target="_blank" rel="noreferrer" onClick={e=>openStoryLink(e,activeStory.action_url)}>{activeStory.action_label}<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>}</div></div>}{tab!=="admin"&&<nav className="bottom-dock" aria-label="Главная навигация">{nav.map(([id,label])=><button key={id} type="button" className={tab===id?"dock-item active":"dock-item"} aria-current={tab===id?"page":undefined} onClick={()=>setTab(id)}><span className="dock-icon" aria-hidden="true">{id==="home"?<svg viewBox="0 0 24 24"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.5v-6h-4v6H4.5a1 1 0 0 1-1-1z"/></svg>:id==="services"?<svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/><path d="M7 4v5M17 10v4M10 15v5"/></svg>:id==="booking"?<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3M14 13h2"/></svg>:id==="loyalty"?<svg viewBox="0 0 24 24"><rect x="2.75" y="5" width="18.5" height="14" rx="2.4"/><path d="M3 9.5h18M6.5 14h4.2"/><rect x="15.2" y="12.2" width="3.1" height="2.5" rx=".45"/></svg>:<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3-5.5 7-5.5s6.5 2 7 5.5"/></svg>}</span><span className="dock-label">{label}</span></button>)}</nav>}
   {activePhoto&&<div className="request-photo-viewer" role="dialog" aria-modal="true" aria-label={activePhoto.label} onClick={()=>setActivePhoto(null)}><button type="button" className="request-photo-close" aria-label="Закрыть фото" onClick={()=>setActivePhoto(null)}>×</button><div className="request-photo-content" onClick={e=>e.stopPropagation()}><img src={activePhoto.url} alt={activePhoto.label}/><span>{activePhoto.label}</span></div></div>}{toast&&<div className="toast">{toast}</div>}
  </div>
