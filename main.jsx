@@ -11,6 +11,7 @@ import BookingPage from "./src/features/booking/BookingPage.jsx";
 import AdminPage from "./src/features/admin/AdminPage.jsx";
 import { broadcastTemplates } from "./src/features/admin/broadcast-templates.js";
 import {createApiClient} from "./src/lib/api-client.js";
+import { validateBookingDraft, normalizePhoneDigits } from "./src/features/booking/booking-validation.js";
 import { selectVisibleRequests, selectActiveBookings, sortLoyaltyTiers, getLoyaltyProgress } from "./src/lib/selectors.js";
 import "./style.css";
 import "./design-system.css";
@@ -278,12 +279,11 @@ function App(){
  async function deleteAvailabilityTemplate(id){if(!window.confirm("Удалить этот шаблон?"))return;try{await jsonFetch("/api/admin/availability-templates/"+id,{method:"DELETE"});await refreshAdmin();flash("Шаблон удалён")}catch(e){flash(e.message)}}
  async function submit(e){
   e.preventDefault();
-  if(!editingRequestId&&!form.consent){flash("Нужно согласие на обработку данных");return}
-  if(!form.name.trim()||!form.phone.trim()){flash("Заполни имя и телефон");return}if(!form.city||!form.preferredDate||(!editingRequestId&&!form.selectedSlotId)){flash("Выбери дату и свободное время");return}if(!form.service||!form.history.trim()||!form.henna||!form.toners||!form.procedures.trim()||!form.darkened||!form.condition||!form.desired.trim()||!form.contactTime.trim()){flash("Ответь на все обязательные вопросы анкеты");return}
-  if(!editingRequestId&&photos.length===0){flash("Прикрепи хотя бы одно фото текущих волос");return}if([...photos,...referencePhotos].some(f=>f.size>8*1024*1024)){flash("Каждое фото должно быть до 8 МБ");return}
+  const validationError = validateBookingDraft({ form, editingRequestId, photos, referencePhotos });
+  if (validationError) { flash(validationError); return; }
   setBusy(true);
   try{
-   const phoneDigits=String(form.phone||"").replace(/\D/g,"").replace(/^[78]/,"").slice(0,10);if(phoneDigits.length!==10){flash("Введи полный номер телефона из 10 цифр");setBusy(false);return}const payload={...form,phone:"+7"+phoneDigits,telegramUsername:user?.username||"",service:form.service||"Не выбрано — нужна консультация"};
+   const phoneDigits=normalizePhoneDigits(form.phone);const payload={...form,phone:"+7"+phoneDigits,telegramUsername:user?.username||"",service:form.service||"Не выбрано — нужна консультация"};
    if(editingRequestId){
     await jsonFetch("/api/my-requests/"+editingRequestId,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
     flash("Заявка обновлена");setEditingRequestId(null);
