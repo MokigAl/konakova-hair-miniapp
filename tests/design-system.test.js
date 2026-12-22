@@ -53,7 +53,7 @@ test("catalog defaults and pricing logic live in a shared module", () => {
   for (const name of ["emptyService", "emptyPost", "emptyTier", "seedServices", "servicePrice"]) {
     assert.match(catalog, new RegExp("export const? " + name + "|export function " + name));
   }
-  assert.match(appShell, /from "\.\/src\/lib\/catalog\.js"/);
+  assert.match(appShell, /from "\.\/src\/lib\/catalog\.jsx"/);
 });
 
 test("design system contains no explicit yellow accent palette", () => {
