@@ -93,9 +93,9 @@ function App(){
       {target:".admin-reviews .admin-request",text:"Читай отзыв полностью и отделяй конкретные замечания от эмоций. Не публикуй личные данные и не отвечай резко.",task:"Открой отзыв и найди его оценку и текст. Не отправляй ответ, если такая возможность есть."}
     ]}
   ];
-  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v1")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
+  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v2")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
   function closeAdminGuide(){setAdminGuideOpen(false)}
-  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v1","done")}catch(_){}}
+  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v2","done")}catch(_){}}
   function startAdminGuide(){setAdminGuideOpen(true);setAdminTab(adminGuideSteps[adminGuideStep]?.tab||"requests");if(adminGuideSteps[adminGuideStep]?.tab==="broadcasts")loadBroadcastAudience()}
   useEffect(()=>{
     if(!adminGuideOpen)return;
