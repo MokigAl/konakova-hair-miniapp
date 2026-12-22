@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {verifyTelegram} from "./lib/telegram-auth.js";
 import {createSlidingWindowLimiter} from "./lib/rate-limit.js";
+import {fetchAllRows} from "./lib/pagination.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
@@ -51,7 +52,6 @@ async function issueInitialConfirmation(request){
 }
 async function isBookingMonthOpen(city,date){if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return false;const monthStart=date.slice(0,7)+"-01";const {data,error}=await db.from("booking_month_settings").select("is_open").eq("city",city).eq("month_start",monthStart).maybeSingle();if(error)throw error;return !!data?.is_open;}
 
-async function fetchAllRows(queryFactory,pageSize=1000,maxRows=50000){const rows=[];for(let offset=0;offset<maxRows;offset+=pageSize){const {data,error}=await queryFactory().range(offset,offset+pageSize-1);if(error)return {data:null,error};const page=data||[];rows.push(...page);if(page.length<pageSize)return {data:rows,error:null};}return {data:null,error:{message:"Превышен безопасный лимит выборки. Уточни период."}};}
 async function notify(message,replyMarkup,photoAttachments=[]){
  const token=process.env.TELEGRAM_BOT_TOKEN;
  const chats=(process.env.ADMIN_CHAT_ID||[...admins][0]||"").split(",").map(x=>x.trim()).filter(Boolean);
