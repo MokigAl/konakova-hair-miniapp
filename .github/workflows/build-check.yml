@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, refactor/full-app-rebuild-2026-12-22]
 jobs:
   build:
     runs-on: ubuntu-latest
