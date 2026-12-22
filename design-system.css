@@ -212,3 +212,20 @@
   .app button, .app a, .app input, .app select, .app textarea { forced-color-adjust: auto; }
   .app button:focus-visible, .app a:focus-visible { outline: 2px solid Highlight !important; }
 }
+
+@layer components {
+  .app .skip-link {
+    position: absolute !important;
+    z-index: 1000;
+    inset-block-start: -100px;
+    inset-inline-start: 16px;
+    padding: 11px 16px;
+    border-radius: var(--kh-radius-pill) !important;
+    background: var(--kh-text) !important;
+    color: #fff !important;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .app .skip-link:focus { inset-block-start: 12px; }
+}
