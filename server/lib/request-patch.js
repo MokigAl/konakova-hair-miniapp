@@ -1,3 +1,5 @@
+import { isDateKey } from "./validation.js";
+
 const EDITABLE_FIELDS = {
   name: "name",
   phone: "phone",
@@ -19,7 +21,7 @@ export function buildEditableRequestPatch(input = {}) {
   const patch = {};
 
   if (["Москва", "Саранск"].includes(payload.city)) patch.city = payload.city;
-  if (typeof payload.preferredDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(payload.preferredDate)) {
+  if (isDateKey(payload.preferredDate)) {
     patch.preferred_date = payload.preferredDate;
   }
 
