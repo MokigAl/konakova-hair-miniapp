@@ -4,7 +4,7 @@
 
 - `index.html` loads `/main.jsx`.
 - The active root entry imports `./style.css`.
-- `src/main.jsx`, `src/style.css`, `main.jsx 2`, and `style 2.css` are not referenced by the active entry point in the current repository snapshot. Keep them untouched until a repository-wide reference check confirms they are safe to archive or remove.
+- `src/main.jsx`, `src/style.css`, `main.jsx 2`, and `style 2.css` were confirmed unreferenced by scanning all JavaScript, JSX, CSS, HTML, JSON, and workflow files. They are removed on the refactor branch to prevent editing the wrong copy.
 
 ## Confirmed CSS maintenance debt
 
@@ -54,4 +54,4 @@ Test at widths 360, 390, 430, 768, 1024, 1280, and 1440 px, including portrait a
 
 ## Current status
 
-The active root stylesheet now has shared neutral tokens for surfaces, text, borders, control/card radii, focus, and elevation. The base button and focus styles consume these tokens without intentionally changing the existing appearance. No mass CSS rewrite or deletion of backup files has been made. Component refactoring must be delivered in small reviewable changes and verified in the actual Telegram Mini App and browser.
+The refactor branch now isolates the legacy stylesheet in a `legacy` cascade layer and adds `design-system.css` with semantic neutral tokens and intent-specific control shapes. Shared date, currency, status, story-grouping and client-request filtering logic lives in `src/lib/domain.js`; regression tests live in `tests/domain.test.js`. The client profile was extracted to `src/features/profile/ClientProfile.jsx`. The four unreferenced duplicate source/style files were removed after scanning all code and configuration files. This is an incremental migration: remaining screens and the Express API are still being decomposed, and visual QA in Telegram/browser remains a release gate.
