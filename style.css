@@ -3637,158 +3637,94 @@ nav.bottom-dock{
 }
 
 
-/* Master guide: clearer, calmer and usable on small screens. */
+/* Master guide: one responsive layout, without stacked overrides. */
 .admin-guide-layer{
- position:fixed!important;inset:0!important;z-index:10020!important;
- display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;
- padding:20px!important;pointer-events:none!important;
+ position:fixed!important;inset:auto 0 0!important;z-index:10020!important;
+ display:flex!important;align-items:flex-end!important;justify-content:center!important;
+ padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;
+ pointer-events:none!important;box-sizing:border-box!important;
 }
 .admin-guide-layer .admin-guide-modal{
- width:min(460px,100%)!important;max-height:min(76vh,680px)!important;
- overflow:auto!important;pointer-events:auto!important;
- padding:22px!important;border:1px solid #e4e4df!important;border-radius:20px!important;
- background:#fff!important;color:#242421!important;
- box-shadow:0 18px 65px rgba(0,0,0,.22)!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ width:min(680px,100%)!important;max-height:min(46vh,440px)!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:18px 20px!important;margin:0!important;
+ border:1px solid #e5e3dd!important;border-radius:20px!important;
+ background:#fff!important;color:#262622!important;
+ box-shadow:0 -8px 36px rgba(0,0,0,.13),0 2px 10px rgba(0,0,0,.05)!important;
+ pointer-events:auto!important;
 }
 .admin-guide-layer .admin-guide-top{
- display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
- margin-bottom:13px!important;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:12px!important;margin:0 0 12px!important;flex:0 0 auto!important;
 }
-.admin-guide-layer .admin-guide-top>span{font-size:10px!important;line-height:1.35!important;letter-spacing:.07em!important;font-weight:800!important;color:#77776f!important}
+.admin-guide-layer .admin-guide-top>span{
+ font-size:11px!important;line-height:1.4!important;letter-spacing:.04em!important;
+ font-weight:750!important;color:#77776f!important;
+}
 .admin-guide-layer .admin-guide-top>button{
- display:grid!important;place-items:center!important;width:34px!important;height:34px!important;
- flex:0 0 34px!important;border:1px solid #e7e7e1!important;border-radius:50%!important;
- background:#f7f7f5!important;color:#292925!important;font-size:22px!important;line-height:1!important;
+ display:grid!important;place-items:center!important;width:36px!important;height:36px!important;
+ flex:0 0 36px!important;border:1px solid #e7e7e1!important;border-radius:50%!important;
+ background:#f7f7f5!important;color:#292925!important;font-size:23px!important;line-height:1!important;
 }
-.admin-guide-layer .admin-guide-progress{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;margin:0 0 15px!important}
-.admin-guide-layer .admin-guide-progress i{display:block!important;height:4px!important;border-radius:10px!important;background:#e8e8e3!important}
+.admin-guide-layer .admin-guide-progress{
+ display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;
+ gap:5px!important;margin:0 0 14px!important;flex:0 0 auto!important;
+}
+.admin-guide-layer .admin-guide-progress i{display:block!important;height:5px!important;border-radius:8px!important;background:#e8e8e3!important}
 .admin-guide-layer .admin-guide-progress i.done{background:#292925!important}
 .admin-guide-layer .admin-guide-step-count{
- display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
- margin-bottom:8px!important;font-size:10px!important;line-height:1.4!important;
- letter-spacing:.045em!important;font-weight:800!important;color:#85857d!important;
+ display:flex!important;justify-content:space-between!important;gap:12px!important;
+ margin:0 0 8px!important;font-size:12px!important;line-height:1.4!important;
+ font-weight:650!important;color:#77776f!important;
 }
 .admin-guide-layer .admin-guide-step-count span{white-space:nowrap!important}
-.admin-guide-layer .admin-guide-modal h2{margin:0 0 9px!important;font-size:23px!important;line-height:1.2!important;letter-spacing:-.035em!important}
-.admin-guide-layer .admin-guide-modal>p{margin:0!important;font-size:14px!important;line-height:1.65!important;color:#4f4f49!important;overflow-wrap:anywhere!important}
+.admin-guide-layer .admin-guide-modal h2{margin:0 0 8px!important;font-size:22px!important;line-height:1.25!important;letter-spacing:-.025em!important}
+.admin-guide-layer .admin-guide-modal>p{margin:0!important;font-size:15px!important;line-height:1.55!important;color:#484842!important;overflow-wrap:anywhere!important}
 .admin-guide-layer .admin-guide-live-hint{
- display:grid!important;gap:5px!important;margin-top:15px!important;padding:13px 14px!important;
- border:1px solid #e7e7e1!important;border-radius:13px!important;background:#f8f8f6!important;
+ display:grid!important;gap:4px!important;margin-top:13px!important;padding:11px 13px!important;
+ border:1px solid #e9e7e1!important;border-radius:13px!important;background:#f8f8f6!important;
 }
-.admin-guide-layer .admin-guide-live-hint b{font-size:12px!important;line-height:1.4!important;color:#292925!important}
-.admin-guide-layer .admin-guide-live-hint span{font-size:11px!important;line-height:1.55!important;color:#707069!important}
+.admin-guide-layer .admin-guide-live-hint b{font-size:13px!important;line-height:1.4!important;color:#292925!important}
+.admin-guide-layer .admin-guide-live-hint span{font-size:12px!important;line-height:1.5!important;color:#6d6d66!important}
 .admin-guide-layer .admin-guide-actions{
- display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:9px!important;
- margin-top:16px!important;
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;
+ gap:9px!important;margin-top:14px!important;flex:0 0 auto!important;
 }
 .admin-guide-layer .admin-guide-actions button{
  display:flex!important;align-items:center!important;justify-content:center!important;
- min-height:43px!important;padding:10px 15px!important;border-radius:12px!important;
- font-size:12px!important;line-height:1.25!important;font-weight:750!important;white-space:normal!important;
+ min-height:44px!important;padding:10px 16px!important;border-radius:12px!important;
+ font-size:13px!important;line-height:1.3!important;font-weight:700!important;
 }
 .admin-guide-layer .admin-guide-actions .admin-guide-back{border:1px solid #e2e2dc!important;background:#fff!important;color:#333!important}
 .admin-guide-layer .admin-guide-actions .admin-guide-next{flex:1!important;border:1px solid #252522!important;background:#252522!important;color:#fff!important}
 .admin-guide-focus{
- position:relative!important;z-index:10010!important;outline:3px solid #292925!important;
- outline-offset:4px!important;border-radius:13px!important;
- box-shadow:0 0 0 7px rgba(35,35,31,.10)!important;scroll-margin:115px!important;
+ outline:3px solid #b77932!important;outline-offset:3px!important;
+ border-radius:12px!important;box-shadow:0 0 0 5px rgba(183,121,50,.12)!important;
+ scroll-margin:100px 16px 360px!important;
 }
+.admin-page.admin-training-active{padding-bottom:clamp(360px,48vh,500px)!important}
 @media(max-width:600px){
- .admin-guide-layer{padding:10px!important;align-items:flex-end!important;justify-content:center!important}
- .admin-guide-layer .admin-guide-modal{width:100%!important;max-height:min(54vh,510px)!important;padding:16px!important;border-radius:18px!important}
- .admin-guide-layer .admin-guide-modal h2{font-size:20px!important}
- .admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.55!important}
- .admin-guide-layer .admin-guide-live-hint{margin-top:11px!important;padding:10px 11px!important}
- .admin-guide-layer .admin-guide-actions{margin-top:12px!important}
- .admin-guide-layer .admin-guide-actions button{min-height:42px!important;padding:9px 12px!important}
-}
-
-
-/* Training layout: reserve a clear viewport zone for the coach and the active control. */
-.admin-guide-layer{
- position:fixed!important;inset:0!important;z-index:10020!important;
- display:flex!important;align-items:flex-end!important;justify-content:flex-end!important;
- padding:14px!important;pointer-events:none!important;
-}
-.admin-guide-layer .admin-guide-modal{
- width:min(390px,calc(100vw - 28px))!important;
- max-height:min(36vh,340px)!important;
- overflow-y:auto!important;overscroll-behavior:contain!important;
- padding:17px!important;border-radius:17px!important;
-}
-.admin-guide-layer .admin-guide-modal h2{font-size:20px!important;margin:4px 0 7px!important}
-.admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.5!important}
-.admin-guide-layer .admin-guide-progress{margin:0 0 10px!important}
-.admin-guide-layer .admin-guide-live-hint{margin-top:10px!important;padding:9px 11px!important}
-.admin-guide-layer .admin-guide-actions{margin-top:11px!important}
-.admin-guide-focus{
- z-index:10010!important;outline:2px solid #292925!important;
- outline-offset:3px!important;box-shadow:0 0 0 5px rgba(35,35,31,.08)!important;
- scroll-margin-top:24px!important;scroll-margin-bottom:42vh!important;
-}
-@media(max-width:600px){
- .admin-guide-layer{padding:9px 9px calc(9px + env(safe-area-inset-bottom))!important;justify-content:center!important}
- .admin-guide-layer .admin-guide-modal{
-  width:100%!important;max-height:min(34vh,300px)!important;
-  padding:13px!important;border-radius:16px!important;
- }
- .admin-guide-layer .admin-guide-top{margin-bottom:8px!important}
- .admin-guide-layer .admin-guide-top>button{width:30px!important;height:30px!important;flex-basis:30px!important}
- .admin-guide-layer .admin-guide-modal h2{font-size:18px!important}
- .admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.45!important}
- .admin-guide-layer .admin-guide-live-hint{gap:3px!important;margin-top:8px!important;padding:8px 9px!important}
- .admin-guide-layer .admin-guide-live-hint b{font-size:11px!important}
- .admin-guide-layer .admin-guide-live-hint span{font-size:10px!important;line-height:1.4!important}
- .admin-guide-layer .admin-guide-actions{gap:7px!important;margin-top:9px!important}
- .admin-guide-layer .admin-guide-actions button{min-height:38px!important;padding:8px 10px!important;font-size:11px!important}
- .admin-guide-focus{scroll-margin-bottom:38vh!important}
-}
-
-
-/* Training v2: the guide occupies reserved space instead of covering the admin workspace. */
-.admin-page.admin-training-active{
- padding-bottom:clamp(340px,42vh,470px)!important;
-}
-.admin-guide-layer{
- position:fixed!important;inset:auto 0 0!important;z-index:10020!important;
- display:flex!important;align-items:flex-end!important;justify-content:center!important;
- padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
- pointer-events:none!important;
-}
-.admin-guide-layer .admin-guide-modal{
- width:min(760px,100%)!important;max-height:min(34vh,330px)!important;
- overflow-y:auto!important;overscroll-behavior:contain!important;
- padding:16px 19px!important;border-radius:18px 18px 14px 14px!important;
- box-shadow:0 -8px 38px rgba(0,0,0,.13),0 2px 10px rgba(0,0,0,.06)!important;
-}
-.admin-guide-layer .admin-guide-top{margin-bottom:8px!important}
-.admin-guide-layer .admin-guide-progress{margin:0 0 10px!important}
-.admin-guide-layer .admin-guide-step-count{margin-bottom:5px!important}
-.admin-guide-layer .admin-guide-modal h2{font-size:19px!important;margin:2px 0 6px!important}
-.admin-guide-layer .admin-guide-modal>p{font-size:12px!important;line-height:1.5!important}
-.admin-guide-layer .admin-guide-live-hint{margin-top:9px!important;padding:9px 11px!important}
-.admin-guide-layer .admin-guide-live-hint span{font-size:10px!important;line-height:1.4!important}
-.admin-guide-layer .admin-guide-actions{margin-top:10px!important}
-.admin-guide-layer .admin-guide-actions button{min-height:39px!important}
-.admin-guide-focus{
- position:relative!important;z-index:2!important;
- outline:3px solid #b77932!important;outline-offset:4px!important;
- border-radius:12px!important;
- box-shadow:0 0 0 7px rgba(183,121,50,.12)!important;
- scroll-margin-top:90px!important;scroll-margin-bottom:360px!important;
-}
-@media(max-width:600px){
- .admin-page.admin-training-active{padding-bottom:clamp(310px,39vh,390px)!important}
  .admin-guide-layer{padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important}
  .admin-guide-layer .admin-guide-modal{
-  width:100%!important;max-height:min(32vh,285px)!important;
-  padding:12px 13px!important;border-radius:16px!important;
+  width:100%!important;max-height:min(48vh,430px)!important;
+  padding:15px!important;border-radius:18px!important;
  }
- .admin-guide-layer .admin-guide-top>span{font-size:9px!important}
- .admin-guide-layer .admin-guide-top>button{width:29px!important;height:29px!important;flex-basis:29px!important}
- .admin-guide-layer .admin-guide-modal h2{font-size:17px!important}
- .admin-guide-layer .admin-guide-modal>p{font-size:11px!important;line-height:1.4!important}
- .admin-guide-layer .admin-guide-live-hint{margin-top:7px!important;padding:7px 9px!important}
- .admin-guide-layer .admin-guide-actions{margin-top:8px!important}
- .admin-guide-layer .admin-guide-actions button{min-height:36px!important;padding:7px 10px!important;font-size:10px!important}
+ .admin-guide-layer .admin-guide-top{margin-bottom:9px!important}
+ .admin-guide-layer .admin-guide-top>span{font-size:10px!important}
+ .admin-guide-layer .admin-guide-top>button{width:32px!important;height:32px!important;flex-basis:32px!important}
+ .admin-guide-layer .admin-guide-progress{margin-bottom:10px!important}
+ .admin-guide-layer .admin-guide-step-count{font-size:11px!important}
+ .admin-guide-layer .admin-guide-modal h2{font-size:20px!important}
+ .admin-guide-layer .admin-guide-modal>p{font-size:14px!important;line-height:1.5!important}
+ .admin-guide-layer .admin-guide-live-hint{margin-top:10px!important;padding:10px!important}
+ .admin-guide-layer .admin-guide-live-hint b{font-size:12px!important}
+ .admin-guide-layer .admin-guide-live-hint span{font-size:11px!important}
+ .admin-guide-layer .admin-guide-actions{margin-top:11px!important}
+ .admin-guide-layer .admin-guide-actions button{min-height:42px!important;font-size:12px!important}
+ .admin-page.admin-training-active{padding-bottom:clamp(330px,52vh,470px)!important}
+}
+@media(max-height:650px){
+ .admin-guide-layer .admin-guide-modal{max-height:42vh!important;padding:12px 14px!important}
+ .admin-page.admin-training-active{padding-bottom:48vh!important}
 }
