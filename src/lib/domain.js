@@ -68,3 +68,30 @@ export function groupStories(stories = []) {
 
   return groups;
 }
+
+const activeRequestStatuses = new Set(["new", "reviewing", "accepted"]);
+const historyRequestStatuses = new Set(["completed", "cancelled", "rejected"]);
+
+export function filterClientRequests(requests = [], view = "active") {
+  const source = Array.isArray(requests) ? requests : [];
+  const filtered = view === "all"
+    ? source.slice()
+    : source.filter((request) => (view === "history" ? historyRequestStatuses : activeRequestStatuses).has(request.status));
+
+  return filtered.sort((first, second) => {
+    const firstDate = Date.parse(first.created_at || "") || 0;
+    const secondDate = Date.parse(second.created_at || "") || 0;
+    return secondDate - firstDate;
+  });
+}
+
+export function getClientRequestCounts(requests = []) {
+  const source = Array.isArray(requests) ? requests : [];
+  let active = 0;
+  let history = 0;
+  for (const request of source) {
+    if (activeRequestStatuses.has(request.status)) active += 1;
+    else if (historyRequestStatuses.has(request.status)) history += 1;
+  }
+  return { active, history, all: source.length };
+}
