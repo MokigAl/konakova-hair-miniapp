@@ -3838,3 +3838,9 @@ nav.bottom-dock{
 @media(prefers-reduced-motion:no-preference){
  .admin-page .admin-guide-highlighted{transition:outline-color .12s ease,box-shadow .12s ease!important}
 }
+
+
+/* Временно скрываем интерфейс обучения мастера, не затрагивая его реализацию. */
+.admin-guide-reopen,
+.admin-guide-layer,
+.admin-guide-spotlight{display:none!important;}
