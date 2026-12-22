@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { broadcastTemplates } from "../src/features/admin/broadcast-templates.js";
 import { readFile } from "node:fs/promises";
 
 const [designSystem, legacyStyles, navigation, requestFilters] = await Promise.all([
@@ -49,4 +50,15 @@ test("design system contains no explicit yellow accent palette", () => {
 test("interactive controls retain visible keyboard focus and reduced-motion support", () => {
   assert.match(designSystem, /:focus-visible/);
   assert.match(designSystem, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("broadcast scenarios have unique IDs and valid Mini App targets", () => {
+  const ids = broadcastTemplates.map((item) => item.id);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.ok(ids.length >= 3);
+  for (const item of broadcastTemplates) {
+    assert.ok(item.title.trim(), `Missing title for ${item.id}`);
+    assert.ok(item.message.trim(), `Missing message for ${item.id}`);
+    assert.ok(["home", "booking"].includes(item.buttonTarget), `Invalid target for ${item.id}`);
+  }
 });
