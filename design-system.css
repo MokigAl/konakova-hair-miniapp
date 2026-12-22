@@ -86,18 +86,18 @@
     border: 1px solid var(--kh-border) !important; border-radius: 14px !important;
     background: var(--kh-surface-soft) !important;
   }
-  .app .client-request-filters button {
+  .app .client-request-filters > button {
     display: flex; align-items: center; justify-content: center; gap: 6px;
     min-width: 0; min-height: 40px !important; padding: 7px 8px !important;
     border: 1px solid transparent !important; border-radius: 10px !important;
     background: transparent !important; color: var(--kh-text-muted) !important;
     font-size: 11px !important; font-weight: 700; letter-spacing: 0; white-space: nowrap;
   }
-  .app .client-request-filters button.selected {
+  .app .client-request-filters > button.selected {
     border-color: var(--kh-text) !important; background: var(--kh-text) !important;
     color: #fff !important; box-shadow: none !important;
   }
-  .app .client-request-filters button span { color: inherit !important; opacity: .72; font-variant-numeric: tabular-nums; }
+  .app .client-request-filters > button span { color: inherit !important; opacity: .72; font-variant-numeric: tabular-nums; }
   .app .profile-identity {
     margin: 4px 0 18px; padding: 16px; border: 1px solid var(--kh-border) !important;
     border-radius: var(--kh-radius-card) !important; background: var(--kh-surface-soft) !important;
