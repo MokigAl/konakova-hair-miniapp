@@ -229,3 +229,88 @@
   }
   .app .skip-link:focus { inset-block-start: 12px; }
 }
+
+
+/* Final compatibility pass.
+   The legacy layer contains late, high-specificity declarations; keep these
+   narrow corrections in that same layer so the intended component states win
+   without adding another global button reset. */
+@layer legacy {
+  .app .client-request-filters {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    padding: 5px !important;
+    border: 1px solid var(--kh-border) !important;
+    border-radius: 12px !important;
+    background: var(--kh-surface-soft) !important;
+  }
+
+  .app .client-request-filters > button {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 0 !important;
+    min-height: 38px !important;
+    padding: 7px 4px !important;
+    border: 1px solid transparent !important;
+    border-radius: 9px !important;
+    background: transparent !important;
+    color: var(--kh-text-muted) !important;
+    box-shadow: none !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+
+  .app .client-request-filters > button.selected {
+    border-color: var(--kh-text) !important;
+    background: var(--kh-text) !important;
+    color: #fff !important;
+  }
+
+  .app .client-request-filters > button:not(.selected):hover {
+    border-color: var(--kh-border) !important;
+    background: var(--kh-surface) !important;
+    color: var(--kh-text) !important;
+  }
+
+  .app .client-request-filters > button span {
+    background: transparent !important;
+    color: inherit !important;
+    opacity: .72;
+  }
+
+  .app .admin-tabs > button {
+    min-height: 54px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+  }
+
+  .app .admin-tabs > button.chosen {
+    border-color: var(--kh-text) !important;
+    background: var(--kh-text) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .app .admin-tabs > button.chosen .admin-tab-copy b,
+  .app .admin-tabs > button.chosen .admin-tab-copy small,
+  .app .admin-tabs > button.chosen .admin-tab-arrow,
+  .app .admin-tabs > button.chosen .admin-tab-arrow svg {
+    color: #fff !important;
+    stroke: currentColor !important;
+  }
+
+  .app .broadcast-result,
+  .app .broadcast-result.success {
+    border-color: var(--kh-border) !important;
+    border-radius: 12px !important;
+    background: var(--kh-surface-soft) !important;
+    color: var(--kh-text) !important;
+  }
+
+  .app .broadcast-result.success {
+    border-color: var(--kh-border-strong) !important;
+  }
+}
