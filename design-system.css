@@ -1,0 +1,214 @@
+/* KONAKOVA HAIR · shared design system
+   The legacy stylesheet is isolated in its own cascade layer.
+   New component rules use semantic tokens and intentional shape variants. */
+@layer tokens {
+  :root {
+    font-family: Manrope, Arial, sans-serif;
+    color: #171715;
+    background: #fff;
+    font-synthesis: none;
+    color-scheme: light;
+    --ink: #171715;
+    --muted: #77776f;
+    --line: #e7e7e2;
+    --soft: #f7f7f5;
+    --soft2: #f0f0ed;
+    --surface: #fff;
+    --surface-subtle: #f7f7f5;
+    --text-primary: var(--ink);
+    --text-secondary: var(--muted);
+    --border-subtle: var(--line);
+    --radius: 16px;
+    --pill: 999px;
+    --radius-control: 12px;
+    --radius-card: 18px;
+    --radius-panel: 22px;
+    --focus-ring: #555550;
+    --shadow-soft: 0 6px 20px rgb(0 0 0 / 6%);
+    --kh-bg: #fff;
+    --kh-surface: #fff;
+    --kh-surface-soft: #f8f8f6;
+    --kh-surface-muted: #f1f1ed;
+    --kh-text: #171715;
+    --kh-text-muted: #77776f;
+    --kh-border: #e7e7e2;
+    --kh-border-strong: #cecec7;
+    --kh-radius-control: 12px;
+    --kh-radius-card: 18px;
+    --kh-radius-panel: 22px;
+    --kh-radius-pill: 999px;
+    --kh-space-1: 4px;
+    --kh-space-2: 8px;
+    --kh-space-3: 12px;
+    --kh-space-4: 16px;
+    --kh-space-5: 20px;
+    --kh-space-6: 24px;
+    --kh-motion-fast: 140ms;
+    --kh-motion-normal: 190ms;
+    --kh-ease-out: cubic-bezier(.23, 1, .32, 1);
+    --kh-ease-in-out: cubic-bezier(.77, 0, .175, 1);
+    --kh-z-dock: 20;
+    --kh-z-toast: 120;
+  }
+}
+@layer components {
+  :where(html, body, #root) { min-height: 100%; background: var(--kh-bg); }
+  .app { color: var(--kh-text); background: var(--kh-bg); overflow-x: clip; }
+  .app button {
+    border-radius: var(--kh-radius-control) !important;
+    transition-property: background-color, border-color, color, box-shadow, opacity, transform !important;
+    transition-duration: var(--kh-motion-fast) !important;
+    transition-timing-function: var(--kh-ease-out) !important;
+    touch-action: manipulation;
+  }
+  .app button:not(:disabled):active { transform: scale(.98); }
+  .app button:focus-visible, .app a:focus-visible, .app input:focus-visible, .app textarea:focus-visible, .app select:focus-visible {
+    outline: 2px solid var(--kh-focus, #555550) !important;
+    outline-offset: 3px !important;
+  }
+  /* Primary actions are pills; controls and segmented tabs keep compact corners. */
+  .app .black, .app .story-action, .app .request-action-primary, .app .request-client-contact,
+  .app .request-master-link, .app .booking-global-toggle, .app .profile-empty > button {
+    border-radius: var(--kh-radius-pill) !important;
+  }
+  .app .profile-menu-item { min-height: 64px; border-radius: 0 !important; }
+  .app .calendar-head button, .app .admin-refresh, .app .story-close { border-radius: 50% !important; }
+  .app .calendar-grid button { min-height: 0 !important; border-radius: 9px !important; }
+  .app .admin-availability-grid button { min-height: 44px; border-radius: 10px !important; }
+  .app .rating-stars button { border-radius: 11px !important; }
+  .app nav.bottom-dock button, .app .bk .bk-nav button { border-radius: 11px !important; }
+  .app .actions button, .app .request-actions button, .app .request-admin-actions button,
+  .app .availability-item button, .app .tier-item-actions button, .app .story-folder-card button,
+  .app .broadcast-audience button { min-height: 40px; border-radius: 10px !important; }
+  .app .client-request-filters {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px !important;
+    padding: 6px !important; margin: 0 14px 12px !important;
+    border: 1px solid var(--kh-border) !important; border-radius: 14px !important;
+    background: var(--kh-surface-soft) !important;
+  }
+  .app .client-request-filters button {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    min-width: 0; min-height: 40px !important; padding: 7px 8px !important;
+    border: 1px solid transparent !important; border-radius: 10px !important;
+    background: transparent !important; color: var(--kh-text-muted) !important;
+    font-size: 11px !important; font-weight: 700; letter-spacing: 0; white-space: nowrap;
+  }
+  .app .client-request-filters button.selected {
+    border-color: var(--kh-text) !important; background: var(--kh-text) !important;
+    color: #fff !important; box-shadow: none !important;
+  }
+  .app .client-request-filters button span { color: inherit !important; opacity: .72; font-variant-numeric: tabular-nums; }
+  .app .profile-identity {
+    margin: 4px 0 18px; padding: 16px; border: 1px solid var(--kh-border) !important;
+    border-radius: var(--kh-radius-card) !important; background: var(--kh-surface-soft) !important;
+  }
+  .app .profile-menu-section, .app .profile-requests {
+    overflow: hidden; border: 1px solid var(--kh-border) !important;
+    border-radius: var(--kh-radius-card) !important; background: var(--kh-surface) !important; box-shadow: none !important;
+  }
+  .app .profile-menu-section .profile-section-heading, .app .profile-requests .profile-section-heading {
+    padding: 14px 16px !important; background: transparent !important;
+  }
+  .app .profile-menu-item { background: transparent !important; }
+  .app .profile-menu-item:active { background: var(--kh-surface-soft) !important; }
+  .app .profile-menu-icon { border-radius: 11px !important; background: var(--kh-surface-muted) !important; }
+  .app .client-request-status {
+    width: calc(100% - 28px) !important; margin: 0 14px 10px !important; padding: 14px !important;
+    border: 1px solid var(--kh-border) !important; border-radius: 15px !important;
+    background: var(--kh-surface) !important; box-shadow: none !important;
+  }
+  .app .profile-empty {
+    margin: 12px 14px !important; padding: 22px 16px !important;
+    border: 1px dashed var(--kh-border-strong) !important; border-radius: 15px !important;
+    background: var(--kh-surface-soft) !important;
+  }
+  .app .admin-tabs button { min-height: 58px; border-radius: 13px !important; background: var(--kh-surface) !important; color: var(--kh-text) !important; }
+  .app .admin-tabs button.chosen {
+    border-color: var(--kh-border-strong) !important; background: var(--kh-surface-muted) !important;
+    color: var(--kh-text) !important; box-shadow: inset 0 0 0 1px var(--kh-border-strong) !important;
+  }
+  .app .admin-stats button, .app .admin-request, .app .history-card, .app .service-card,
+  .app .broadcast-scenarios, .app .broadcast-editor, .app .broadcast-preview-wrap { border-radius: var(--kh-radius-card) !important; }
+  .app .admin-request, .app .history-card, .app .service-card { padding: 16px !important; }
+  .app .booking-global-control {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    margin: 0 0 8px; padding: 16px; border: 1px solid var(--kh-border);
+    border-radius: var(--kh-radius-card); background: var(--kh-surface);
+  }
+  .app .booking-global-copy { display: grid; gap: 6px; min-width: 0; }
+  .app .booking-global-copy > b { color: var(--kh-text); font-size: 14px; letter-spacing: -.2px; }
+  .app .booking-global-copy > small { max-width: 440px; color: var(--kh-text-muted); font-size: 11px; line-height: 1.5; letter-spacing: 0; font-weight: 500; }
+  .app .booking-global-status { width: max-content; max-width: 100%; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+  .app .booking-global-status.is-open { color: #526b59; }
+  .app .booking-global-status.is-closed { color: #6d5552; }
+  .app .booking-global-toggle {
+    flex: 0 0 auto; min-height: 42px !important; padding: 0 17px !important;
+    border: 1px solid var(--kh-text) !important; background: var(--kh-text) !important;
+    color: #fff !important; font-size: 10px; font-weight: 800; letter-spacing: .35px;
+  }
+  .app .booking-global-toggle.is-closed { background: var(--kh-surface) !important; color: var(--kh-text) !important; }
+  .app .booking-disabled-page { min-height: 62vh; display: grid; place-items: center; padding: 28px 0; }
+  .app .booking-disabled-card {
+    width: 100%; max-width: 500px; display: grid; justify-items: center; gap: 13px;
+    padding: clamp(22px, 5vw, 36px); border: 1px solid var(--kh-border);
+    border-radius: var(--kh-radius-panel); background: var(--kh-surface); text-align: center;
+  }
+  .app .booking-disabled-mark {
+    width: 54px; height: 54px; display: grid; place-items: center;
+    border: 1px solid var(--kh-border); border-radius: 16px;
+    background: var(--kh-surface-soft); color: var(--kh-text);
+  }
+  .app .booking-disabled-mark svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .app .booking-disabled-card > small { color: var(--kh-text-muted); font-size: 9px; letter-spacing: 1.1px; }
+  .app .booking-disabled-card h1 { max-width: 360px; margin: 0; color: var(--kh-text); font-size: clamp(25px, 5vw, 32px); line-height: 1.12; letter-spacing: -1px; text-wrap: balance; }
+  .app .booking-disabled-card p { max-width: 390px; margin: 0; color: var(--kh-text-muted); font-size: 13px; line-height: 1.6; }
+  .app .booking-disabled-card > a {
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    min-height: 46px; margin-top: 5px; padding: 0 19px; border-radius: var(--kh-radius-pill);
+    background: var(--kh-text); color: #fff; text-decoration: none; font-size: 11px; font-weight: 750;
+  }
+  .app .booking-disabled-card > a svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .app .booking-disabled-back {
+    min-height: 42px !important; padding: 0 17px !important; border: 1px solid var(--kh-border) !important;
+    border-radius: var(--kh-radius-pill) !important; background: var(--kh-surface) !important;
+    color: var(--kh-text-muted) !important; font-size: 11px; font-weight: 650;
+  }
+  .app .broadcast-result, .app .broadcast-result.success {
+    border-color: var(--kh-border) !important; border-radius: 13px !important;
+    background: var(--kh-surface-soft) !important; color: var(--kh-text) !important;
+  }
+  .app .admin-availability-grid button i { color: var(--kh-text-muted) !important; }
+  .app input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .app select, .app textarea {
+    min-width: 0; border-radius: var(--kh-radius-control) !important;
+  }
+  .app .booking input:not([type="checkbox"]):not([type="file"]), .app .booking select, .app .booking textarea,
+  .app .admin-form input, .app .admin-form select, .app .admin-form textarea { min-height: 44px; font-size: 13px !important; }
+  .app .booking textarea, .app .admin-form textarea { min-height: 92px; line-height: 1.5; }
+  .app .request-actions, .app .request-admin-actions { gap: 8px; }
+  .app .request-actions button, .app .request-admin-actions button { min-height: 42px; padding: 9px 12px !important; font-size: 10px !important; white-space: normal; }
+  .app .toast { max-width: min(520px, calc(100% - 28px)); border: 1px solid rgb(255 255 255 / 12%); border-radius: var(--kh-radius-pill) !important; box-shadow: 0 8px 26px rgb(0 0 0 / 14%); }
+}
+@media (max-width: 760px) {
+  .app .booking-global-control { align-items: stretch; flex-direction: column; gap: 12px; }
+  .app .booking-global-toggle { width: 100%; }
+  .app .profile-page > .page-title { padding-top: 28px; }
+  .app .admin-tabs { gap: 7px; }
+}
+@media (max-width: 520px) {
+  .app { padding-inline: 16px; }
+  .app .profile-requests .client-request-filters { margin-inline: 10px !important; }
+  .app .client-request-status { width: calc(100% - 20px) !important; margin-inline: 10px !important; padding: 13px !important; }
+  .app .booking-disabled-page { min-height: 56vh; }
+  .app .booking-disabled-card { border-radius: 18px; }
+  .app .profile-menu-item { min-height: 60px; gap: 10px; padding-inline: 12px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    scroll-behavior: auto !important; transition-duration: .01ms !important;
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  }
+}
+@media (forced-colors: active) {
+  .app button, .app a, .app input, .app select, .app textarea { forced-color-adjust: auto; }
+  .app button:focus-visible, .app a:focus-visible { outline: 2px solid Highlight !important; }
+}
