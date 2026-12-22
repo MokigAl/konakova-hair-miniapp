@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from "react";
 import { adminGuideSteps } from "./src/features/admin/admin-guide-steps.js";
 import {confirmationNames, dateKey, filterClientRequests, formatMoney, getClientRequestCounts, monthLabel, moscowDateKey, moscowToday, statusNames} from "./src/lib/domain.js";
-import { emptyPost, emptyService, emptyTier, seedServices, servicePrice } from "./src/lib/catalog.js";
+import { emptyPost, emptyService, emptyTier, seedServices, servicePrice } from "./src/lib/catalog.jsx";
 import {createRoot} from "react-dom/client";
 import ClientProfile from "./src/features/profile/ClientProfile.jsx";
 import HomePage from "./src/features/home/HomePage.jsx";
