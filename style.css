@@ -3844,3 +3844,175 @@ nav.bottom-dock{
 .admin-guide-reopen,
 .admin-guide-layer,
 .admin-guide-spotlight{display:none!important;}
+
+
+/* Client booking refinement: prevent clipped layouts and clarify location/selection. */
+.bk,
+.bk .booking,
+.bk .booking > *,
+.bk .booking > * > * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bk {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.bk .booking {
+  width: 100%;
+  max-width: 100%;
+}
+.bk .booking > label,
+.bk .booking > fieldset,
+.bk .booking > section,
+.bk .booking input,
+.bk .booking textarea,
+.bk .booking select {
+  max-width: 100%;
+}
+.bk .booking-city-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid #e8e8e3;
+  border-radius: 16px;
+  background: #f8f8f6;
+}
+.bk .booking-city-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  color: #242421;
+}
+.bk .booking-city-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bk .booking-city-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.bk .booking-city-copy small,
+.bk .booking-selection-summary > span {
+  color: #85857e;
+  font-size: 9px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .075em;
+}
+.bk .booking-city-copy b {
+  color: #252522;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 750;
+}
+.bk .booking-city-status {
+  min-width: 0;
+  margin-left: auto;
+  color: #77776f;
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: right;
+}
+.bk .booking-calendar,
+.bk .booking-time-section {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.bk .booking-calendar .calendar-grid {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.bk .booking-calendar .calendar-grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.bk .booking-time-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+}
+.bk .booking-time-grid button {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.bk .booking-selection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  margin-top: 13px;
+  padding: 12px 13px;
+  border: 1px solid #e4e4df;
+  border-radius: 13px;
+  background: #fff;
+}
+.bk .booking-selection-summary b {
+  min-width: 0;
+  color: #242421;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.bk .bk-nav {
+  width: 100%;
+  min-width: 0;
+}
+.bk .bk-nav button {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 420px) {
+  .bk .booking-city-card {
+    gap: 10px;
+    padding: 12px;
+  }
+  .bk .booking-city-status {
+    max-width: 86px;
+    font-size: 9px;
+  }
+  .bk .booking-time-section {
+    padding: 13px;
+  }
+  .bk .booking-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bk .booking-calendar .calendar-grid {
+    gap: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .bk .booking-city-status {
+    display: none;
+  }
+  .bk .bk-top {
+    gap: 8px;
+  }
+  .bk .bk-top h1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
