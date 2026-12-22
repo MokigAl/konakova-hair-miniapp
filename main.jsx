@@ -93,55 +93,63 @@ function App(){
       {target:".admin-reviews .admin-request",text:"Читай отзыв полностью и отделяй конкретные замечания от эмоций. Не публикуй личные данные и не отвечай резко.",task:"Открой отзыв и найди его оценку и текст. Не отправляй ответ, если такая возможность есть."}
     ]}
   ];
-  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v3")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
+  useEffect(()=>{if(admin){try{if(localStorage.getItem("konakova_master_guide_v4")!=="done"){setAdminGuideStep(0);setAdminGuideOpen(true)}}catch(_){setAdminGuideStep(0);setAdminGuideOpen(true)}}},[admin]);
   function closeAdminGuide(){setAdminGuideOpen(false)}
-  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v3","done")}catch(_){}}
+  function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v4","done")}catch(_){}}
   function startAdminGuide(){setAdminGuideOpen(true);setAdminTab(adminGuideSteps[adminGuideStep]?.tab||"requests");if(adminGuideSteps[adminGuideStep]?.tab==="broadcasts")loadBroadcastAudience()}
   useEffect(()=>{
     if(!adminGuideOpen)return;
     const action=adminGuideSteps[adminGuideStep]?.actions?.[adminGuideAction];
-    let spotlight=null,raf=0,settleTimer=0,resizeTimer=0;
-    const findTarget=()=>action?.target?document.querySelector(action.target):document.querySelector(".admin-current-section");
+    let spotlight=null,raf=0,settleTimer=0,resizeObserver=null,mutationObserver=null;
+    const findTarget=()=>{
+      const requested=action?.target?document.querySelector(action.target):null;
+      if(requested)return requested;
+      const active=document.querySelector(".admin-page .admin-current-section");
+      if(active)return active;
+      return document.querySelector(".admin-page .admin-tabs .chosen")||document.querySelector(".admin-page .admin-overview");
+    };
     const placeSpotlight=()=>{
       if(!spotlight)return;
       const target=findTarget();
       if(!target){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
       const rect=target.getBoundingClientRect();
       if(!rect.width||!rect.height){setAdminGuideTargetFound(false);spotlight.style.display="none";return}
-      setAdminGuideTargetFound(true);
-      const pad=4;
+      setAdminGuideTargetFound(!!(action?.target&&document.querySelector(action.target)));
+      const vv=window.visualViewport;
+      const offsetTop=vv?.offsetTop||0,offsetLeft=vv?.offsetLeft||0;
+      const pad=3;
       Object.assign(spotlight.style,{
-        display:"block",top:(rect.top-pad)+"px",left:(rect.left-pad)+"px",
+        display:"block",top:(rect.top+offsetTop-pad)+"px",left:(rect.left+offsetLeft-pad)+"px",
         width:(rect.width+pad*2)+"px",height:(rect.height+pad*2)+"px",
-        borderRadius:Math.min(16,Math.max(8,parseFloat(getComputedStyle(target).borderRadius)||12))+"px"
+        borderRadius:Math.min(14,Math.max(7,parseFloat(getComputedStyle(target).borderRadius)||10))+"px"
       });
     };
     const update=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(placeSpotlight)};
     const timer=setTimeout(()=>{
       document.querySelectorAll(".admin-guide-spotlight").forEach(el=>el.remove());
       const target=findTarget();
-      setAdminGuideTargetFound(!!target);
+      setAdminGuideTargetFound(!!(action?.target&&document.querySelector(action.target)));
       if(!target)return;
-      target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest",inline:"nearest"});
+      target.scrollIntoView({behavior:"auto",block:"nearest",inline:"nearest"});
       spotlight=document.createElement("div");
       spotlight.className="admin-guide-spotlight";
       spotlight.setAttribute("aria-hidden","true");
       document.body.appendChild(spotlight);
-      settleTimer=setTimeout(placeSpotlight,360);
-      placeSpotlight();
-    },180);
+      if("ResizeObserver" in window){resizeObserver=new ResizeObserver(update);resizeObserver.observe(target);resizeObserver.observe(document.documentElement)}
+      if("MutationObserver" in window){mutationObserver=new MutationObserver(update);mutationObserver.observe(target,{attributes:true,childList:true,subtree:true})}
+      settleTimer=setTimeout(update,120);
+      update();
+    },120);
     const vv=window.visualViewport;
     window.addEventListener("scroll",update,true);
     window.addEventListener("resize",update);
     vv?.addEventListener("resize",update);
     vv?.addEventListener("scroll",update);
-    const onOrientation=()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(update,180)};
-    window.addEventListener("orientationchange",onOrientation);
     return ()=>{
-      clearTimeout(timer);clearTimeout(settleTimer);clearTimeout(resizeTimer);cancelAnimationFrame(raf);
+      clearTimeout(timer);clearTimeout(settleTimer);cancelAnimationFrame(raf);
       window.removeEventListener("scroll",update,true);window.removeEventListener("resize",update);
       vv?.removeEventListener("resize",update);vv?.removeEventListener("scroll",update);
-      window.removeEventListener("orientationchange",onOrientation);
+      resizeObserver?.disconnect();mutationObserver?.disconnect();
       spotlight?.remove();
     };
   },[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
@@ -490,7 +498,7 @@ function App(){
     </section>
     {admin&&<button className="black full profile-admin-entry" onClick={()=>{setTab("admin");refreshAdmin()}}>АДМИН-ПАНЕЛЬ <svg className="arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button>}
    </main>}
-  {tab==="admin"&&admin&&<main className={"admin-page"+(adminGuideOpen?" admin-training-active":"")}><div className="page-title admin-page-title"><h1>УПРАВЛЕНИЕ<span>.</span></h1><button type="button" className="admin-guide-reopen" onClick={startAdminGuide} aria-label="Открыть обучение мастера"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.9-1.7 1.2-1.7 2.6M12 17.2h.01"/></svg><span>Обучение</span></button><button type="button" className="client-view-switch" onClick={()=>setTab("home")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ПЕРЕЙТИ НА САЙТ ДЛЯ КЛИЕНТОВ</span><svg className="switch-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><section className="admin-overview"><div className="admin-welcome"><div><small>ПАНЕЛЬ МАСТЕРА</small><h2>Рабочее пространство</h2><p>Заявки, доступные даты и управление салоном — в одном месте.</p></div><button type="button" className="admin-refresh" onClick={refreshAdmin} aria-label="Обновить данные"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 7.5"/><path d="M4 4v3.5h3.5M4 13a8 8 0 0 0 13.7 5.7L20 16.5"/><path d="M20 20v-3.5h-3.5"/></svg></button></div><div className="admin-stats admin-stats-redesign"><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><strong>{requests.filter(x=>x.status==="new"||x.status==="reviewing").length}</strong><span>Новые заявки</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><strong>{requests.filter(x=>x.status==="accepted").length}</strong><span>Активные записи</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><strong>{adminSlots.filter(x=>x.status==="available").length}</strong><span>Свободные интервалы</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 10h16M8 15h4"/></svg></span><strong>{finance?formatMoney(finance.periods?.month?.revenue||0):"—"}</strong><span>Выручка за месяц</span></div></div></section><div className="admin-section-caption"><span>УПРАВЛЕНИЕ</span><small>ВЫБЕРИ РАЗДЕЛ</small></div><div className="admin-tabs">{[["requests","Заявки","Новые обращения"],["bookings","Записи","Клиенты и время"],["calendar","Календарь","Свободные даты"],["analytics","Статистика","Клиенты и активность"],["finance","Финансы","Выручка и поступления"],["broadcasts","Рассылка","Сообщения клиентам"],["services","Услуги","Прайс и фото"],["stories","Сторис","Фото и видео"],["loyalty","Карты","Клиенты и уровни"],["reviews","Рейтинг","Оценки клиентов"]].map(([id,label,desc],i)=><button type="button" key={id} className={adminTab===id?"chosen":""} aria-pressed={adminTab===id} onClick={()=>{setAdminTab(id);if(id==="broadcasts")loadBroadcastAudience()}}><span className="admin-tab-copy"><b>{label}</b><small>{desc}</small></span><span className="admin-tab-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span></button>)}</div><div className="admin-current-section"><span>{({requests:"ВХОДЯЩИЕ ЗАЯВКИ",bookings:"ЗАПИСИ КЛИЕНТОВ",calendar:"ДОСТУПНОСТЬ ПО ДАТАМ",analytics:"СТАТИСТИКА ПРИЛОЖЕНИЯ",finance:"ФИНАНСЫ И ДВИЖЕНИЕ ДЕНЕГ",broadcasts:"РАССЫЛКА СООБЩЕНИЙ КЛИЕНТАМ",services:"УСЛУГИ И ПРАЙС",posts:"ПУБЛИКАЦИИ",stories:"ИСТОРИИ",loyalty:"КАРТЫ ЛОЯЛЬНОСТИ",reviews:"ОТЗЫВЫ И РЕЙТИНГ"})[adminTab]}</span><small>{adminTab==="requests"?requests.length+" ВСЕГО":adminTab==="bookings"?requests.filter(x=>x.status==="accepted").length+" АКТИВНЫХ":""}</small></div>
+  {tab==="admin"&&admin&&<main className={"admin-page"+(adminGuideOpen?" admin-training-active":"")}><div className="page-title admin-page-title"><h1>УПРАВЛЕНИЕ<span>.</span></h1><button type="button" className="admin-guide-reopen" onClick={startAdminGuide} aria-label="Открыть обучение мастера"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.9-1.7 1.2-1.7 2.6M12 17.2h.01"/></svg></button><button type="button" className="client-view-switch" onClick={()=>setTab("home")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ПЕРЕЙТИ НА САЙТ ДЛЯ КЛИЕНТОВ</span><svg className="switch-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><section className="admin-overview"><div className="admin-welcome"><div><small>ПАНЕЛЬ МАСТЕРА</small><h2>Рабочее пространство</h2><p>Заявки, доступные даты и управление салоном — в одном месте.</p></div><button type="button" className="admin-refresh" onClick={refreshAdmin} aria-label="Обновить данные"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-13.7-5.7L4 7.5"/><path d="M4 4v3.5h3.5M4 13a8 8 0 0 0 13.7 5.7L20 16.5"/><path d="M20 20v-3.5h-3.5"/></svg></button></div><div className="admin-stats admin-stats-redesign"><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><strong>{requests.filter(x=>x.status==="new"||x.status==="reviewing").length}</strong><span>Новые заявки</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><strong>{requests.filter(x=>x.status==="accepted").length}</strong><span>Активные записи</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg></span><strong>{adminSlots.filter(x=>x.status==="available").length}</strong><span>Свободные интервалы</span></div><div><span className="admin-stat-icon"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 10h16M8 15h4"/></svg></span><strong>{finance?formatMoney(finance.periods?.month?.revenue||0):"—"}</strong><span>Выручка за месяц</span></div></div></section><div className="admin-section-caption"><span>УПРАВЛЕНИЕ</span><small>ВЫБЕРИ РАЗДЕЛ</small></div><div className="admin-tabs">{[["requests","Заявки","Новые обращения"],["bookings","Записи","Клиенты и время"],["calendar","Календарь","Свободные даты"],["analytics","Статистика","Клиенты и активность"],["finance","Финансы","Выручка и поступления"],["broadcasts","Рассылка","Сообщения клиентам"],["services","Услуги","Прайс и фото"],["stories","Сторис","Фото и видео"],["loyalty","Карты","Клиенты и уровни"],["reviews","Рейтинг","Оценки клиентов"]].map(([id,label,desc],i)=><button type="button" key={id} className={adminTab===id?"chosen":""} aria-pressed={adminTab===id} onClick={()=>{setAdminTab(id);if(id==="broadcasts")loadBroadcastAudience()}}><span className="admin-tab-copy"><b>{label}</b><small>{desc}</small></span><span className="admin-tab-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></span></button>)}</div><div className="admin-current-section"><span>{({requests:"ВХОДЯЩИЕ ЗАЯВКИ",bookings:"ЗАПИСИ КЛИЕНТОВ",calendar:"ДОСТУПНОСТЬ ПО ДАТАМ",analytics:"СТАТИСТИКА ПРИЛОЖЕНИЯ",finance:"ФИНАНСЫ И ДВИЖЕНИЕ ДЕНЕГ",broadcasts:"РАССЫЛКА СООБЩЕНИЙ КЛИЕНТАМ",services:"УСЛУГИ И ПРАЙС",posts:"ПУБЛИКАЦИИ",stories:"ИСТОРИИ",loyalty:"КАРТЫ ЛОЯЛЬНОСТИ",reviews:"ОТЗЫВЫ И РЕЙТИНГ"})[adminTab]}</span><small>{adminTab==="requests"?requests.length+" ВСЕГО":adminTab==="bookings"?requests.filter(x=>x.status==="accepted").length+" АКТИВНЫХ":""}</small></div>
    {adminTab==="broadcasts"&&<section className="broadcast-admin">
     <div className="broadcast-intro"><div className="broadcast-intro-icon"><svg viewBox="0 0 24 24"><path d="M4 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H6a2 2 0 0 0-2 2Z"/><path d="m8 15 1.5 5M20 9l2-2M20 15l2 2"/></svg></div><div><small>СВЯЗЬ С КЛИЕНТАМИ</small><h2>Сообщение от мастера</h2><p>Напиши новость, выбери готовый сценарий и при желании добавь кнопку, которая откроет нужный раздел Mini App.</p></div></div>
     <div className="broadcast-audience"><div><small>ДОСТУПНЫЕ ПОЛУЧАТЕЛИ</small><strong>{broadcastAudience}</strong><span>клиентов бота</span></div><button type="button" onClick={loadBroadcastAudience}>Обновить список</button></div>
