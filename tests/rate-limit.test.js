@@ -37,3 +37,13 @@ test("booking limiter supports configured thresholds and windows", () => {
   assert.equal(invoke(limit, 3001).nextCalled, true);
   assert.equal(invoke(limit, 3001).statusCode, 429);
 });
+
+test("booking limiter caps tracked identities without evicting active limits", () => {
+  const limit = createSlidingWindowLimiter({ limit: 3, maxTracked: 1 });
+  assert.equal(invoke(limit, 4001).nextCalled, true);
+  const overflow = invoke(limit, 4002);
+  assert.equal(overflow.nextCalled, false);
+  assert.equal(overflow.statusCode, 503);
+  assert.match(overflow.payload.error, /временно перегружен/);
+  assert.equal(invoke(limit, 4001).nextCalled, true);
+});
