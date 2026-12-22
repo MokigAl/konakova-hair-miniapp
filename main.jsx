@@ -141,7 +141,7 @@ function App(){
    const value=Math.min(100,elapsed.current/6500*100);
    setStoryProgress(value);
    if(value>=100){clearInterval(timer);nextStory();}
-  },100);
+  },200);
   return ()=>clearInterval(timer);
  },[activeStoryIndex,storyReady,storyHold]);
  useEffect(()=>{
