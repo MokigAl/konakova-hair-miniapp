@@ -99,7 +99,20 @@ function App(){
   function closeAdminGuide(){setAdminGuideOpen(false)}
   function finishAdminGuide(){setAdminGuideOpen(false);try{localStorage.setItem("konakova_master_guide_v1","done")}catch(_){}}
   function startAdminGuide(){setAdminGuideOpen(true);setAdminTab(adminGuideSteps[adminGuideStep]?.tab||"requests");if(adminGuideSteps[adminGuideStep]?.tab==="broadcasts")loadBroadcastAudience()}
-  useEffect(()=>{if(!adminGuideOpen)return;const step=adminGuideSteps[adminGuideStep];const action=step?.actions?.[adminGuideAction];let timer=0;let frame=0;timer=setTimeout(()=>{document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"));const exact=document.querySelector(action?.target||".admin-current-section");const target=exact||document.querySelector(".admin-current-section");setAdminGuideTargetFound(!!exact);if(target){target.classList.add("admin-guide-focus");target.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>{const panel=document.querySelector(".admin-guide-modal");const panelTop=panel?.getBoundingClientRect().top??window.innerHeight;const rect=target.getBoundingClientRect();const safeTop=74;const safeBottom=panelTop-18;let shift=0;if(rect.bottom>safeBottom)shift=rect.bottom-safeBottom;else if(rect.top<safeTop)shift=rect.top-safeTop;if(Math.abs(shift)>8)window.scrollBy({top:shift,behavior:"smooth"});},360);}},220);return()=>{clearTimeout(timer);cancelAnimationFrame(frame);document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"))}},[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
+  useEffect(()=>{
+    if(!adminGuideOpen)return;
+    const action=adminGuideSteps[adminGuideStep]?.actions?.[adminGuideAction];
+    const timer=setTimeout(()=>{
+      document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"));
+      const target=document.querySelector(action?.target||".admin-current-section");
+      setAdminGuideTargetFound(!!target);
+      if(target){
+        target.classList.add("admin-guide-focus");
+        target.scrollIntoView({behavior:"smooth",block:"nearest",inline:"nearest"});
+      }
+    },180);
+    return ()=>{clearTimeout(timer);document.querySelectorAll(".admin-guide-focus").forEach(el=>el.classList.remove("admin-guide-focus"))};
+  },[adminGuideOpen,adminGuideStep,adminGuideAction,adminTab]);
   function nextAdminGuide(){const current=adminGuideSteps[adminGuideStep];if(adminGuideAction<current.actions.length-1){setAdminGuideAction(adminGuideAction+1);return}if(adminGuideStep>=adminGuideSteps.length-1){finishAdminGuide();return}const next=adminGuideStep+1;setAdminGuideStep(next);setAdminGuideAction(0);setAdminTab(adminGuideSteps[next].tab);if(adminGuideSteps[next].tab==="broadcasts")loadBroadcastAudience()}
 
  const [financeRange,setFinanceRange]=useState("month");
