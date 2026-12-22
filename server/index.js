@@ -5,6 +5,7 @@ import multer from "multer";
 import crypto from "node:crypto";
 import {createClient} from "@supabase/supabase-js";
 import {verifyTelegram} from "./lib/telegram-auth.js";
+import {createSlidingWindowLimiter} from "./lib/rate-limit.js";
 import {escapeHtml,formatRequestNumber,isDateKey,isMonthKey,isSafePublicImage,isSafeRasterImage,moscowDate,splitTelegramText} from "./lib/validation.js";
 
 const app=express(); app.use(cors()); app.use(express.json({limit:"1mb"}));
@@ -16,13 +17,7 @@ const admins=new Set((process.env.ADMIN_TELEGRAM_IDS||"").split(",").map(x=>x.tr
 const appUrl=(process.env.APP_URL||process.env.RENDER_EXTERNAL_URL||"https://konakova-hair-miniapp.onrender.com").replace(/\/+$/,"");
 const miniAppUrl=appUrl+"?v=20261221-1";
 // Lightweight in-memory limiter: no paid dependency or external service.
-const requestWindows=new Map();
-function bookingLimit(req,res,next){
- const id=String(req.tgUser?.id||req.ip||"unknown"),now=Date.now(),windowMs=60*60*1000;
- const old=requestWindows.get(id)||[];const recent=old.filter(t=>now-t<windowMs);
- if(recent.length>=3)return res.status(429).json({error:"Можно отправить не более 3 заявок за час. Попробуй позже."});
- recent.push(now);requestWindows.set(id,recent);next();
-}
+const bookingLimit=createSlidingWindowLimiter();
 app.disable("x-powered-by");
 app.use((req,res,next)=>{res.setHeader("X-Content-Type-Options","nosniff");res.setHeader("Referrer-Policy","no-referrer");res.setHeader("X-Frame-Options","SAMEORIGIN");next();});
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"),process.env.TELEGRAM_BOT_TOKEN);if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
