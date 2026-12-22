@@ -35,6 +35,7 @@ function verifyTelegram(raw){
 }
 const auth=(req,res,next)=>{const u=verifyTelegram(req.get("x-telegram-init-data"));if(!u?.id)return res.status(401).json({error:"Открой приложение через Telegram"});req.tgUser=u;next()};
 const admin=(req,res,next)=>{if(!admins.has(String(req.tgUser.id)))return res.status(403).json({error:"Доступ запрещён"});if(!db)return res.status(503).json({error:"База не настроена"});next()};
+async function getBookingEnabled(){const {data,error}=await db.from("booking_settings").select("booking_enabled").eq("setting_key","global").maybeSingle();if(error)throw error;return data?.booking_enabled!==false;}
 function formatRequestNumber(id){return String(id).padStart(6,"0");}
 function isSafeRasterImage(file){
  const b=file?.buffer;if(!b||b.length<12)return false;
@@ -173,17 +174,18 @@ app.post("/api/telegram/webhook",async(req,res)=>{
  res.sendStatus(200);
 });
 app.get("/api/public",async(req,res)=>{
- if(!db)return res.json({services:[],posts:[],stories:[]});
- const [s,p,st,br]=await Promise.all([
+ if(!db)return res.json({services:[],posts:[],stories:[],bookingEnabled:true});
+ const [s,p,st,br,bs]=await Promise.all([
   db.from("services").select("id,title,description,price_label,duration_label,photo_paths,base_price,discount_percent,promo_label,promo_start_at,promo_end_at,is_free,is_available").eq("active",true).order("sort_order"),
   db.from("posts").select("id,kind,title,body,published_at").eq("published",true).order("published_at",{ascending:false}),
   db.from("stories").select("id,title,body,action_label,action_url,folder,media_path,media_type,created_at,expires_at").eq("published",true).or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("created_at",{ascending:false}),
-  db.from("booking_requests").select("service")
+  db.from("booking_requests").select("service"),
+  db.from("booking_settings").select("booking_enabled").eq("setting_key","global").maybeSingle()
  ]);
- if(s.error||p.error||st.error||br.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
+ if(s.error||p.error||st.error||br.error||bs.error)return res.status(500).json({error:"Не удалось загрузить содержимое"});
  const counts={};for(const row of br.data||[]){const key=String(row.service||"");counts[key]=(counts[key]||0)+1;}
  const stories=(st.data||[]).map(x=>({...x,media_url:db.storage.from("public-media").getPublicUrl(x.media_path).data.publicUrl}));
- res.json({services:(s.data||[]).map(x=>({...x,booking_count:counts[x.title]||0,price:x.price_label,duration:x.duration_label,photo_urls:(x.photo_paths||[]).map(path=>db.storage.from("public-media").getPublicUrl(path).data.publicUrl)})),posts:p.data||[],stories});
+ res.json({services:(s.data||[]).map(x=>({...x,booking_count:counts[x.title]||0,price:x.price_label,duration:x.duration_label,photo_urls:(x.photo_paths||[]).map(path=>db.storage.from("public-media").getPublicUrl(path).data.publicUrl)})),posts:p.data||[],stories,bookingEnabled:bs.data?.booking_enabled!==false});
 });
 app.get("/api/me",auth,async(req,res)=>{
  if(!db)return res.status(503).json({error:"База не настроена"});
@@ -252,6 +254,7 @@ app.post("/api/my-requests/:id/cancel",auth,async(req,res)=>{
 });
 app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCount:5},{name:"referencePhotos",maxCount:5}]),async(req,res)=>{
  if(!db)return res.status(503).json({error:"База пока не подключена"});
+ try{if(!(await getBookingEnabled()))return res.status(423).json({error:"Запись временно недоступна. Мастер пока не принимает новые заявки."});}catch(error){console.error("Booking availability check failed:",error.message);return res.status(503).json({error:"Не удалось проверить доступность записи. Попробуй позже."});}
  let p;try{p=JSON.parse(req.body.payload||"{}")}catch{return res.status(400).json({error:"Некорректная анкета"})}
  const requiredText=["name","phone","service","history","procedures","desired","contactTime"];
  if(requiredText.some(k=>typeof p[k]!=="string"||!p[k].trim())||!p.henna||!p.toners||!p.darkened||!p.condition||p.consent!==true)return res.status(400).json({error:"Ответь на все обязательные вопросы анкеты"});
@@ -312,6 +315,7 @@ app.post("/api/requests",auth,bookingLimit,upload.fields([{name:"photos",maxCoun
 
 app.get("/api/availability",async(req,res)=>{
  if(!db)return res.json({availableDates:[]});
+ try{if(!(await getBookingEnabled()))return res.json({availableDates:[]})}catch(error){console.error("Booking availability check failed:",error.message);return res.status(503).json({error:"Не удалось проверить доступность записи"});}
  const city=String(req.query.city||""),from=String(req.query.from||""),to=String(req.query.to||"");
  if(!["Москва","Саранск"].includes(city)||!isDateKey(from)||!isDateKey(to)||from>to)return res.status(400).json({error:"Некорректный диапазон дат"});
  if(from.slice(0,7)!==to.slice(0,7))return res.status(400).json({error:"Запрашивай один календарный месяц"});
@@ -326,7 +330,9 @@ app.get("/api/availability",async(req,res)=>{
  res.json({availableDates:[...new Set(valid.map(x=>moscowDate(new Date(x.start_at))))].sort()});
 });
 app.get("/api/slots",async(req,res)=>{
- if(!db)return res.json([]);const city=String(req.query.city||""),date=String(req.query.date||"");
+ if(!db)return res.json([]);
+ try{if(!(await getBookingEnabled()))return res.json([])}catch(error){console.error("Booking availability check failed:",error.message);return res.status(503).json({error:"Не удалось проверить доступность записи"});}
+ const city=String(req.query.city||""),date=String(req.query.date||"");
  if(!["Москва","Саранск"].includes(city)||!isDateKey(date))return res.status(400).json({error:"Некорректная дата"});
  
  let monthOpen=false;try{monthOpen=await isBookingMonthOpen(city,date)}catch{return res.status(500).json({error:"Не удалось проверить открытие записи на месяц"})}if(!monthOpen)return res.json([]);
@@ -338,6 +344,8 @@ app.get("/api/slots",async(req,res)=>{
  if(error||appointmentError)return res.status(500).json({error:"Не удалось загрузить время"});
  res.json((slots||[]).filter(s=>!(appointments||[]).some(x=>new Date(x.scheduled_at)<new Date(s.end_at)&&new Date(x.scheduled_end_at||new Date(new Date(x.scheduled_at).getTime()+60*60*1000))>new Date(s.start_at))));
 });
+app.get("/api/admin/booking-settings",auth,admin,async(req,res)=>{try{res.json({booking_enabled:await getBookingEnabled()})}catch(error){console.error("Admin booking settings read failed:",error.message);res.status(500).json({error:"Не удалось загрузить настройку записи"})}});
+app.put("/api/admin/booking-settings",auth,admin,async(req,res)=>{const enabled=req.body?.bookingEnabled;if(typeof enabled!=="boolean")return res.status(400).json({error:"Укажи состояние приёма заявок"});const {data,error}=await db.from("booking_settings").upsert({setting_key:"global",booking_enabled:enabled,updated_by:String(req.tgUser.id),updated_at:new Date().toISOString()},{onConflict:"setting_key"}).select("booking_enabled,updated_at").single();if(error){console.error("Admin booking settings update failed:",error.message);return res.status(500).json({error:"Не удалось изменить приём заявок"})}res.json(data)});
 app.get("/api/admin/booking-month",auth,admin,async(req,res)=>{const city=String(req.query.city||""),month=String(req.query.month||"");if(!["Москва","Саранск"].includes(city)||!isMonthKey(month))return res.status(400).json({error:"Укажи корректный город и месяц"});const {data,error}=await db.from("booking_month_settings").select("city,month_start,is_open,updated_at").eq("city",city).eq("month_start",month).maybeSingle();if(error)return res.status(500).json({error:"Не удалось загрузить настройку месяца"});res.json(data||{city,month_start:month,is_open:false});});
 app.put("/api/admin/booking-month",auth,admin,async(req,res)=>{const p=req.body||{},city=String(p.city||""),month=String(p.month||""),isOpen=p.isOpen;if(!["Москва","Саранск"].includes(city)||!isMonthKey(month)||typeof isOpen!=="boolean")return res.status(400).json({error:"Укажи корректный город, месяц и состояние записи"});const {data,error}=await db.from("booking_month_settings").upsert({city,month_start:month,is_open:isOpen,updated_by:String(req.tgUser.id),updated_at:new Date().toISOString()},{onConflict:"city,month_start"}).select("city,month_start,is_open,updated_at").single();if(error)return res.status(500).json({error:"Не удалось сохранить состояние записи"});res.json(data);});
 app.get("/api/admin/slots",auth,admin,async(req,res)=>{const {data,error}=await db.from("booking_slots").select("*").order("start_at",{ascending:true}).limit(500);if(error)return res.status(500).json({error:error.message});res.json(data||[]);});
