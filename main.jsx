@@ -15,6 +15,7 @@ import { validateBookingDraft, normalizePhoneDigits } from "./src/features/booki
 import { selectVisibleRequests, selectActiveBookings, sortLoyaltyTiers, getLoyaltyProgress } from "./src/lib/selectors.js";
 import "./style.css";
 import "./design-system.css";
+import "./ui-quality.css";
 
 const api = import.meta.env.VITE_API_URL || "";
 const tg = window.Telegram?.WebApp;
