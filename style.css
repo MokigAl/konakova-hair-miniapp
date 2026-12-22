@@ -2374,3 +2374,138 @@ nav.bottom-dock{
   min-height:0!important;
   height:auto!important;
 }
+
+
+/* Motion refresh — refined, lightweight interactions across the app. */
+@media (prefers-reduced-motion:no-preference) {
+  :root { scroll-behavior:smooth; }
+
+  /* More deliberate entrance for the home hero and master introduction. */
+  .app main:has(>.hero)>.hero {
+    animation:khHeroIn .62s cubic-bezier(.2,.75,.25,1) both;
+  }
+  .app main:has(>.hero)>.hero h1 {
+    animation:khTitleIn .72s cubic-bezier(.2,.75,.25,1) .06s both;
+  }
+  .app main:has(>.hero)>.hero p {
+    animation:khFadeUp .55s ease .18s both;
+  }
+  .app main:has(>.hero)>.hero>button {
+    animation:khFadeUp .55s ease .27s both;
+    transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,background .2s ease!important;
+  }
+  .app main:has(>.hero)>.hero>button:active {
+    transform:scale(.97)!important;
+  }
+  .app main:has(>.hero)>.about-redesign {
+    animation:khFadeUp .58s cubic-bezier(.2,.75,.25,1) .12s both;
+  }
+  .about-redesign .about-topline,
+  .about-redesign .about-brand,
+  .about-redesign .about-master-heading,
+  .about-redesign .about-editorial-lead,
+  .about-redesign>p,
+  .about-redesign .about-proof-grid,
+  .about-redesign .about-approach,
+  .about-redesign .about-signature {
+    animation:khFadeUp .48s ease both;
+  }
+  .about-redesign .about-brand {animation-delay:.06s}
+  .about-redesign .about-master-heading {animation-delay:.11s}
+  .about-redesign .about-editorial-lead {animation-delay:.16s}
+  .about-redesign>p:nth-of-type(1) {animation-delay:.2s}
+  .about-redesign>p:nth-of-type(2) {animation-delay:.24s}
+  .about-redesign .about-proof-grid {animation-delay:.28s}
+  .about-redesign .about-approach {animation-delay:.32s}
+  .about-redesign .about-signature {animation-delay:.36s}
+
+  /* Story previews respond more smoothly to touch and pointer input. */
+  .story-bubble>span,.folder-card .folder-front,.folder-card .folder-sheet {
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,filter .28s ease!important;
+  }
+  .story-bubble:active>span,.folder-card:active .folder-front {
+    transform:scale(.95)!important;
+  }
+  .story-bubble>span img,.folder-card img {
+    transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s ease;
+  }
+  .story-bubble:active>span img {transform:scale(1.035)}
+  @media(hover:hover) {
+    .story-bubble:hover>span,.folder-card:hover .folder-front {
+      transform:translateY(-3px);
+      box-shadow:0 9px 22px rgba(0,0,0,.09);
+    }
+    .story-bubble:hover>span img,.folder-card:hover img {transform:scale(1.045)}
+  }
+
+  /* Consistent tactile feedback for controls and selectable surfaces. */
+  .calendar-grid button,.booking-time-grid button,.bk-chips button,
+  .admin-availability-grid button,.admin-tabs>button,
+  .profile-menu-item,.client-request-filters button,
+  .admin-page .admin-form button {
+    transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s ease,
+      border-color .2s ease,color .2s ease,box-shadow .2s ease!important;
+  }
+  .calendar-grid button:not(:disabled):active,
+  .booking-time-grid button:active,.bk-chips button:active,
+  .admin-availability-grid button:not(:disabled):active,
+  .admin-tabs>button:active,.profile-menu-item:active,
+  .client-request-filters button:active {
+    transform:scale(.975)!important;
+  }
+  .black,.story-action,.request-action-primary,.review-submit,
+  .bk-nav button,.profile-empty button,.admin-page button {
+    -webkit-tap-highlight-color:transparent;
+  }
+  .black:active,.story-action:active,.request-action-primary:active,
+  .review-submit:active,.bk-nav button:active {
+    transform:scale(.975)!important;
+  }
+
+  /* Bottom navigation gets a clear but restrained active-state response. */
+  nav.bottom-dock button,nav.bottom-dock a {
+    transition:color .22s ease,background .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)!important;
+  }
+  nav.bottom-dock button:active,nav.bottom-dock a:active {
+    transform:scale(.94)!important;
+  }
+
+  /* Newly displayed content settles in instead of popping abruptly. */
+  .toast {will-change:transform,opacity}
+  .service-gallery img,.request-photos img,.review-photo-preview img {
+    transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .3s ease;
+  }
+  @media(hover:hover) {
+    .service-gallery img:hover,.request-photos img:hover,
+    .review-photo-preview img:hover {transform:scale(1.025);filter:contrast(1.025)}
+  }
+}
+@keyframes khHeroIn {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@keyframes khTitleIn {
+  from {opacity:0;transform:translateY(17px);filter:blur(3px)}
+  to {opacity:1;transform:translateY(0);filter:blur(0)}
+}
+@keyframes khFadeUp {
+  from {opacity:0;transform:translateY(9px)}
+  to {opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .app main:has(>.hero)>.hero,
+  .app main:has(>.hero)>.hero h1,
+  .app main:has(>.hero)>.hero p,
+  .app main:has(>.hero)>.hero>button,
+  .app main:has(>.hero)>.about-redesign,
+  .about-redesign .about-topline,
+  .about-redesign .about-brand,
+  .about-redesign .about-master-heading,
+  .about-redesign .about-editorial-lead,
+  .about-redesign>p,
+  .about-redesign .about-proof-grid,
+  .about-redesign .about-approach,
+  .about-redesign .about-signature {
+    animation:none!important;
+  }
+}
